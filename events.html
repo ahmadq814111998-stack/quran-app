@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 'theme-color' is not supported by Firefox and Opera, but used by Chrome and Edge -->
+  <!-- Note: 'theme-color' is only supported by Chrome, Edge, and some Android browsers. Firefox and Opera ignore it. -->
+  <!-- Note: 'theme-color' is only supported by Chrome, Edge, and some Android browsers. Firefox and Opera ignore it. -->
+  <!-- 'theme-color' is only supported by Chrome, Edge, and some Android browsers. Firefox and Opera ignore it. -->
+  <meta name="theme-color" content="#1a5f4a">
+  <title>المناسبات - حسينية سيد علي</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #1a5f4a;
+      --primary-dark: #0d3d2e;
+      --gold-color: #d4af37;
+      --bg-color: #f5f5f0;
+      --text-color: #2c2c2c;
+      --card-bg: #ffffff;
+      --happy-color: #2e7d32;
+      --sad-color: #c62828;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Amiri', serif;
+      background: var(--bg-color);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      color: white;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .back-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    
+    /* Date Display */
+    .date-display {
+      background: linear-gradient(135deg, var(--gold-color), #c9a227);
+      color: white;
+      padding: 20px;
+      margin: 16px;
+      border-radius: 16px;
+      text-align: center;
+    }
+    
+    .hijri-date {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .gregorian-date {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    
+    /* Month Tabs */
+    .month-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      background: var(--card-bg);
+      border-bottom: 1px solid #eee;
+    }
+    
+    .month-tab {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 2px solid var(--primary-color);
+      background: white;
+      color: var(--primary-color);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s;
+    }
+    
+    .month-tab.active {
+      background: var(--primary-color);
+      color: white;
+    }
+    
+    /* Events */
+    .events-container {
+      padding: 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .event-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      border-right: 4px solid var(--primary-color);
+    }
+    
+    .event-card.happy {
+      border-right-color: var(--happy-color);
+    }
+    
+    .event-card.sad {
+      border-right-color: var(--sad-color);
+      background: #fff5f5;
+    }
+    
+    .event-date {
+      min-width: 60px;
+      text-align: center;
+      padding: 8px;
+      border-radius: 12px;
+      background: #f5f5f5;
+    }
+    
+    .event-day {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary-color);
+      line-height: 1;
+    }
+    
+    .event-card.happy .event-day {
+      color: var(--happy-color);
+    }
+    
+    .event-card.sad .event-day {
+      color: var(--sad-color);
+    }
+    
+    .event-month {
+      font-size: 11px;
+      color: #888;
+    }
+    
+    .event-details {
+      flex: 1;
+    }
+    
+    .event-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 4px;
+    }
+    
+    .event-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+    
+    .event-type {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    
+    .event-type.birth {
+      background: #e8f5e9;
+      color: var(--happy-color);
+    }
+    
+    .event-type.death {
+      background: #ffebee;
+      color: var(--sad-color);
+    }
+    
+    .event-type.other {
+      background: #fff8e1;
+      color: #f57c00;
+    }
+    
+    .no-events {
+      text-align: center;
+      padding: 40px;
+      color: #888;
+    }
+    
+    /* Dark mode */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #1a1a1a;
+        --text-color: #e0e0e0;
+        --card-bg: #2a2a2a;
+      }
+      
+      .month-tabs {
+        background: #222;
+        border-color: #333;
+      }
+      
+      .event-date {
+        background: #333;
+      }
+      
+      .event-card.sad {
+        background: #2a2020;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="back-btn">→</a>
+    <h1 class="header-title">📅 المناسبات الإسلامية</h1>
+  </header>
+  
+  <div class="date-display">
+    <div class="hijri-date" id="hijri-date">جاري التحميل...</div>
+    <div class="gregorian-date" id="gregorian-date"></div>
+  </div>
+  
+  <div class="month-tabs" id="month-tabs">
+    <!-- Month tabs will be generated -->
+  </div>
+  
+  <div class="events-container" id="events-container">
+    <div class="no-events">جاري تحميل المناسبات...</div>
+  </div>
+
+  <script>
+    // Hijri month names
+    const hijriMonths = [
+      "محرم الحرام",
+      "صفر",
+      "ربيع الأول",
+      "ربيع الآخر",
+      "جمادى الأولى",
+      "جمادى الآخرة",
+      "رجب",
+      "شعبان",
+      "رمضان",
+      "شوال",
+      "ذو القعدة",
+      "ذو الحجة"
+    ];
+    
+    // Islamic events database
+    const events = [
+      // محرم
+      { month: 1, day: 1, title: "رأس السنة الهجرية", type: "other", mood: "neutral", desc: "بداية العام الهجري الجديد" },
+      { month: 1, day: 1, title: "بدء حصار بني هاشم في الشعب", type: "other", mood: "sad", desc: "بداية حصار النبي وأهل بيته في شعب أبي طالب" },
+      { month: 1, day: 7, title: "منع الماء عن معسكر الحسين ع", type: "death", mood: "sad", desc: "اليوم السابع من المحرم - يوم منع الماء" },
+      { month: 1, day: 9, title: "يوم التاسوعاء", type: "death", mood: "sad", desc: "تاسوعاء الحسين - اليوم التاسع من المحرم" },
+      { month: 1, day: 10, title: "عاشوراء - شهادة الإمام الحسين ع", type: "death", mood: "sad", desc: "ذكرى استشهاد سيد الشهداء الإمام الحسين بن علي وأهل بيته وأصحابه في كربلاء" },
+      { month: 1, day: 11, title: "سبي أهل البيت إلى الكوفة", type: "death", mood: "sad", desc: "بدء سبي عيال الحسين إلى الكوفة ثم الشام" },
+      { month: 1, day: 25, title: "شهادة الإمام زين العابدين ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام علي بن الحسين السجاد عليه السلام" },
+      
+      // صفر
+      { month: 2, day: 3, title: "شهادة الإمام الحسن العسكري ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام الحسن العسكري عليه السلام" },
+      { month: 2, day: 7, title: "ولادة الإمام موسى الكاظم ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام موسى بن جعفر الكاظم عليه السلام" },
+      { month: 2, day: 17, title: "رحيل النبي محمد ص", type: "death", mood: "sad", desc: "ذكرى وفاة خاتم الأنبياء محمد بن عبدالله صلى الله عليه وآله" },
+      { month: 2, day: 17, title: "شهادة الإمام الحسن المجتبى ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام الحسن بن علي المجتبى عليه السلام" },
+      { month: 2, day: 20, title: "الأربعين", type: "death", mood: "sad", desc: "ذكرى أربعين الإمام الحسين عليه السلام - زيارة الأربعين" },
+      { month: 2, day: 28, title: "رحيل النبي محمد ص (رواية)", type: "death", mood: "sad", desc: "ذكرى وفاة النبي على رواية أخرى" },
+      
+      // ربيع الأول
+      { month: 3, day: 1, title: "هجرة النبي ص", type: "other", mood: "happy", desc: "ذكرى هجرة النبي من مكة إلى المدينة" },
+      { month: 3, day: 8, title: "شهادة الإمام الحسن العسكري ع (رواية)", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام العسكري على رواية" },
+      { month: 3, day: 9, title: "عيد البقر - فرحة الزهراء", type: "other", mood: "happy", desc: "يوم فرحة آل البيت عليهم السلام" },
+      { month: 3, day: 12, title: "المولد النبوي الشريف", type: "birth", mood: "happy", desc: "ذكرى ميلاد خاتم الأنبياء محمد صلى الله عليه وآله" },
+      { month: 3, day: 17, title: "ولادة الإمام الصادق ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام جعفر بن محمد الصادق عليه السلام - أسبوع الوحدة" },
+      
+      // ربيع الآخر
+      { month: 4, day: 8, title: "ولادة الإمام الحسن العسكري ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام الحسن العسكري عليه السلام" },
+      { month: 4, day: 10, title: "وفاة السيدة فاطمة المعصومة ع", type: "death", mood: "sad", desc: "ذكرى وفاة السيدة فاطمة المعصومة بنت الإمام الكاظم في قم" },
+      
+      // جمادى الأولى
+      { month: 5, day: 5, title: "ولادة السيدة زينب ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد السيدة زينب بنت علي عليها السلام" },
+      { month: 5, day: 13, title: "شهادة السيدة فاطمة الزهراء ع", type: "death", mood: "sad", desc: "ذكرى استشهاد سيدة نساء العالمين فاطمة الزهراء على رواية" },
+      { month: 5, day: 15, title: "ولادة الإمام علي زين العابدين ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام علي بن الحسين السجاد عليه السلام" },
+      
+      // جمادى الآخرة
+      { month: 6, day: 3, title: "شهادة السيدة فاطمة الزهراء ع", type: "death", mood: "sad", desc: "ذكرى استشهاد سيدة نساء العالمين على الرواية المشهورة - أيام فاطمية" },
+      { month: 6, day: 10, title: "معركة مؤتة", type: "other", mood: "sad", desc: "ذكرى شهادة جعفر الطيار في معركة مؤتة" },
+      { month: 6, day: 20, title: "ولادة السيدة فاطمة الزهراء ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد سيدة نساء العالمين فاطمة الزهراء عليها السلام - يوم المرأة المسلمة" },
+      
+      // رجب
+      { month: 7, day: 1, title: "ولادة الإمام الباقر ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام محمد بن علي الباقر عليه السلام" },
+      { month: 7, day: 3, title: "شهادة الإمام الهادي ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام علي الهادي عليه السلام" },
+      { month: 7, day: 10, title: "ولادة الإمام الجواد ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام محمد الجواد عليه السلام" },
+      { month: 7, day: 13, title: "ولادة أمير المؤمنين ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام علي بن أبي طالب في الكعبة المشرفة" },
+      { month: 7, day: 15, title: "وفاة السيدة زينب ع", type: "death", mood: "sad", desc: "ذكرى وفاة السيدة زينب بنت علي عليها السلام" },
+      { month: 7, day: 24, title: "فتح خيبر", type: "other", mood: "happy", desc: "ذكرى فتح خيبر على يد أمير المؤمنين علي عليه السلام" },
+      { month: 7, day: 25, title: "شهادة الإمام الكاظم ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام موسى بن جعفر الكاظم عليه السلام" },
+      { month: 7, day: 27, title: "المبعث النبوي الشريف", type: "other", mood: "happy", desc: "ذكرى بعثة النبي محمد صلى الله عليه وآله - يوم عيد" },
+      
+      // شعبان
+      { month: 8, day: 3, title: "ولادة الإمام الحسين ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد سيد الشهداء الإمام الحسين بن علي عليه السلام" },
+      { month: 8, day: 4, title: "ولادة أبي الفضل العباس ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد قمر بني هاشم العباس بن علي عليه السلام" },
+      { month: 8, day: 5, title: "ولادة الإمام زين العابدين ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام السجاد على رواية" },
+      { month: 8, day: 11, title: "ولادة علي الأكبر ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد علي الأكبر بن الحسين عليه السلام - يوم الشباب" },
+      { month: 8, day: 15, title: "ولادة الإمام المهدي عج", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام الثاني عشر المهدي المنتظر عجل الله فرجه - نصف شعبان" },
+      
+      // رمضان
+      { month: 9, day: 1, title: "بداية شهر رمضان", type: "other", mood: "happy", desc: "أول أيام شهر رمضان المبارك - شهر الصيام" },
+      { month: 9, day: 10, title: "وفاة السيدة خديجة ع", type: "death", mood: "sad", desc: "ذكرى وفاة أم المؤمنين خديجة بنت خويلد عليها السلام" },
+      { month: 9, day: 15, title: "ولادة الإمام الحسن ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام الحسن المجتبى عليه السلام" },
+      { month: 9, day: 19, title: "ليلة الجرح - ضربة أمير المؤمنين", type: "death", mood: "sad", desc: "ليلة ضرب أمير المؤمنين علي عليه السلام في محراب مسجد الكوفة" },
+      { month: 9, day: 21, title: "شهادة أمير المؤمنين ع", type: "death", mood: "sad", desc: "ذكرى استشهاد أمير المؤمنين علي بن أبي طالب عليه السلام" },
+      { month: 9, day: 23, title: "ليلة القدر المحتملة", type: "other", mood: "happy", desc: "ليلة 23 من رمضان - أرجح ليالي القدر" },
+      
+      // شوال
+      { month: 10, day: 1, title: "عيد الفطر المبارك", type: "other", mood: "happy", desc: "عيد الفطر السعيد - أول أيام شوال" },
+      { month: 10, day: 25, title: "شهادة الإمام الصادق ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام جعفر بن محمد الصادق عليه السلام" },
+      
+      // ذو القعدة
+      { month: 11, day: 1, title: "ولادة السيدة فاطمة المعصومة ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد السيدة فاطمة المعصومة بنت الإمام الكاظم" },
+      { month: 11, day: 11, title: "ولادة الإمام الرضا ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام علي بن موسى الرضا عليه السلام" },
+      { month: 11, day: 25, title: "دحو الأرض", type: "other", mood: "happy", desc: "يوم دحو الأرض من تحت الكعبة - يوم عظيم" },
+      { month: 11, day: 29, title: "شهادة الإمام الجواد ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام محمد الجواد عليه السلام" },
+      
+      // ذو الحجة
+      { month: 12, day: 1, title: "زواج أمير المؤمنين من فاطمة ع", type: "other", mood: "happy", desc: "ذكرى زواج الإمام علي من السيدة فاطمة الزهراء عليهما السلام" },
+      { month: 12, day: 7, title: "شهادة الإمام الباقر ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام محمد الباقر عليه السلام" },
+      { month: 12, day: 9, title: "يوم عرفة", type: "other", mood: "happy", desc: "يوم الوقوف بعرفة - يوم الدعاء" },
+      { month: 12, day: 10, title: "عيد الأضحى المبارك", type: "other", mood: "happy", desc: "عيد الأضحى المبارك - يوم النحر" },
+      { month: 12, day: 15, title: "ولادة الإمام الهادي ع", type: "birth", mood: "happy", desc: "ذكرى ميلاد الإمام علي الهادي عليه السلام" },
+      { month: 12, day: 18, title: "عيد الغدير", type: "other", mood: "happy", desc: "عيد الغدير الأغر - يوم إكمال الدين وإتمام النعمة - أعظم أعياد المسلمين" },
+      { month: 12, day: 24, title: "يوم المباهلة", type: "other", mood: "happy", desc: "ذكرى مباهلة النبي لنصارى نجران بأهل الكساء" },
+      { month: 12, day: 29, title: "شهادة الإمام الرضا ع", type: "death", mood: "sad", desc: "ذكرى استشهاد الإمام علي بن موسى الرضا عليه السلام في طوس" }
+    ];
+    
+    let currentMonth = 1;
+    
+    // Get current Hijri date from API
+    async function getCurrentHijriDate() {
+      try {
+        const response = await fetch('https://api.aladhan.com/v1/gpioneerse');
+        const data = await response.json();
+        return data.data.hijri;
+      } catch (error) {
+        // Fallback to using today's date conversion
+        const today = new Date();
+        const response = await fetch(`https://api.aladhan.com/v1/gToH/${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`);
+        const data = await response.json();
+        return data.data.hijri;
+      }
+    }
+    
+    // Initialize
+    async function init() {
+      try {
+        // Get today's date
+        const today = new Date();
+        const response = await fetch(`https://api.aladhan.com/v1/gToH/${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`);
+        const data = await response.json();
+        const hijri = data.data.hijri;
+        
+        // Display dates
+        document.getElementById('hijri-date').textContent = 
+          `${hijri.day} ${hijri.month.ar} ${hijri.year}`;
+        document.getElementById('gregorian-date').textContent = 
+          today.toLocaleDateString('ar-SA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        
+        // Set current month
+        currentMonth = parseInt(hijri.month.number);
+        
+        // Generate month tabs
+        generateMonthTabs();
+        
+        // Render events
+        renderEvents();
+      } catch (error) {
+        console.error('Error loading date:', error);
+        document.getElementById('hijri-date').textContent = 'تعذر تحميل التاريخ';
+        currentMonth = 1;
+        generateMonthTabs();
+        renderEvents();
+      }
+    }
+    
+    // Generate month tabs
+    function generateMonthTabs() {
+      const container = document.getElementById('month-tabs');
+      let html = '';
+      
+      hijriMonths.forEach((month, index) => {
+        const monthNum = index + 1;
+        const isActive = monthNum === currentMonth ? 'active' : '';
+        html += `<button class="month-tab ${isActive}" data-month="${monthNum}">${month}</button>`;
+      });
+      
+      container.innerHTML = html;
+      
+      // Add event listeners
+      document.querySelectorAll('.month-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          currentMonth = parseInt(tab.dataset.month);
+          renderEvents();
+        });
+      });
+      
+      // Scroll to active tab
+      const activeTab = container.querySelector('.month-tab.active');
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+      }
+    }
+    
+    // Render events for current month
+    function renderEvents() {
+      const container = document.getElementById('events-container');
+      const monthEvents = events.filter(e => e.month === currentMonth).sort((a, b) => a.day - b.day);
+      
+      if (monthEvents.length === 0) {
+        container.innerHTML = '<div class="no-events">لا توجد مناسبات في هذا الشهر</div>';
+        return;
+      }
+      
+      let html = '';
+      
+      monthEvents.forEach(event => {
+        const moodClass = event.mood === 'happy' ? 'happy' : event.mood === 'sad' ? 'sad' : '';
+        let typeClass = 'other';
+        let typeText = 'مناسبة';
+        
+        if (event.type === 'birth') {
+          typeClass = 'birth';
+          typeText = 'ولادة';
+        } else if (event.type === 'death') {
+          typeClass = 'death';
+          typeText = 'شهادة/وفاة';
+        }
+        
+        html += `
+          <div class="event-card ${moodClass}">
+            <div class="event-date">
+              <div class="event-day">${event.day}</div>
+              <div class="event-month">${hijriMonths[currentMonth - 1]}</div>
+            </div>
+            <div class="event-details">
+              <div class="event-title">${event.title}</div>
+              <div class="event-desc">${event.desc}</div>
+              <span class="event-type ${typeClass}">${typeText}</span>
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    // Start
+    init();
+  </script>
+</body>
+</html>

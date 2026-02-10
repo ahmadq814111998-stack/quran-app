@@ -129,8 +129,18 @@ let reciter = 'ar.alafasy';
 let audio = new Audio();
 let fontSize = 32;
 
+// Repeat settings
+let repeatMode = 'off'; // off, verse, range, time, surah
+let repeatCount = 3;
+let repeatInfinite = false;
+let currentRepeatCount = 0;
+let rangeStart = 1;
+let rangeEnd = 1;
+let timeStart = 0; // in seconds
+let timeEnd = 60; // in seconds
+
 // DOM Elements
-const surahTitle = document.getElementById('surah-title');
+const surahSelector = document.getElementById('surah-selector');
 const versesContainer = document.getElementById('verses-container');
 const bismillah = document.getElementById('bismillah');
 const playBtn = document.getElementById('play-btn');
@@ -150,7 +160,29 @@ const settingsModal = document.getElementById('settings-modal');
 const closeSettings = document.getElementById('close-settings');
 const fontSizeInput = document.getElementById('font-size');
 const reciterSelect = document.getElementById('reciter-select');
+const reciterQuick = document.getElementById('reciter-quick');
 const darkModeToggle = document.getElementById('dark-mode-toggle');
+
+// Repeat modal elements
+const repeatModal = document.getElementById('repeat-modal');
+const closeRepeat = document.getElementById('close-repeat');
+const repeatModeSelect = document.getElementById('repeat-mode');
+const repeatCountDisplay = document.getElementById('repeat-count-display');
+const repeatCountMinus = document.getElementById('repeat-count-minus');
+const repeatCountPlus = document.getElementById('repeat-count-plus');
+const repeatInfiniteCheck = document.getElementById('repeat-infinite');
+const verseSettings = document.getElementById('verse-settings');
+const verseNumberInput = document.getElementById('verse-number');
+const rangeSettings = document.getElementById('range-settings');
+const rangeStartInput = document.getElementById('range-start');
+const rangeEndInput = document.getElementById('range-end');
+const timeSettings = document.getElementById('time-settings');
+const timeStartInput = document.getElementById('time-start');
+const timeEndInput = document.getElementById('time-end');
+const setCurrentStartBtn = document.getElementById('set-current-start');
+const setCurrentEndBtn = document.getElementById('set-current-end');
+const applyRepeat = document.getElementById('apply-repeat');
+const repeatStatus = document.getElementById('repeat-status');
 
 // Initialize app
 function init() {
@@ -171,10 +203,21 @@ function loadSettings() {
       document.body.classList.add('dark-mode');
     }
     currentSurah = settings.lastSurah || 1;
+    // Load repeat settings
+    repeatMode = settings.repeatMode || 'off';
+    repeatCount = settings.repeatCount || 3;
+    repeatInfinite = settings.repeatInfinite || false;
+    rangeStart = settings.rangeStart || 1;
+    rangeEnd = settings.rangeEnd || 1;
+    timeStart = settings.timeStart || 0;
+    timeEnd = settings.timeEnd || 60;
+    isRepeat = repeatMode !== 'off';
   }
   fontSizeInput.value = fontSize;
   reciterSelect.value = reciter;
+  reciterQuick.value = reciter;
   updateFontSize();
+  updateRepeatStatus();
 }
 
 // Save settings to localStorage
@@ -183,7 +226,15 @@ function saveSettings() {
     fontSize,
     reciter,
     darkMode: document.body.classList.contains('dark-mode'),
-    lastSurah: currentSurah
+    lastSurah: currentSurah,
+    // Repeat settings
+    repeatMode,
+    repeatCount,
+    repeatInfinite,
+    rangeStart,
+    rangeEnd,
+    timeStart,
+    timeEnd
   };
   localStorage.setItem('quranAppSettings', JSON.stringify(settings));
 }
@@ -199,6 +250,11 @@ function populateSurahList() {
       </div>
     </div>
   `).join('');
+  
+  // Populate surah selector dropdown
+  surahSelector.innerHTML = surahs.map(surah => 
+    `<option value="${surah.number}" ${surah.number === currentSurah ? 'selected' : ''}>${surah.number}. ${surah.name}</option>`
+  ).join('');
 }
 
 // Load surah from API
@@ -206,9 +262,9 @@ async function loadSurah(surahNumber) {
   currentSurah = surahNumber;
   currentVerse = 1;
   
-  // Update title
+  // Update title and selector
   const surah = surahs.find(s => s.number === surahNumber);
-  surahTitle.textContent = surah.name;
+  surahSelector.value = surahNumber;
   
   // Show/hide bismillah (not shown for Surah At-Tawbah)
   bismillah.style.display = surahNumber === 9 ? 'none' : 'block';
@@ -261,7 +317,36 @@ function updateFontSize() {
 
 // Update verse indicator
 function updateVerseIndicator() {
-  currentVerseNum.textContent = `آية ${currentVerse} من ${verses.length}`;
+  if (isFullSurahReciter(reciter)) {
+    const surah = surahs.find(s => s.number === currentSurah);
+    let text = `سورة ${surah ? surah.name : currentSurah}`;
+    
+    // Show time repeat info
+    if (repeatMode === 'time' && isPlaying) {
+      if (!repeatInfinite) {
+        text += ` | تكرار ${currentRepeatCount + 1}/${repeatCount}`;
+      } else {
+        text += ` | تكرار ${currentRepeatCount + 1}/∞`;
+      }
+      text += ` (${formatTime(timeStart)}-${formatTime(timeEnd)})`;
+    } else if (repeatMode === 'surah' && isPlaying) {
+      if (!repeatInfinite) {
+        text += ` | تكرار ${currentRepeatCount + 1}/${repeatCount}`;
+      } else {
+        text += ` | تكرار ${currentRepeatCount + 1}/∞`;
+      }
+    }
+    currentVerseNum.textContent = text;
+  } else {
+    let text = `آية ${currentVerse} من ${verses.length}`;
+    // Show repeat progress if repeating
+    if (repeatMode !== 'off' && !repeatInfinite && isPlaying) {
+      text += ` | تكرار ${currentRepeatCount + 1}/${repeatCount}`;
+    } else if (repeatMode !== 'off' && repeatInfinite && isPlaying) {
+      text += ` | تكرار ${currentRepeatCount + 1}/∞`;
+    }
+    currentVerseNum.textContent = text;
+  }
 }
 
 // Play/Pause audio
@@ -273,22 +358,60 @@ function togglePlay() {
   }
 }
 
+// Check if reciter uses full-surah audio
+function isFullSurahReciter(reciterValue) {
+  return reciterValue.startsWith('archive.');
+}
+
+// Get audio URL based on reciter type
+function getAudioUrl() {
+  if (isFullSurahReciter(reciter)) {
+    // Archive.org full-surah audio
+    const surahNum = currentSurah.toString().padStart(3, '0');
+    if (reciter === 'archive.maytham-tammar') {
+      return `https://archive.org/download/koran-quran-full--114-sora---by--maitham--altammaar--128kb------mp3/${surahNum}.mp3`;
+    }
+  }
+  // Default: verse-by-verse audio
+  const verse = verses[currentVerse - 1];
+  if (!verse) return null;
+  return `https://cdn.islamic.network/quran/audio/128/${reciter}/${verse.number}.mp3`;
+}
+
 // Play audio
 function playAudio() {
-  const verse = verses[currentVerse - 1];
-  if (!verse) return;
+  const audioUrl = getAudioUrl();
+  if (!audioUrl) {
+    console.error('No audio URL found');
+    return;
+  }
   
-  // Construct audio URL based on reciter
-  const audioUrl = `https://cdn.islamic.network/quran/audio/128/${reciter}/${verse.number}.mp3`;
+  console.log('Playing:', audioUrl, 'repeatMode:', repeatMode, 'repeatCount:', repeatCount);
   
-  audio.src = audioUrl;
-  audio.play().then(() => {
-    isPlaying = true;
-    playBtn.textContent = '⏸';
-    highlightCurrentVerse();
-  }).catch(error => {
-    console.error('Error playing audio:', error);
-  });
+  // For full-surah reciters, only reload if surah changed
+  if (isFullSurahReciter(reciter)) {
+    if (audio.src !== audioUrl) {
+      audio.src = audioUrl;
+    }
+    audio.play().then(() => {
+      isPlaying = true;
+      playBtn.textContent = '⏸';
+      updateVerseIndicator();
+    }).catch(error => {
+      console.error('Error playing audio:', error);
+    });
+  } else {
+    // Verse-by-verse playback
+    audio.src = audioUrl;
+    audio.play().then(() => {
+      isPlaying = true;
+      playBtn.textContent = '⏸';
+      highlightCurrentVerse();
+      updateVerseIndicator();
+    }).catch(error => {
+      console.error('Error playing audio:', error);
+    });
+  }
 }
 
 // Pause audio
@@ -317,38 +440,333 @@ function highlightCurrentVerse() {
 
 // Next verse
 function nextVerse() {
-  if (currentVerse < verses.length) {
-    currentVerse++;
-    if (isPlaying) {
-      playAudio();
-    } else {
-      highlightCurrentVerse();
+  if (isFullSurahReciter(reciter)) {
+    // For full-surah audio, skip to next surah
+    if (currentSurah < 114) {
+      loadSurah(currentSurah + 1);
+      if (isPlaying) playAudio();
     }
-  } else if (currentSurah < 114) {
-    // Go to next surah
-    loadSurah(currentSurah + 1);
+  } else {
+    if (currentVerse < verses.length) {
+      currentVerse++;
+      if (isPlaying) {
+        playAudio();
+      } else {
+        highlightCurrentVerse();
+      }
+    } else if (currentSurah < 114) {
+      // Go to next surah
+      loadSurah(currentSurah + 1);
+    }
   }
 }
 
 // Previous verse
 function prevVerse() {
-  if (currentVerse > 1) {
-    currentVerse--;
-    if (isPlaying) {
-      playAudio();
-    } else {
-      highlightCurrentVerse();
+  if (isFullSurahReciter(reciter)) {
+    // For full-surah audio, skip to previous surah
+    if (currentSurah > 1) {
+      loadSurah(currentSurah - 1);
+      if (isPlaying) playAudio();
     }
-  } else if (currentSurah > 1) {
-    // Go to previous surah
-    loadSurah(currentSurah - 1);
+  } else {
+    if (currentVerse > 1) {
+      currentVerse--;
+      if (isPlaying) {
+        playAudio();
+      } else {
+        highlightCurrentVerse();
+      }
+    } else if (currentSurah > 1) {
+      // Go to previous surah
+      loadSurah(currentSurah - 1);
+    }
   }
 }
 
-// Toggle repeat
+// Toggle repeat modal
 function toggleRepeat() {
-  isRepeat = !isRepeat;
-  repeatBtn.classList.toggle('active', isRepeat);
+  toggleRepeatModal(true);
+}
+
+// Show/hide repeat modal
+function toggleRepeatModal(show) {
+  repeatModal.classList.toggle('visible', show);
+  repeatModal.classList.toggle('hidden', !show);
+  if (show) {
+    updateRepeatUI();
+  }
+}
+
+// Update repeat UI
+function updateRepeatUI() {
+  const isFullSurah = isFullSurahReciter(reciter);
+  
+  // Disable verse/range options for full-surah reciters
+  const options = repeatModeSelect.options;
+  for (let i = 0; i < options.length; i++) {
+    const opt = options[i];
+    if (opt.value === 'verse' || opt.value === 'range') {
+      opt.disabled = isFullSurah;
+    }
+    // Enable time mode only for full-surah reciters
+    if (opt.value === 'time') {
+      opt.disabled = !isFullSurah;
+    }
+  }
+  
+  // If full-surah reciter and invalid mode selected, reset to 'off' or 'surah'
+  if (isFullSurah && (repeatMode === 'verse' || repeatMode === 'range')) {
+    repeatMode = 'off';
+  }
+  // If verse-by-verse reciter and time mode selected, reset
+  if (!isFullSurah && repeatMode === 'time') {
+    repeatMode = 'off';
+  }
+  
+  repeatModeSelect.value = repeatMode;
+  repeatCountDisplay.textContent = repeatCount;
+  repeatInfiniteCheck.checked = repeatInfinite;
+  verseNumberInput.value = currentVerse;
+  verseNumberInput.max = verses.length || 1;
+  rangeStartInput.value = rangeStart;
+  rangeEndInput.value = rangeEnd;
+  rangeStartInput.max = verses.length || 1;
+  rangeEndInput.max = verses.length || 1;
+  
+  // Time inputs
+  if (timeStartInput) timeStartInput.value = formatTime(timeStart);
+  if (timeEndInput) timeEndInput.value = formatTime(timeEnd);
+  
+  // Show/hide appropriate settings
+  verseSettings.classList.toggle('hidden', repeatMode !== 'verse');
+  rangeSettings.classList.toggle('hidden', repeatMode !== 'range');
+  if (timeSettings) timeSettings.classList.toggle('hidden', repeatMode !== 'time');
+  
+  // Show warning for full-surah reciters
+  showFullSurahWarning(isFullSurah);
+  
+  updateRepeatStatus();
+}
+
+// Format seconds to mm:ss
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Parse mm:ss to seconds
+function parseTime(timeStr) {
+  const parts = timeStr.split(':');
+  if (parts.length === 2) {
+    return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+  } else if (parts.length === 1) {
+    return parseInt(parts[0]);
+  }
+  return 0;
+}
+
+// Show warning message for full-surah reciters
+function showFullSurahWarning(show) {
+  let warning = document.getElementById('full-surah-warning');
+  if (!warning && show) {
+    warning = document.createElement('div');
+    warning.id = 'full-surah-warning';
+    warning.className = 'repeat-warning';
+    warning.innerHTML = '💡 استخدم "تكرار بالوقت" لتكرار جزء محدد من السورة';
+    const repeatModeParent = repeatModeSelect.parentElement;
+    repeatModeParent.parentElement.insertBefore(warning, repeatModeParent.nextSibling);
+  } else if (warning) {
+    warning.style.display = show ? 'block' : 'none';
+  }
+}
+
+// Update repeat status display
+function updateRepeatStatus() {
+  let status = '';
+  if (repeatMode === 'off') {
+    status = 'التكرار موقف';
+    repeatBtn.classList.remove('active');
+  } else {
+    repeatBtn.classList.add('active');
+    const countText = repeatInfinite ? 'لانهائي' : `${repeatCount} مرات`;
+    if (repeatMode === 'verse') {
+      const verseNum = parseInt(verseNumberInput.value) || currentVerse;
+      status = `تكرار الآية ${verseNum} (${countText})`;
+    } else if (repeatMode === 'range') {
+      status = `تكرار الآيات ${rangeStart}-${rangeEnd} (${countText})`;
+    } else if (repeatMode === 'time') {
+      status = `تكرار من ${formatTime(timeStart)} إلى ${formatTime(timeEnd)} (${countText})`;
+    } else if (repeatMode === 'surah') {
+      status = `تكرار السورة كاملة (${countText})`;
+    }
+  }
+  if (repeatStatus) repeatStatus.textContent = status;
+}
+
+// Apply repeat settings
+function applyRepeatSettings() {
+  repeatMode = repeatModeSelect.value;
+  repeatInfinite = repeatInfiniteCheck.checked;
+  rangeStart = parseInt(rangeStartInput.value) || 1;
+  rangeEnd = parseInt(rangeEndInput.value) || 1;
+  
+  // Parse time inputs
+  if (timeStartInput) timeStart = parseTime(timeStartInput.value);
+  if (timeEndInput) timeEnd = parseTime(timeEndInput.value);
+  
+  // Validate range
+  if (rangeStart > rangeEnd) {
+    [rangeStart, rangeEnd] = [rangeEnd, rangeStart];
+    rangeStartInput.value = rangeStart;
+    rangeEndInput.value = rangeEnd;
+  }
+  
+  // Validate time range
+  if (timeStart > timeEnd) {
+    [timeStart, timeEnd] = [timeEnd, timeStart];
+    if (timeStartInput) timeStartInput.value = formatTime(timeStart);
+    if (timeEndInput) timeEndInput.value = formatTime(timeEnd);
+  }
+  
+  currentRepeatCount = 0;
+  isRepeat = repeatMode !== 'off';
+  
+  // If verse mode, set current verse to selected and play
+  if (repeatMode === 'verse' && !isFullSurahReciter(reciter)) {
+    currentVerse = parseInt(verseNumberInput.value) || 1;
+    highlightCurrentVerse();
+    playAudio(); // Auto-play the selected verse
+  }
+  
+  // If range mode, jump to start and play
+  if (repeatMode === 'range' && !isFullSurahReciter(reciter)) {
+    currentVerse = rangeStart;
+    highlightCurrentVerse();
+    playAudio(); // Auto-play from range start
+  }
+  
+  // If surah mode, start from beginning and play
+  if (repeatMode === 'surah' && !isFullSurahReciter(reciter)) {
+    currentVerse = 1;
+    highlightCurrentVerse();
+    playAudio(); // Auto-play from surah start
+  }
+  
+  // If time mode for full-surah reciter
+  if (repeatMode === 'time' && isFullSurahReciter(reciter)) {
+    audio.currentTime = timeStart;
+    playAudio();
+  }
+  
+  updateRepeatStatus();
+  toggleRepeatModal(false);
+  saveSettings();
+}
+
+// Handle audio ended with repeat modes
+function handleAudioEnded() {
+  if (isFullSurahReciter(reciter)) {
+    // Full surah reciter
+    if (repeatMode === 'surah') {
+      currentRepeatCount++;
+      if (repeatInfinite || currentRepeatCount <= repeatCount) {
+        playAudio();
+      } else {
+        currentRepeatCount = 0;
+        if (currentSurah < 114) {
+          loadSurah(currentSurah + 1).then(() => playAudio());
+        } else {
+          pauseAudio();
+        }
+      }
+    } else {
+      if (currentSurah < 114) {
+        loadSurah(currentSurah + 1).then(() => playAudio());
+      } else {
+        pauseAudio();
+      }
+    }
+    return;
+  }
+  
+  // Verse-by-verse reciter
+  switch (repeatMode) {
+    case 'verse':
+      currentRepeatCount++;
+      console.log(`Verse repeat: ${currentRepeatCount}/${repeatCount}`);
+      if (repeatInfinite || currentRepeatCount < repeatCount) {
+        updateVerseIndicator();
+        playAudio();
+      } else {
+        currentRepeatCount = 0;
+        updateVerseIndicator();
+        goToNextVerse();
+      }
+      break;
+      
+    case 'range':
+      if (currentVerse < rangeEnd) {
+        currentVerse++;
+        highlightCurrentVerse();
+        playAudio();
+      } else {
+        currentRepeatCount++;
+        console.log(`Range repeat: ${currentRepeatCount}/${repeatCount}`);
+        if (repeatInfinite || currentRepeatCount < repeatCount) {
+          currentVerse = rangeStart;
+          highlightCurrentVerse();
+          updateVerseIndicator();
+          playAudio();
+        } else {
+          currentRepeatCount = 0;
+          updateVerseIndicator();
+          goToNextVerse();
+        }
+      }
+      break;
+      
+    case 'surah':
+      if (currentVerse < verses.length) {
+        currentVerse++;
+        highlightCurrentVerse();
+        playAudio();
+      } else {
+        currentRepeatCount++;
+        console.log(`Surah repeat: ${currentRepeatCount}/${repeatCount}`);
+        if (repeatInfinite || currentRepeatCount < repeatCount) {
+          currentVerse = 1;
+          highlightCurrentVerse();
+          updateVerseIndicator();
+          playAudio();
+        } else {
+          currentRepeatCount = 0;
+          updateVerseIndicator();
+          if (currentSurah < 114) {
+            loadSurah(currentSurah + 1);
+          } else {
+            pauseAudio();
+          }
+        }
+      }
+      break;
+      
+    default: // off
+      goToNextVerse();
+  }
+}
+
+// Go to next verse helper
+function goToNextVerse() {
+  if (currentVerse < verses.length) {
+    currentVerse++;
+    playAudio();
+  } else if (currentSurah < 114) {
+    loadSurah(currentSurah + 1);
+  } else {
+    pauseAudio();
+  }
 }
 
 // Toggle auto scroll
@@ -383,15 +801,27 @@ function setupEventListeners() {
     if (audio.duration) {
       const progress = (audio.currentTime / audio.duration) * 100;
       progressBar.style.width = progress + '%';
+      
+      // Handle time-based repeat for full-surah reciters
+      if (repeatMode === 'time' && isFullSurahReciter(reciter) && isPlaying) {
+        if (audio.currentTime >= timeEnd) {
+          currentRepeatCount++;
+          console.log(`Time repeat: ${currentRepeatCount}/${repeatCount}`);
+          if (repeatInfinite || currentRepeatCount < repeatCount) {
+            audio.currentTime = timeStart;
+            updateVerseIndicator();
+          } else {
+            currentRepeatCount = 0;
+            pauseAudio();
+            updateVerseIndicator();
+          }
+        }
+      }
     }
   });
   
   audio.addEventListener('ended', () => {
-    if (isRepeat) {
-      playAudio();
-    } else {
-      nextVerse();
-    }
+    handleAudioEnded();
   });
   
   audio.addEventListener('error', () => {
@@ -429,6 +859,12 @@ function setupEventListeners() {
     }
   });
   
+  // Surah selector dropdown
+  surahSelector.addEventListener('change', (e) => {
+    const surahNumber = parseInt(e.target.value);
+    loadSurah(surahNumber);
+  });
+  
   // Settings
   settingsBtn.addEventListener('click', () => toggleSettings(true));
   closeSettings.addEventListener('click', () => toggleSettings(false));
@@ -444,6 +880,45 @@ function setupEventListeners() {
   
   reciterSelect.addEventListener('change', (e) => {
     reciter = e.target.value;
+    reciterQuick.value = reciter;
+    // Reset repeat mode if switching to full-surah reciter
+    if (isFullSurahReciter(reciter) && (repeatMode === 'verse' || repeatMode === 'range')) {
+      repeatMode = 'off';
+      isRepeat = false;
+      currentRepeatCount = 0;
+      updateRepeatStatus();
+    }
+    // Reset time mode if switching to verse-by-verse reciter
+    if (!isFullSurahReciter(reciter) && repeatMode === 'time') {
+      repeatMode = 'off';
+      isRepeat = false;
+      currentRepeatCount = 0;
+      updateRepeatStatus();
+    }
+    saveSettings();
+    if (isPlaying) {
+      playAudio();
+    }
+  });
+  
+  // Quick reciter selector in player
+  reciterQuick.addEventListener('change', (e) => {
+    reciter = e.target.value;
+    reciterSelect.value = reciter;
+    // Reset repeat mode if switching to full-surah reciter
+    if (isFullSurahReciter(reciter) && (repeatMode === 'verse' || repeatMode === 'range')) {
+      repeatMode = 'off';
+      isRepeat = false;
+      currentRepeatCount = 0;
+      updateRepeatStatus();
+    }
+    // Reset time mode if switching to verse-by-verse reciter
+    if (!isFullSurahReciter(reciter) && repeatMode === 'time') {
+      repeatMode = 'off';
+      isRepeat = false;
+      currentRepeatCount = 0;
+      updateRepeatStatus();
+    }
     saveSettings();
     if (isPlaying) {
       playAudio();
@@ -451,6 +926,53 @@ function setupEventListeners() {
   });
   
   darkModeToggle.addEventListener('click', toggleDarkMode);
+  
+  // Repeat modal events
+  closeRepeat.addEventListener('click', () => toggleRepeatModal(false));
+  repeatModal.addEventListener('click', (e) => {
+    if (e.target === repeatModal) toggleRepeatModal(false);
+  });
+  
+  repeatModeSelect.addEventListener('change', () => {
+    const mode = repeatModeSelect.value;
+    verseSettings.classList.toggle('hidden', mode !== 'verse');
+    rangeSettings.classList.toggle('hidden', mode !== 'range');
+    if (timeSettings) timeSettings.classList.toggle('hidden', mode !== 'time');
+    updateRepeatStatus();
+  });
+  
+  // Time setting buttons
+  if (setCurrentStartBtn) {
+    setCurrentStartBtn.addEventListener('click', () => {
+      timeStart = Math.floor(audio.currentTime);
+      if (timeStartInput) timeStartInput.value = formatTime(timeStart);
+      updateRepeatStatus();
+    });
+  }
+  
+  if (setCurrentEndBtn) {
+    setCurrentEndBtn.addEventListener('click', () => {
+      timeEnd = Math.floor(audio.currentTime);
+      if (timeEndInput) timeEndInput.value = formatTime(timeEnd);
+      updateRepeatStatus();
+    });
+  }
+  
+  repeatCountMinus.addEventListener('click', () => {
+    if (repeatCount > 1) {
+      repeatCount--;
+      repeatCountDisplay.textContent = repeatCount;
+    }
+  });
+  
+  repeatCountPlus.addEventListener('click', () => {
+    if (repeatCount < 99) {
+      repeatCount++;
+      repeatCountDisplay.textContent = repeatCount;
+    }
+  });
+  
+  applyRepeat.addEventListener('click', applyRepeatSettings);
   
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {

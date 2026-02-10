@@ -1,7 +1,7 @@
 {
-  "name": "Quran Recitation App",
-  "short_name": "Quran",
-  "description": "Listen to Quran recitation with multiple reciters",
+  "name": "حسينية سيد علي",
+  "short_name": "حسينية",
+  "description": "حسينية سيد علي - القرآن الكريم والأدعية",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a5f4a",

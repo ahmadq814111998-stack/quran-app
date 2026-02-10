@@ -1,7 +1,12 @@
-const CACHE_NAME = 'quran-app-v1';
+const CACHE_NAME = 'quran-app-v12';
 const urlsToCache = [
   '/',
   '/index.html',
+  '/quran.html',
+  '/duas.html',
+  '/books.html',
+  '/events.html',
+  '/reader.html',
   '/styles.css',
   '/app.js',
   '/manifest.json',
