@@ -40,6 +40,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_info"/>
         </receiver>
+        <receiver android:name=".WAll" android:exported="true" android:label="@string/wl_all">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_info_all"/>
+        </receiver>
         <receiver android:name=".WAyah" android:exported="true" android:label="@string/wl_a">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_info_a"/>

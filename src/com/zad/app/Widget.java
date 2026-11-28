@@ -28,6 +28,7 @@ public class Widget extends AppWidgetProvider {
         try { updDay(c); } catch (Throwable ignored) {}
         try { updPray(c); } catch (Throwable ignored) {}
         try { updTas(c); } catch (Throwable ignored) {}
+        try { updAll(c); } catch (Throwable ignored) {}
     }
 
     static String today() {
@@ -93,7 +94,12 @@ public class Widget extends AppWidgetProvider {
     static void updPray(Context c) {
         int[] ids = ids(c, WPray.class); if (ids == null || ids.length == 0) return;
         RemoteViews v = rv(c, "w_pray");
-        JSONArray a = rem(c); int n = 0;
+        fillPray(c, v, rem(c));
+        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
+    }
+
+    static void fillPray(Context c, RemoteViews v, JSONArray a) {
+        int n = 0;
         for (int k = 0; k < 5; k++) {
             boolean ok = prayed(c, a, PK[k]); if (ok) n++;
             int vid = id(c, "w_p_" + PK[k]);
@@ -102,7 +108,6 @@ public class Widget extends AppWidgetProvider {
         }
         v.setTextViewText(id(c, "w_p_t"), "✅ صلواتي اليوم  " + n + "/5" + (n == 5 ? "  — تقبّل الله 🤍" : ""));
         v.setOnClickPendingIntent(id(c, "w_p_t"), Alarm.openApp(c, "pray", 781));
-        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
     }
 
     static void updTas(Context c) {
@@ -126,12 +131,16 @@ public class Widget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, Widget.class));
         if (ids == null || ids.length == 0) return;
-        int lay = c.getResources().getIdentifier("w_zad", "layout", c.getPackageName());
-        RemoteViews v = new RemoteViews(c.getPackageName(), lay);
+        RemoteViews v = rv(c, "w_zad");
+        fillNext(c, v, rem(c));
+        v.setOnClickPendingIntent(id(c, "w_root"), Alarm.openApp(c, "pray", 777));
+        m.updateAppWidget(ids, v);
+    }
+
+    /** next prayer title + countdown + the day's times + hijri line (ids w_title w_cd w_times w_hijri) */
+    static JSONObject fillNext(Context c, RemoteViews v, JSONArray a) {
         long now = System.currentTimeMillis();
         JSONObject next = null;
-        JSONArray a;
-        try { a = new JSONArray(Alarm.p(c).getString("rem", "[]")); } catch (Throwable t) { a = new JSONArray(); }
         try {
             for (int k = 0; k < a.length(); k++) {
                 JSONObject o = a.getJSONObject(k);
@@ -164,8 +173,23 @@ public class Widget extends AppWidgetProvider {
             v.setTextViewText(id(c, "w_times"), sb.toString());
             v.setTextViewText(id(c, "w_hijri"), next.optString("h") + "  ·  " + next.optString("city"));
         }
-        PendingIntent open = Alarm.openApp(c, "pray", 777);
-        v.setOnClickPendingIntent(id(c, "w_root"), open);
-        m.updateAppWidget(ids, v);
+        return next;
+    }
+
+    /** All-in-one: hijri date · next prayer + countdown · times · today's dua/occasion · prayer log buttons */
+    static void updAll(Context c) {
+        int[] ids = ids(c, WAll.class); if (ids == null || ids.length == 0) return;
+        RemoteViews v = rv(c, "w_all");
+        JSONArray a = rem(c);
+        fillNext(c, v, a);
+        JSONObject o = todayItem(a, "wd");
+        v.setTextViewText(id(c, "w_hijri"), o == null ? "زاد" : o.optString("h") + "  ·  " + o.optString("g"));
+        String ev = o == null ? "" : o.optString("ev"), du = o == null ? "" : o.optString("du");
+        v.setTextViewText(id(c, "w_d_du"), (ev.isEmpty() ? "" : "🗓️ " + ev + "\n") + (du.isEmpty() ? "" : "🤲 " + du));
+        v.setViewVisibility(id(c, "w_d_du"), ev.isEmpty() && du.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        fillPray(c, v, a);
+        v.setOnClickPendingIntent(id(c, "w_top"), Alarm.openApp(c, "pray", 782));
+        v.setOnClickPendingIntent(id(c, "w_d_du"), Alarm.openApp(c, "dayall", 783));
+        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
     }
 }
