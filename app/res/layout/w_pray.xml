@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="10dp" android:background="@drawable/w_bg">
+    <TextView android:id="@+id/w_p_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFE9C46A" android:textSize="14sp" android:textStyle="bold" android:text="✅ صلواتي اليوم"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layoutDirection="rtl" android:layout_marginTop="6dp">
+        <TextView android:id="@+id/w_p_f" style="@style/WPray"/>
+        <TextView android:id="@+id/w_p_d" style="@style/WPray"/>
+        <TextView android:id="@+id/w_p_a" style="@style/WPray"/>
+        <TextView android:id="@+id/w_p_m" style="@style/WPray"/>
+        <TextView android:id="@+id/w_p_i" style="@style/WPray"/>
+    </LinearLayout>
+</LinearLayout>

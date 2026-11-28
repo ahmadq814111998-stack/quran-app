@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="12dp" android:background="@drawable/w_bg">
+    <TextView android:id="@+id/w_d_h" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFE9C46A" android:textSize="20sp" android:textStyle="bold" android:text="زاد"/>
+    <TextView android:id="@+id/w_d_g" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFE0F2E9" android:textSize="12sp"/>
+    <TextView android:id="@+id/w_d_ev" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="13sp" android:gravity="center" android:maxLines="2" android:layout_marginTop="4dp"/>
+    <TextView android:id="@+id/w_d_du" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:gravity="center" android:maxLines="2" android:layout_marginTop="6dp" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@drawable/w_chip"/>
+</LinearLayout>

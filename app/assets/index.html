@@ -337,7 +337,7 @@ R.pray=function(){
   html+='<div class="card"><h2>تعقيبات الصلاة</h2><div class="chips"><button class="chip" data-fav="التعقيبات العامة">التعقيبات العامة</button><button class="chip" data-fav="تعقيب صلاة الصبح">تعقيب صلاة الصبح</button><button class="chip" data-href="tasbih">📿 تسبيح الزهراء (ع)</button></div></div>';
   $('#v-pray').innerHTML=html;
 };
-$('#v-pray').addEventListener('click',function(e){var pl=e.target.closest('[data-pl]');if(pl){var tk=dkey(),o=S.pl[tk]||(S.pl[tk]={}),k=pl.dataset.pl;o[k]=o[k]?0:1;save();if(o[k])toast('✅ تقبّل الله');R.pray();return}
+$('#v-pray').addEventListener('click',function(e){var pl=e.target.closest('[data-pl]');if(pl){var tk=dkey(),o=S.pl[tk]||(S.pl[tk]={}),k=pl.dataset.pl;o[k]=o[k]?0:1;save();schedule();if(o[k])toast('✅ تقبّل الله');R.pray();return}
   var qd=e.target.closest('[data-qd]');if(qd){var x=qd.dataset.qd.split(':');S.qd[x[0]]=Math.max(0,(S.qd[x[0]]||0)+(+x[1]));save();if(+x[1]<0)toast('✅ تقبّل الله');R.pray();return}
 var b=e.target.closest('[data-nt]');if(b){var k=b.dataset.nt;if(k==='kumayl')S.kumayl=S.kumayl?0:1;else S.notif[k]=S.notif[k]?0:1;save();b.classList.toggle('on');if(NATIVE){try{NATIVE.askNotif()}catch(x){}}schedule();toast('تم الحفظ')}
   var f=e.target.closest('[data-fav]');if(f)openFav(f.dataset.fav)});
@@ -372,7 +372,7 @@ var ADUA={f:['عند أذان الفجر','اللَّهُمَّ إِنِّي أ�
 function aduaSheet(k){var parts=(k==='f'?['f']:k==='m'?['m']:[]).concat(['g','q']);
   sheet('<div style="font-weight:700;margin-bottom:6px">🤲 دعاء بعد الأذان'+(PNAME[k]?' — '+PNAME[k]:'')+'</div><div class="mu" style="margin-bottom:8px">«لا يُرد الدعاء بين الأذان والإقامة» — من مفاتيح الجنان</div>'+parts.map(function(x){return '<div class="card" style="margin:8px 0"><div class="mu" style="margin-bottom:6px">'+ADUA[x][0]+'</div><div style="font-size:20px;line-height:2.1">'+ADUA[x][1]+'</div></div>'}).join(''))}
 if(!S.pl)S.pl={};if(!S.qd)S.qd={f:0,d:0,a:0,m:0,i:0};if(S.fade===undefined)S.fade=1;
-function syncDone(){if(!NATIVE||!NATIVE.adhanInfo)return false;var d=adhanInfo().done||[],ch=false;d.forEach(function(x){var p=String(x).split('|');if(p.length<2)return;var o=S.pl[p[1]]||(S.pl[p[1]]={});if(!o[p[0]]){o[p[0]]=1;ch=true}});if(ch)save();return ch}
+function syncDone(){if(!NATIVE||!NATIVE.adhanInfo)return false;var d=adhanInfo().done||[],ch=false,seen=S.plSeen||(S.plSeen=[]);d.forEach(function(x){x=String(x);if(seen.indexOf(x)>=0)return;seen.push(x);var p=x.split('|');if(p.length<2)return;var o=S.pl[p[1]]||(S.pl[p[1]]={});if(!o[p[0]]){o[p[0]]=1}ch=true});if(seen.length>120)S.plSeen=seen.slice(-80);if(ch){save();try{schedule()}catch(e){}}return ch}
 if(!S.dr)S.dr={};DREM.forEach(function(d){if(S.dr[d[0]]===undefined)S.dr[d[0]]=(d[0]==='kumayl'&&S.kumayl===0)?0:d[3]});
 if(!S.drT)S.drT={ashura:'07:30',wird:'21:00'};if(!S.drT.qsleep)S.drT.qsleep='22:30';if(!S.drT.hifz)S.drT.hifz='17:00';
 function atTime(base,hhmm){var p=String(hhmm||'08:00').split(':'),d=new Date(base);d.setHours(+p[0]||0,+p[1]||0,0,0);return d.getTime()}
@@ -385,6 +385,12 @@ function schedule(){
     ks.forEach(function(k,j){var m=S.notif[k];if(!m||!T[k])return;var t=T[k].getTime();
       add({id:1000+o*10+j,t:t,kind:m===2?'adhan':'prayer',fajr:k==='f',title:'حان الآن وقت صلاة '+PNAME[k],text:'الله أكبر — '+S.city.n,go:'pray',pk:k,dk:dkey(day),fade:!!S.fade});
       if(S.pre)add({id:2000+o*10+j,t:t-S.pre*60e3,kind:'note',title:'باقي '+S.pre+' دقيقة على صلاة '+PNAME[k],text:'وقت '+PNAME[k]+' '+hm(T[k]),go:'pray'})});
+    if(o===0&&!window.QURAN&&!schedule.q){schedule.q=1;needQ().then(function(){schedule()})}
+    var ax=aodFor(day),evs=evOn(h,day).map(function(e){return e[2]}).join(' · '),du=wd===4?'ليلة الجمعة: دعاء كميل':wd===2?'ليلة الأربعاء: دعاء التوسل':wd===5?'الجمعة: الندبة · السمات':'دعاء يوم '+WD[wd];
+    if(h.m===9)du='شهر رمضان: '+(o===0?'دعاء الافتتاح والسحر':'دعاء الافتتاح والسحر');
+    list.push({id:7000+o,t:0,kind:'wd',dk:dkey(day),h:hStr(h),g:gStr(day),ev:evs,du:du,as:ax[0],aa:ax[1],at:window.QURAN?QURAN[ax[0]-1][2][ax[1]-1]:'',an:window.QURAN?QURAN[ax[0]-1][0]:''});
+    var mid=new Date(day);mid.setDate(mid.getDate()+1);mid.setHours(0,0,30,0);add({id:7100+o,t:mid.getTime(),kind:'tick'});
+    if(o===0)[0,1].forEach(function(z){var dd=new Date();dd.setDate(dd.getDate()-z);var pl=S.pl[dkey(dd)]||{};list.push({id:7200+z,t:0,kind:'pl',dk:dkey(dd),v:ks.filter(function(k){return pl[k]}).join(''),ns:(S.plSeen||[]).filter(function(x){return x.split('|')[1]===dkey(dd)}).join(',')})});
     ks.forEach(function(k,j){if(T[k])add({id:6000+o*10+j,t:T[k].getTime(),kind:'time',pk:k,n:PNAME[k],hm:hm(T[k]),h:hStr(h),dk:dkey(day),city:S.city.n})});
     var b=3000+o*20,dr=S.dr;
     if(dr.ahd&&T.f)add({id:b,t:T.f.getTime()+20*60e3,kind:'note',title:'🌅 دعاء العهد',text:'من قرأه أربعين صباحاً كان من أنصار القائم (عج)',go:'fav/دعاء العهد'});
@@ -686,7 +692,8 @@ window.__tjWords=function(s,a){return tjWords(s,a)};
 var TJLEG='<div class="tjl"><span class="tj-m"><b>●</b> مد لازم/واجب</span><span class="tj-o"><b>●</b> مد جائز</span><span class="tj-n"><b>●</b> غنة وإخفاء وإدغام وإقلاب</span><span class="tj-q"><b>●</b> قلقلة</span><span class="tj-g"><b>●</b> لا يُنطق</span></div>';
 /* ayah of the day: a curated pool, one per day */
 var AOD=[[2,152],[2,186],[2,255],[2,286],[3,8],[3,139],[3,173],[3,190],[5,55],[7,23],[9,51],[11,88],[12,87],[13,28],[14,7],[15,49],[17,80],[18,10],[20,114],[21,87],[23,118],[24,35],[25,74],[28,24],[29,69],[33,56],[39,53],[40,44],[40,60],[42,23],[47,7],[49,13],[50,16],[51,56],[57,4],[59,22],[64,11],[65,3],[67,2],[71,10],[76,8],[93,5],[94,5],[2,45],[2,153],[6,162],[16,97],[18,46],[20,132],[31,17],[35,15],[39,10],[2,201],[3,26],[13,7],[2,207],[97,1],[1,5]];
-function aodToday(){var d=new Date(),n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return AOD[(n*7)%AOD.length]}
+function aodToday(){return aodFor(new Date())}
+function aodFor(d){var n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return AOD[(n*7)%AOD.length]}
 function aodFill(){var el=$('#aod');if(!el)return;needQ().then(function(){var x=aodToday(),s=x[0],a=x[1];if(!$('#aod'))return;
   $('#aod').innerHTML='<div class="fadlT" style="font-family:AmiriQ,Amiri;text-align:center">'+esc(QURAN[s-1][2][a-1])+' ﴿'+arD(a)+'﴾</div><div class="mu" style="text-align:center;margin-bottom:8px">سورة '+esc(QURAN[s-1][0])+' — آية '+ar(a)+'</div><div class="row"><button class="btn o" data-href="s/'+s+'/'+a+'">📖 افتح</button><button class="btn o" data-aod="taf">📚 تفسير</button><button class="btn o" data-aod="img">🖼️ شارك</button></div>'})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-aod]');if(!b)return;var x=aodToday();needQ().then(function(){if(b.dataset.aod==='taf')tafsirSheet(x[0],x[1]);else ayahImage(x[0],x[1])})});
@@ -1323,7 +1330,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=29,APP_VN='2.18',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=30,APP_VN='2.19',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

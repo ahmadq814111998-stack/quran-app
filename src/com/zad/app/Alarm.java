@@ -35,6 +35,22 @@ public class Alarm extends BroadcastReceiver {
                     if (t > last && t <= now) fire(c, o);
                 }
                 sp.edit().putLong("last", now).apply();
+            } else if ("com.zad.app.TAS".equals(i.getAction())) {
+                int n = p(c).getInt("tas", 0); n = n >= 100 ? 1 : n + 1;
+                p(c).edit().putInt("tas", n).apply();
+                try {
+                    android.os.Vibrator vb = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+                    if (vb != null) vb.vibrate(n == 34 || n == 67 || n == 100 ? 250 : 25);
+                } catch (Throwable ignored) {}
+                Widget.update(c); return;
+            } else if ("com.zad.app.TASR".equals(i.getAction())) {
+                p(c).edit().putInt("tas", 0).apply(); Widget.update(c); return;
+            } else if ("com.zad.app.PRAY".equals(i.getAction())) {
+                String pk = i.getStringExtra("pk");
+                if (Widget.prayed(c, new JSONArray(p(c).getString("rem", "[]")), pk))
+                    android.widget.Toast.makeText(c, "مسجّلة ✅ — تقدر تشيلها من التطبيق", android.widget.Toast.LENGTH_SHORT).show();
+                else { done(c, pk, Widget.today()); android.widget.Toast.makeText(c, "✅ تقبّل الله", android.widget.Toast.LENGTH_SHORT).show(); }
+                Widget.update(c); return;
             } else if ("com.zad.app.DONE".equals(i.getAction())) {
                 done(c, i.getStringExtra("pk"), i.getStringExtra("dk"));
                 AdhanService.stop(c);
@@ -66,7 +82,7 @@ public class Alarm extends BroadcastReceiver {
 
     static void fire(Context c, JSONObject o) {
         String kind = o.optString("kind", "note");
-        if ("time".equals(kind)) return; // widget-only item
+        if (!"adhan".equals(kind) && !"prayer".equals(kind) && !"note".equals(kind)) return; // widget-only items (time/wd/pl/tick)
         if ("adhan".equals(kind) && System.currentTimeMillis() - o.optLong("t") < 10 * 60000L) {
             try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray"), o.optString("pk", ""), o.optString("dk", ""), o.optBoolean("fade")); return; }
             catch (Throwable ignored) { kind = "prayer"; }

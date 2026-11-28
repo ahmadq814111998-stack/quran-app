@@ -23,6 +23,106 @@ public class Widget extends AppWidgetProvider {
     static int id(Context c, String n) { return c.getResources().getIdentifier(n, "id", c.getPackageName()); }
 
     public static void update(Context c) {
+        try { updNext(c); } catch (Throwable ignored) {}
+        try { updAyah(c); } catch (Throwable ignored) {}
+        try { updDay(c); } catch (Throwable ignored) {}
+        try { updPray(c); } catch (Throwable ignored) {}
+        try { updTas(c); } catch (Throwable ignored) {}
+    }
+
+    static String today() {
+        java.util.Calendar k = java.util.Calendar.getInstance();
+        return k.get(java.util.Calendar.YEAR) + "-" + (k.get(java.util.Calendar.MONTH) + 1) + "-" + k.get(java.util.Calendar.DAY_OF_MONTH);
+    }
+
+    static JSONArray rem(Context c) { try { return new JSONArray(Alarm.p(c).getString("rem", "[]")); } catch (Throwable t) { return new JSONArray(); } }
+
+    /** item of the given kind for today (kind "wd" = day info, "pl" = prayer log from the app) */
+    static JSONObject todayItem(JSONArray a, String kind) {
+        String dk = today();
+        for (int k = 0; k < a.length(); k++) { JSONObject o = a.optJSONObject(k); if (o != null && kind.equals(o.optString("kind")) && dk.equals(o.optString("dk"))) return o; }
+        return null;
+    }
+
+    static int[] ids(Context c, Class<?> cl) { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, cl)); }
+    static RemoteViews rv(Context c, String layout) { return new RemoteViews(c.getPackageName(), c.getResources().getIdentifier(layout, "layout", c.getPackageName())); }
+    static PendingIntent bc(Context c, String action, String pk, int code) {
+        android.content.Intent in = new android.content.Intent(c, Alarm.class).setAction(action).putExtra("pk", pk);
+        return PendingIntent.getBroadcast(c, code, in, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
+    }
+    static final String OPEN_APP = "افتح «زاد» مرة عشان يتعبى";
+
+    static void updAyah(Context c) {
+        int[] ids = ids(c, WAyah.class); if (ids == null || ids.length == 0) return;
+        RemoteViews v = rv(c, "w_ayah");
+        JSONObject o = todayItem(rem(c), "wd");
+        String txt = o == null ? "" : o.optString("at");
+        v.setTextViewText(id(c, "w_a_txt"), txt.isEmpty() ? OPEN_APP : "﴿ " + txt + " ﴾");
+        v.setTextViewText(id(c, "w_a_ref"), o == null ? "📖 آية اليوم" : "📖 سورة " + o.optString("an") + " · آية " + o.optString("aa"));
+        v.setOnClickPendingIntent(id(c, "w_root"), Alarm.openApp(c, o == null || txt.isEmpty() ? "home" : "s/" + o.optInt("as") + "/" + o.optInt("aa"), 778));
+        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
+    }
+
+    static void updDay(Context c) {
+        int[] ids = ids(c, WDay.class); if (ids == null || ids.length == 0) return;
+        RemoteViews v = rv(c, "w_day");
+        JSONObject o = todayItem(rem(c), "wd");
+        v.setTextViewText(id(c, "w_d_h"), o == null ? "زاد" : o.optString("h"));
+        v.setTextViewText(id(c, "w_d_g"), o == null ? OPEN_APP : o.optString("g"));
+        String ev = o == null ? "" : o.optString("ev");
+        v.setTextViewText(id(c, "w_d_ev"), ev.isEmpty() ? "" : "🗓️ " + ev);
+        v.setViewVisibility(id(c, "w_d_ev"), ev.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        v.setTextViewText(id(c, "w_d_du"), o == null ? "" : "🤲 " + o.optString("du"));
+        v.setOnClickPendingIntent(id(c, "w_root"), Alarm.openApp(c, "dayall", 779));
+        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
+    }
+
+    static final String[] PK = { "f", "d", "a", "m", "i" };
+    static final String[] PN = { "الفجر", "الظهر", "العصر", "المغرب", "العشاء" };
+
+    static boolean prayed(Context c, JSONArray a, String pk) {
+        String dk = today();
+        JSONObject o = todayItem(a, "pl");
+        if (o != null && o.optString("v").contains(pk)) return true;
+        String seen = o == null ? "" : "," + o.optString("ns") + ",";
+        // a native «صليت» counts unless the app already merged it (then the app's own log decides, so un-ticking in the app sticks)
+        try { JSONArray d = new JSONArray(Alarm.p(c).getString("done", "[]")); for (int k = 0; k < d.length(); k++) if ((pk + "|" + dk).equals(d.optString(k)) && !seen.contains("," + pk + "|" + dk + ",")) return true; } catch (Throwable ignored) {}
+        return false;
+    }
+
+    static void updPray(Context c) {
+        int[] ids = ids(c, WPray.class); if (ids == null || ids.length == 0) return;
+        RemoteViews v = rv(c, "w_pray");
+        JSONArray a = rem(c); int n = 0;
+        for (int k = 0; k < 5; k++) {
+            boolean ok = prayed(c, a, PK[k]); if (ok) n++;
+            int vid = id(c, "w_p_" + PK[k]);
+            v.setTextViewText(vid, (ok ? "✅" : "⬜") + "\n" + PN[k]);
+            v.setOnClickPendingIntent(vid, bc(c, "com.zad.app.PRAY", PK[k], 880 + k));
+        }
+        v.setTextViewText(id(c, "w_p_t"), "✅ صلواتي اليوم  " + n + "/5" + (n == 5 ? "  — تقبّل الله 🤍" : ""));
+        v.setOnClickPendingIntent(id(c, "w_p_t"), Alarm.openApp(c, "pray", 781));
+        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
+    }
+
+    static void updTas(Context c) {
+        int[] ids = ids(c, WTas.class); if (ids == null || ids.length == 0) return;
+        RemoteViews v = rv(c, "w_tas");
+        int n = Alarm.p(c).getInt("tas", 0);
+        String lbl, sub;
+        if (n >= 100) { lbl = "✅ تمّ تسبيح الزهراء (ع)"; sub = "اضغط تبدأ من جديد"; }
+        else if (n < 34) { lbl = "الله أكبر"; sub = n + " / 34"; }
+        else if (n < 67) { lbl = "الحمد لله"; sub = (n - 34) + " / 33"; }
+        else { lbl = "سبحان الله"; sub = (n - 67) + " / 33"; }
+        v.setTextViewText(id(c, "w_t_lbl"), lbl);
+        v.setTextViewText(id(c, "w_t_cnt"), String.valueOf(Math.min(n, 100)));
+        v.setTextViewText(id(c, "w_t_sub"), sub);
+        v.setOnClickPendingIntent(id(c, "w_root"), bc(c, "com.zad.app.TAS", "", 890));
+        v.setOnClickPendingIntent(id(c, "w_t_rs"), bc(c, "com.zad.app.TASR", "", 891));
+        AppWidgetManager.getInstance(c).updateAppWidget(ids, v);
+    }
+
+    static void updNext(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, Widget.class));
         if (ids == null || ids.length == 0) return;
