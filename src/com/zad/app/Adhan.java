@@ -44,6 +44,30 @@ public class Adhan {
         } });
     }
 
+    /** Share a PNG (base64, no data: prefix) through the system chooser via ImgProvider. */
+    public static void shareImage(final Activity a, final String b64, final String text) {
+        new Thread(new Runnable() { public void run() {
+            try {
+                byte[] png = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                java.io.File dir = new java.io.File(a.getCacheDir(), "share"); dir.mkdirs();
+                java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File o : old) o.delete();
+                final String name = "zad_" + System.currentTimeMillis() + ".png";
+                java.io.FileOutputStream os = new java.io.FileOutputStream(new java.io.File(dir, name)); os.write(png); os.close();
+                a.runOnUiThread(new Runnable() { public void run() {
+                    try {
+                        Uri u = Uri.parse("content://com.zad.app.img/" + name);
+                        Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        if (text != null && text.length() > 0) i.putExtra(Intent.EXTRA_TEXT, text);
+                        i.setClipData(android.content.ClipData.newRawUri("", u));
+                        Intent ch = Intent.createChooser(i, "مشاركة"); ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        a.startActivity(ch);
+                    } catch (Throwable t) { }
+                } });
+            } catch (Throwable t) { }
+        } }).start();
+    }
+
     public static void pickDua(final Activity a, final String key) {
         pendingDua = key;
         a.runOnUiThread(new Runnable() { public void run() {

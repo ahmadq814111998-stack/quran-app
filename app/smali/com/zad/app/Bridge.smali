@@ -258,3 +258,12 @@
     invoke-static {v0, p1, p2}, Lcom/zad/app/QDl;->delete(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public shareImage(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1, p2}, Lcom/zad/app/Adhan;->shareImage(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method

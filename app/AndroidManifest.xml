@@ -35,6 +35,7 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <provider android:name="com.zad.app.ImgProvider" android:authorities="com.zad.app.img" android:exported="false" android:grantUriPermissions="true"/>
     </application>
     <queries>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
