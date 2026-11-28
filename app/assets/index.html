@@ -656,11 +656,12 @@ function qdlList(){try{return JSON.parse(NATIVE.qDlList(S.q.rec)||'{}')}catch(e)
 function mb(b){return ar((b/1048576).toFixed(b>1e8?0:1))+' ميغا'}
 function dlSheet(){if(!NATIVE||!NATIVE.qDl){toast('التحميل يشتغل داخل تطبيق الأندرويد');return}
   var L=qdlList(),F=L.files||{},cnt=function(s){return QURAN[s-1][2].length},have=function(s){return (F[s]||0)>=cnt(s)};
-  var per=(L.bytes&&Object.keys(F).length)?L.bytes/Object.keys(F).reduce(function(t,k){return t+F[k]},0):110000;
+  var tl=function(s){return QURAN[s-1][2].reduce(function(t,x){return t+x.length},0)},hc=0;Object.keys(F).forEach(function(k){var s=+k;if(s>0&&s<=114)hc+=tl(s)*Math.min(1,F[k]/cnt(s))});
+  var bpc=(L.bytes&&hc>200)?L.bytes/hc:2400; // bytes per letter of ayah text (long ayat = bigger files)
   var groups=[['cur','السورة اللي تقراها',[S.last.q?S.last.q.s:1]],['day','السور المستحبة (يس، الواقعة، الملك…)',[18,36,56,67,55,32,44,62,87,112]],['amma','جزء عمّ',(function(){var o=[];for(var i=78;i<=114;i++)o.push(i);return o})()],['all','القرآن كامل',(function(){var o=[];for(var i=1;i<=114;i++)o.push(i);return o})()]];
   var rows=Object.keys(F).map(Number).filter(function(s){return s>0&&s!==1||F[1]>1}).sort(function(a,b){return a-b});
   sheet('<div style="font-weight:700;margin-bottom:4px">⬇️ التلاوة بدون نت</div><div class="mu" style="margin-bottom:8px">القارئ: '+esc(recName())+' · محمّل: '+mb(L.bytes||0)+'</div>'+
-   groups.map(function(g){var need=g[2].filter(function(s){return !have(s)}),sz=need.reduce(function(t,s){return t+cnt(s)},0)*per;return '<div class="sw"><span>'+g[1]+'<div class="mu">'+(need.length?'تقريباً '+mb(sz):'محمّلة ✅')+'</div></span>'+(need.length?'<button class="small" data-dlg="'+g[0]+'">تحميل</button>':'')+'</div>'}).join('')+
+   groups.map(function(g){var need=g[2].filter(function(s){return !have(s)}),sz=need.reduce(function(t,s){return t+tl(s)*(1-Math.min(1,(F[s]||0)/cnt(s)))},0)*bpc;return '<div class="sw"><span>'+g[1]+'<div class="mu">'+(need.length?'تقريباً '+mb(sz):'محمّلة ✅')+'</div></span>'+(need.length?'<button class="small" data-dlg="'+g[0]+'">تحميل</button>':'')+'</div>'}).join('')+
    '<div id="dlSt" class="mu" style="margin:8px 0;min-height:20px">'+(L.busy?'جاري التحميل…':'')+'</div>'+(L.busy?'<button class="btn o" style="width:100%" id="dlStop">⏹ وقف التحميل</button>':'')+
    (rows.length?'<details style="margin-top:8px"><summary class="mu">السور المحمّلة ('+ar(rows.length)+')</summary>'+rows.map(function(s){return '<div class="sw"><span>'+ar(s)+'. '+esc(QURAN[s-1][0])+(have(s)?' ✅':' <span class="mu">('+ar(F[s])+'/'+ar(cnt(s))+')</span>')+'</span><button class="small" data-dld="'+s+'">✕</button></div>'}).join('')+'</details>':'')+
    '<div class="mu" style="margin-top:8px;line-height:1.7">بعد التحميل تشتغل التلاوة بدون إنترنت. كل قارئ يتحمّل لحاله.</div>');
@@ -1322,7 +1323,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=26,APP_VN='2.15',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=27,APP_VN='2.16',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
