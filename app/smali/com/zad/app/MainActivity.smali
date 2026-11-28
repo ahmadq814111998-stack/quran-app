@@ -40,7 +40,8 @@
     invoke-direct {v1, p0}, Lcom/zad/app/Bridge;-><init>(Lcom/zad/app/MainActivity;)V
     const-string v2, "ZadApp"
     invoke-virtual {v0, v1, v2}, Landroid/webkit/WebView;->addJavascriptInterface(Ljava/lang/Object;Ljava/lang/String;)V
-    const-string v1, "file:///android_asset/index.html"
+    invoke-static {p0}, Lcom/zad/app/Adhan;->startUrl(Landroid/app/Activity;)Ljava/lang/String;
+    move-result-object v1
     invoke-virtual {v0, v1}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;)V
     invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->setContentView(Landroid/view/View;)V
     sput-object p0, Lcom/zad/app/AudioService;->sink:Lcom/zad/app/Sink;
@@ -108,8 +109,18 @@
     .registers 5
     invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
     const/16 v0, 0x32
-    if-ne p1, v0, :r
+    if-ne p1, v0, :other
     invoke-static {p0, p2, p3}, Lcom/zad/app/Native;->speechResult(Lcom/zad/app/MainActivity;ILandroid/content/Intent;)V
-    :r
+    return-void
+    :other
+    invoke-static {p0, p1, p2, p3}, Lcom/zad/app/Adhan;->onResult(Landroid/app/Activity;IILandroid/content/Intent;)V
+    return-void
+.end method
+
+.method protected onNewIntent(Landroid/content/Intent;)V
+    .registers 2
+    invoke-super {p0, p1}, Landroid/app/Activity;->onNewIntent(Landroid/content/Intent;)V
+    invoke-virtual {p0, p1}, Lcom/zad/app/MainActivity;->setIntent(Landroid/content/Intent;)V
+    invoke-static {p0, p1}, Lcom/zad/app/Adhan;->onNewIntent(Lcom/zad/app/Sink;Landroid/content/Intent;)V
     return-void
 .end method

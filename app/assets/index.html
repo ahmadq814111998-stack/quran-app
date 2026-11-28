@@ -122,6 +122,7 @@ body:has(#v-page.on){padding-bottom:140px}body:has(#v-page.on) .toast{bottom:186
 .empty{text-align:center;color:var(--mu);padding:20px}
 .daychip{display:flex;flex-direction:column;align-items:center;min-width:88px;line-height:1.45;flex:none}.daychip small{font-size:11px;opacity:.8;white-space:nowrap}
 .tabs .chip{white-space:nowrap;flex:none}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);padding:6px 10px;font-size:13px}.seg button.on{background:var(--g);color:#fff}
 </style>
 </head>
 <body>
@@ -144,6 +145,7 @@ body:has(#v-page.on){padding-bottom:140px}body:has(#v-page.on) .toast{bottom:186
   <section class="view" id="v-cal"></section>
   <section class="view" id="v-tasbih"></section>
   <section class="view" id="v-set"></section>
+  <section class="view" id="v-notif"></section>
 </main>
 <nav id="nav">
   <button data-go="home"><i>🏠</i>الرئيسية</button>
@@ -239,14 +241,15 @@ function evOn(h,date){var r=EV.filter(function(e){return e[0]===h.m&&e[1]===h.d}
 function upcoming(n,days){var out=[],d=new Date();d.setHours(12,0,0,0);for(var i=1;i<=days&&out.length<n;i++){var x=new Date(d);x.setDate(x.getDate()+i);var h=hijri(x);evOn(h,x).forEach(function(e){out.push({d:x,h:h,e:e,i:i})})}return out}
 
 /* ========== Router ========== */
-var TITLES={home:'زاد',pray:'مواقيت الصلاة',quran:'القرآن الكريم',surah:'',page:'',duas:'الأدعية والزيارات',text:'',more:'المزيد',qibla:'اتجاه القبلة',cal:'التقويم الهجري',tasbih:'المسبحة',set:'الإعدادات'};
+var TITLES={home:'زاد',pray:'مواقيت الصلاة',quran:'القرآن الكريم',surah:'',page:'',duas:'الأدعية والزيارات',text:'',more:'المزيد',qibla:'اتجاه القبلة',cal:'التقويم الهجري',tasbih:'المسبحة',set:'الإعدادات',notif:'الإشعارات'};
 var MAINS=['home','pray','quran','duas','more'];
 function go(h){location.hash=h}
 function route(){
   var h=(location.hash||'#home').slice(1).split('/'),v=h[0]||'home';v={s:'surah',t:'text',p:'page'}[v]||v;
+  if(v==='fav'||v==='wk'||v==='dayall'){var arg=decodeURIComponent(h[1]||'');history.replaceState(null,'','#home');if(v==='fav')openFav(arg);else if(v==='wk')openWeekday(+arg);else{dTab='day';dSel=0;history.replaceState(null,'','#duas');route()}return}
   if(!TITLES.hasOwnProperty(v))v='home';
   $$('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});
-  $$('nav button').forEach(function(b){var g=b.dataset.go;b.classList.toggle('on',g===v||(g==='quran'&&(v==='surah'||v==='page'))||(g==='duas'&&v==='text')||(g==='more'&&['qibla','cal','tasbih','set'].indexOf(v)>=0))});
+  $$('nav button').forEach(function(b){var g=b.dataset.go;b.classList.toggle('on',g===v||(g==='quran'&&(v==='surah'||v==='page'))||(g==='duas'&&v==='text')||(g==='more'&&['qibla','cal','tasbih','set','notif'].indexOf(v)>=0))});
   $('#back').style.display=MAINS.indexOf(v)<0?'block':'none';
   $('#htitle').innerHTML=v==='home'?'زاد <small>صلاة · دعاء · قرآن</small>':esc(TITLES[v]||'');
   if(v!=='qibla')stopCompass();if(typeof paintBar==='function')paintBar();if(typeof closeSheet==='function')closeSheet();if(v!=='page'&&typeof RC!=='undefined'&&RC.on)stopRec();
@@ -302,10 +305,7 @@ R.pray=function(){
   var T=todayTimes(),np=nextPrayer(),T2=todayTimes(1);
   var html='<div class="card"><div class="row"><div><b>'+esc(S.city.n)+'</b><div class="mu">'+ar(S.city.lat.toFixed(3))+'، '+ar(S.city.lng.toFixed(3))+'</div></div><button class="btn o" style="flex:none" data-href="set">تغيير</button></div></div>';
   html+='<div class="card"><h2>اليوم — '+esc(gStr(new Date()))+'</h2>'+timesRows(T,np)+'</div>';
-  html+='<div class="card"><h2>الأذان والتنبيهات</h2>'+['f','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><button class="tg'+(S.notif[k]?' on':'')+'" data-nt="'+k+'"></button></div>'}).join('')+
-    '<div class="sw"><span>تنبيه قبل الوقت</span><select id="preSel" style="width:auto">'+[0,5,10,15,20,30].map(function(m){return '<option value="'+m+'"'+(S.pre==m?' selected':'')+'>'+(m?ar(m)+' دقيقة':'بدون')+'</option>'}).join('')+'</select></div>'+
-    '<div class="sw"><span>تذكير دعاء كميل ليلة الجمعة</span><button class="tg'+(S.kumayl?' on':'')+'" data-nt="kumayl"></button></div>'+
-    (NATIVE?'':'<div class="mu">التنبيهات تشتغل داخل تطبيق الأندرويد.</div>')+'</div>';
+  html+='<div class="card"><h2>🔔 الأذان والتنبيهات</h2><div class="chips" style="margin-bottom:10px">'+['f','d','a','m','i'].map(function(k){return '<span class="chip">'+PNAME[k]+': '+['إيقاف','تنبيه','أذان 🔊'][S.notif[k]||0]+'</span>'}).join('')+'</div><button class="btn" style="width:100%" data-href="notif">⚙️ إعدادات الأذان والتذكيرات</button></div>';
   html+='<div class="card"><h2>بكرة</h2>'+timesRows(T2,null)+'</div>';
   html+='<div class="card mu">الحساب على المذهب الجعفري: الفجر ١٦° · المغرب ٤° بعد الغروب · العشاء ١٤° · منتصف الليل بين الغروب والفجر. تقدر تعدّل كل وقت بالدقائق من الإعدادات حسب تقويم مرجعك أو مسجد منطقتك.</div>';
   html+='<div class="card"><h2>تعقيبات الصلاة</h2><div class="chips"><button class="chip" data-fav="التعقيبات العامة">التعقيبات العامة</button><button class="chip" data-fav="تعقيب صلاة الصبح">تعقيب صلاة الصبح</button><button class="chip" data-href="tasbih">📿 تسبيح الزهراء (ع)</button></div></div>';
@@ -315,19 +315,77 @@ $('#v-pray').addEventListener('click',function(e){var b=e.target.closest('[data-
   var f=e.target.closest('[data-fav]');if(f)openFav(f.dataset.fav)});
 $('#v-pray').addEventListener('change',function(e){if(e.target.id==='preSel'){S.pre=+e.target.value;save();schedule()}});
 
-/* notifications -> native alarms (next 10 days) */
+/* ========== Notifications: adhan / prayer alerts / dua & occasion reminders → native alarms (next 10 days) ========== */
+// S.notif[k]: 0 off · 1 notification · 2 full adhan
+if(!S.ntMig){['f','d','a','m','i'].forEach(function(k){if(S.notif[k]===1)S.notif[k]=2});S.ntMig=1;save()}
+var DREM=[ // key, label, when-text, default, go
+ ['ahd','دعاء العهد','بعد الفجر بـ٢٠ دقيقة',1,'fav/دعاء العهد'],
+ ['day','دعاء اليوم (الصحيفة السجادية)','بعد الشروق',0,'dayall'],
+ ['ashura','زيارة عاشوراء','كل يوم بالوقت اللي تختاره',0,'fav/زيارة عاشوراء'],
+ ['tawassul','دعاء التوسل','ليلة الأربعاء بعد المغرب',1,'fav/دعاء التوسل'],
+ ['kumayl','دعاء كميل','ليلة الجمعة بعد المغرب',1,'fav/دعاء كميل'],
+ ['nudba','دعاء الندبة','صباح الجمعة',1,'fav/دعاء الندبة'],
+ ['simat','دعاء السمات','الجمعة قبل المغرب بساعة',1,'fav/دعاء السمات'],
+ ['occ','المناسبات (المواليد والوفيات)','الليلة اللي قبلها والصبح',1,'cal'],
+ ['ram','أدعية رمضان (الافتتاح والسحر)','بشهر رمضان',1,'dayall'],
+ ['wird','ورد القرآن اليومي','بالوقت اللي تختاره',0,'quran']];
+if(!S.dr)S.dr={};DREM.forEach(function(d){if(S.dr[d[0]]===undefined)S.dr[d[0]]=(d[0]==='kumayl'&&S.kumayl===0)?0:d[3]});
+if(!S.drT)S.drT={ashura:'07:30',wird:'21:00'};
+function atTime(base,hhmm){var p=String(hhmm||'08:00').split(':'),d=new Date(base);d.setHours(+p[0]||0,+p[1]||0,0,0);return d.getTime()}
 function schedule(){
   if(!NATIVE||!NATIVE.setReminders)return;
-  var list=[],now=Date.now();
-  var ks=['f','d','a','m','i'];
-  for(var o=0;o<10;o++){var T=todayTimes(o);ks.forEach(function(k,j){if(!S.notif[k]||!T[k])return;var t=T[k].getTime();
-      if(t>now)list.push({id:1000+o*10+j,t:t,title:'حان الآن وقت صلاة '+PNAME[k],text:'الله أكبر — '+S.city.n});
-      if(S.pre){var tp=t-S.pre*60e3;if(tp>now)list.push({id:2000+o*10+j,t:tp,title:'باقي '+S.pre+' دقيقة على صلاة '+PNAME[k],text:'وقت '+PNAME[k]+' '+hm(T[k])})}});
-    if(S.kumayl&&T.m){var dd=new Date(T.m);if(dd.getDay()===4){var tk=T.m.getTime()+75*60e3;if(tk>now)list.push({id:3000+o,t:tk,title:'ليلة الجمعة 🤲',text:'لا تنسى دعاء كميل'})}}
+  var list=[],now=Date.now(),ks=['f','d','a','m','i'];
+  function add(o){if(o.t>now)list.push(o)}
+  for(var o=0;o<10;o++){var T=todayTimes(o),day=new Date();day.setDate(day.getDate()+o);day.setHours(12,0,0,0);var wd=day.getDay(),h=hijri(day);
+    ks.forEach(function(k,j){var m=S.notif[k];if(!m||!T[k])return;var t=T[k].getTime();
+      add({id:1000+o*10+j,t:t,kind:m===2?'adhan':'prayer',fajr:k==='f',title:'حان الآن وقت صلاة '+PNAME[k],text:'الله أكبر — '+S.city.n,go:'pray'});
+      if(S.pre)add({id:2000+o*10+j,t:t-S.pre*60e3,kind:'note',title:'باقي '+S.pre+' دقيقة على صلاة '+PNAME[k],text:'وقت '+PNAME[k]+' '+hm(T[k]),go:'pray'})});
+    var b=3000+o*20,dr=S.dr;
+    if(dr.ahd&&T.f)add({id:b,t:T.f.getTime()+20*60e3,kind:'note',title:'🌅 دعاء العهد',text:'من قرأه أربعين صباحاً كان من أنصار القائم (عج)',go:'fav/دعاء العهد'});
+    if(dr.day&&T.r)add({id:b+1,t:T.r.getTime()+15*60e3,kind:'note',title:'📖 دعاء يوم '+WD[wd],text:'من الصحيفة السجادية',go:'wk/'+wd});
+    if(dr.ashura)add({id:b+2,t:atTime(day,S.drT.ashura),kind:'note',title:'🖤 زيارة عاشوراء',text:'السلام عليك يا أبا عبد الله',go:'fav/زيارة عاشوراء'});
+    if(dr.tawassul&&wd===2&&T.m)add({id:b+3,t:T.m.getTime()+60*60e3,kind:'note',title:'🤲 ليلة الأربعاء',text:'دعاء التوسل',go:'fav/دعاء التوسل'});
+    if(dr.kumayl&&wd===4&&T.m)add({id:b+4,t:T.m.getTime()+75*60e3,kind:'note',title:'🤲 ليلة الجمعة',text:'لا تنسى دعاء كميل',go:'fav/دعاء كميل'});
+    if(dr.nudba&&wd===5&&T.r)add({id:b+5,t:T.r.getTime()+60*60e3,kind:'note',title:'🌤️ صباح الجمعة',text:'دعاء الندبة',go:'fav/دعاء الندبة'});
+    if(dr.simat&&wd===5&&T.m)add({id:b+6,t:T.m.getTime()-60*60e3,kind:'note',title:'🤲 آخر نهار الجمعة',text:'دعاء السمات',go:'fav/دعاء السمات'});
+    if(dr.occ){var ev=evOn(h,day);if(ev.length){var txt=ev.map(function(e){return e[2]}).join(' · ');add({id:b+7,t:atTime(day,'08:00'),kind:'note',title:'🗓️ '+hStr(h),text:txt,go:'dayall'});
+        var eve=new Date(day);eve.setDate(eve.getDate()-1);add({id:b+8,t:atTime(eve,'20:30'),kind:'note',title:'🗓️ غداً',text:txt,go:'cal'})}}
+    if(dr.ram&&h.m===9){if(T.m)add({id:b+9,t:T.m.getTime()+45*60e3,kind:'note',title:'🌙 دعاء الافتتاح',text:'من أدعية ليالي شهر رمضان',go:'fav/دعاء الافتتاح'});if(T.f)add({id:b+10,t:T.f.getTime()-50*60e3,kind:'note',title:'🌙 السحر',text:'دعاء أبي حمزة الثمالي',go:'fav/دعاء أبي حمزة الثمالي'})}
+    if(dr.wird)add({id:b+11,t:atTime(day,S.drT.wird),kind:'note',title:'📖 وردك من القرآن',text:'ورد اليوم: '+S.q.goal+' صفحة',go:'quran'});
   }
   list.sort(function(a,b){return a.t-b.t});
   try{NATIVE.setReminders(JSON.stringify(list))}catch(e){}
 }
+/* notifications settings page */
+var MODES=[[0,'إيقاف'],[1,'تنبيه'],[2,'أذان']];
+function adhanInfo(){try{return JSON.parse(NATIVE.adhanInfo())}catch(e){return {}}}
+R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
+  var html='<div class="card"><h2>🕌 الصلاة</h2>'+['f','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><span class="seg">'+MODES.map(function(m){return '<button class="'+(S.notif[k]===m[0]?'on':'')+'" data-nm="'+k+':'+m[0]+'">'+m[1]+'</button>'}).join('')+'</span></div>'}).join('')+
+    '<div class="sw"><span>تنبيه قبل الوقت</span><select id="preSel2" style="width:auto">'+[0,5,10,15,20,30].map(function(m){return '<option value="'+m+'"'+(S.pre==m?' selected':'')+'>'+(m?ar(m)+' دقيقة':'بدون')+'</option>'}).join('')+'</select></div>'+
+    '<div class="mu" style="margin-top:6px">«أذان» يشغّل الأذان كامل حتى لو الجوال مقفول، ويطلع لك زر «إيقاف الأذان». «تنبيه» إشعار بصوت التنبيه العادي.</div></div>';
+  html+='<div class="card"><h2>🔊 صوت الأذان</h2>'+
+    '<div class="sw"><span>الأذان<div class="mu">'+esc(ai.n||'صوت المنبه حق الجوال')+'</div></span><span><button class="small" data-ap="n">📂 اختر</button> <button class="small" data-at="n">▶︎ جرّب</button></span></div>'+
+    '<div class="sw"><span>أذان الفجر<div class="mu">'+esc(ai.f||'نفس الأذان')+'</div></span><span><button class="small" data-ap="f">📂 اختر</button> <button class="small" data-at="f">▶︎ جرّب</button></span></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn o" id="adStop">⏹ إيقاف</button>'+(ai.n||ai.f?'<button class="btn o" id="adClr">↩️ رجّع الافتراضي</button>':'')+'</div>'+
+    '<div class="mu" style="margin-top:8px;line-height:1.8">اختار ملف الأذان اللي تحبه من جوالك (mp3)، مثلاً أذان مسجدكم أو أذان تنزله. ما حطيت أذان جاهز بالتطبيق لأن التسجيلات لها أصحاب. الصوت يطلع على مستوى صوت المنبه.</div></div>';
+  html+='<div class="card"><h2>🤲 تذكير الأدعية</h2>'+DREM.map(function(d){var tm=(d[0]==='ashura'||d[0]==='wird')&&S.dr[d[0]]?' <input type="time" data-drt="'+d[0]+'" value="'+(S.drT[d[0]]||'08:00')+'" style="width:auto;padding:4px 8px">':'';
+    return '<div class="sw"><span>'+esc(d[1])+'<div class="mu">'+esc(d[2])+'</div></span><span style="display:flex;align-items:center;gap:6px">'+tm+'<button class="tg'+(S.dr[d[0]]?' on':'')+'" data-dr="'+d[0]+'"></button></span></div>'}).join('')+'</div>';
+  html+='<div class="card"><h2>🔋 عشان توصلك بوقتها</h2><div class="mu" style="line-height:1.8;margin-bottom:8px">بعض الجوالات توقف التنبيهات عشان توفّر البطارية. اختار «زاد» وخلّه «بدون قيود / غير محسّن».</div><button class="btn o" style="width:100%" id="batB">فتح إعدادات البطارية</button>'+
+    '<button class="btn o" style="width:100%;margin-top:8px" id="ntTest">🔔 جرّب إشعار الحين</button></div>';
+  $('#v-notif').innerHTML=html;
+};
+window.onAdhanPicked=function(k,name){if(name){toast('✓ '+name);if(S.notif.f===0&&S.notif.d===0&&S.notif.m===0){S.notif.f=S.notif.d=S.notif.m=2;save();schedule()}}if($('#v-notif').classList.contains('on'))R.notif()};
+$('#v-notif').addEventListener('click',function(e){var t=e.target;
+  var nm=t.closest('[data-nm]');if(nm){var x=nm.dataset.nm.split(':');S.notif[x[0]]=+x[1];save();if(+x[1]&&NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();R.notif();return}
+  var dr=t.closest('[data-dr]');if(dr){var k=dr.dataset.dr;S.dr[k]=S.dr[k]?0:1;save();if(S.dr[k]&&NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();R.notif();return}
+  var ap=t.closest('[data-ap]');if(ap){if(NATIVE&&NATIVE.pickAdhan)NATIVE.pickAdhan(ap.dataset.ap);else toast('يشتغل داخل تطبيق الأندرويد');return}
+  var at=t.closest('[data-at]');if(at){if(NATIVE&&NATIVE.adhanTest){try{NATIVE.askNotif()}catch(z){}NATIVE.adhanTest(at.dataset.at);toast('▶︎ تجربة الأذان')}return}
+  if(t.id==='adStop'&&NATIVE&&NATIVE.adhanStop)NATIVE.adhanStop();
+  if(t.id==='adClr'&&NATIVE&&NATIVE.adhanClear){NATIVE.adhanClear('n');NATIVE.adhanClear('f');R.notif()}
+  if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
+  if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}var keep=schedule;var l=[{id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'}];try{NATIVE.setReminders(JSON.stringify(l))}catch(z){}setTimeout(schedule,9000);toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
+$('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
 
 /* ========== Quran (Tarteel-style: mushaf pages, per-ayah audio, recitation check, hifz, progress) ========== */
 var QR=[['Alafasy_128kbps','مشاري العفاسي'],['Minshawy_Murattal_128kbps','المنشاوي (مرتل)'],['Minshawy_Mujawwad_192kbps','المنشاوي (مجود)'],['Husary_128kbps','الحصري'],['Husary_Muallim_128kbps','الحصري (المعلم — للتعلم)'],['Abdul_Basit_Murattal_192kbps','عبد الباسط (مرتل)'],['Abdul_Basit_Mujawwad_128kbps','عبد الباسط (مجود)'],['Parhizgar_48kbps','شهريار پرهيزگار'],['Karim_Mansoori_40kbps','كريم منصوري'],['mahmoud_ali_al_banna_32kbps','محمود علي البنا'],['Mustafa_Ismail_48kbps','مصطفى إسماعيل']];
@@ -700,7 +758,7 @@ window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.co
 
 /* ========== More ========== */
 R.more=function(){
-  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button></div>'+
+  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
   updCard()+'<div class="card" style="margin-top:12px"><h2>عن التطبيق</h2><div class="mu" style="line-height:1.9">زاد — تطبيق ديني شيعي: مواقيت الصلاة على المذهب الجعفري، مفاتيح الجنان كامل (مع الباقيات الصالحات)، القرآن الكريم بالرسم العثماني، القبلة والتقويم الهجري.<br>المصادر: نص القرآن من مشروع تنزيل (Tanzil) · مفاتيح الجنان للشيخ عباس القمي · خط أميري (OFL) · التلاوات تُبث من mp3quran.net.<br>التاريخ الهجري تقريبي (أم القرى) — عدّله حسب رؤية الهلال من الإعدادات.</div></div>';
 };
 
@@ -764,7 +822,7 @@ $('#v-tasbih').addEventListener('click',function(e){var t=S.tas;var m=e.target.c
 /* ========== Settings & location ========== */
 var CITIES=[['الكويت العاصمة',29.3759,47.9774],['حولي',29.3328,48.0286],['الفروانية',29.2775,47.9586],['الجهراء',29.3375,47.6581],['الأحمدي',29.0769,48.0838],['مبارك الكبير',29.1900,48.0600],['النجف الأشرف',31.9960,44.3146],['كربلاء المقدسة',32.6160,44.0322],['الكاظمية — بغداد',33.3800,44.3383],['سامراء',34.1983,43.8742],['البصرة',30.5085,47.7804],['مشهد المقدسة',36.2880,59.6158],['قم المقدسة',34.6416,50.8746],['طهران',35.6892,51.3890],['المنامة — البحرين',26.2285,50.5860],['القطيف',26.5196,50.0115],['الأحساء',25.3833,49.5864],['الدمام',26.4207,50.0888],['الرياض',24.7136,46.6753],['المدينة المنورة',24.4672,39.6111],['مكة المكرمة',21.4225,39.8262],['الدوحة',25.2854,51.5310],['دبي',25.2048,55.2708],['مسقط',23.5880,58.3829],['بيروت',33.8938,35.5018],['دمشق — السيدة زينب',33.4440,36.3410],['لندن',51.5072,-0.1276]];
 R.set=function(){
-  var html='<div class="card"><h2>الموقع</h2><select id="citySel"><option value="">— اختر مدينة —</option>'+CITIES.map(function(c,i){return '<option value="'+i+'"'+(c[0]===S.city.n?' selected':'')+'>'+c[0]+'</option>'}).join('')+'</select>'+
+  var html='<button class="btn" style="width:100%;margin-bottom:12px" data-href="notif">🔔 الإشعارات والأذان</button><div class="card"><h2>الموقع</h2><select id="citySel"><option value="">— اختر مدينة —</option>'+CITIES.map(function(c,i){return '<option value="'+i+'"'+(c[0]===S.city.n?' selected':'')+'>'+c[0]+'</option>'}).join('')+'</select>'+
     '<button class="btn" style="width:100%;margin-top:10px" id="gpsB">📍 حدد موقعي تلقائياً</button><div class="mu" style="margin-top:8px">الحالي: '+esc(S.city.n)+' ('+ar(S.city.lat.toFixed(4))+'، '+ar(S.city.lng.toFixed(4))+')</div></div>';
   html+='<div class="card"><h2>تعديل الأوقات (بالدقائق)</h2><div class="mu" style="margin-bottom:8px">لو مسجدك أو تقويم مرجعك يختلف بدقائق، عدّلها هنا.</div>'+['f','r','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><input type="text" inputmode="numeric" data-adj="'+k+'" value="'+(S.adj[k]||0)+'" style="width:90px;text-align:center"></div>'}).join('')+
     '<div class="sw"><span>الإمساك قبل الفجر</span><select id="imsSel" style="width:auto">'+[5,10,15,20].map(function(m){return '<option'+(S.imsak==m?' selected':'')+' value="'+m+'">'+ar(m)+' دقائق</option>'}).join('')+'</select></div></div>';
@@ -794,7 +852,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=9,APP_VN='1.8',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=10,APP_VN='1.9',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

@@ -1,0 +1,90 @@
+package com.zad.app;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
+
+import org.json.JSONObject;
+
+/** Adhan sound choice (user's own audio file), notification deep links, battery settings. */
+public class Adhan {
+    static SharedPreferences p(Context c) { return c.getSharedPreferences("zad", 0); }
+
+    public static Uri soundUri(Context c, boolean fajr) {
+        String u = fajr ? p(c).getString("adhanF", null) : null;
+        if (u == null) u = p(c).getString("adhanN", null);
+        if (u != null) return Uri.parse(u);
+        Uri d = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM);
+        return d != null ? d : android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+    }
+
+    public static void pick(final Activity a, final String kind) {
+        a.runOnUiThread(new Runnable() { public void run() {
+            try {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                a.startActivityForResult(i, "f".equals(kind) ? 0x34 : 0x33);
+            } catch (Throwable t) { js(a, "window.onAdhanPicked&&onAdhanPicked('" + kind + "',null)"); }
+        } });
+    }
+
+    public static void onResult(Activity a, int code, int res, Intent data) {
+        if (code != 0x33 && code != 0x34) return;
+        String kind = code == 0x34 ? "f" : "n";
+        if (res != Activity.RESULT_OK || data == null || data.getData() == null) return;
+        Uri u = data.getData();
+        try { a.getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Throwable ignored) {}
+        String name = "ملف صوتي";
+        try (Cursor cu = a.getContentResolver().query(u, null, null, null, null)) {
+            if (cu != null && cu.moveToFirst()) { int ix = cu.getColumnIndex(OpenableColumns.DISPLAY_NAME); if (ix >= 0) name = cu.getString(ix); }
+        } catch (Throwable ignored) {}
+        p(a).edit().putString("f".equals(kind) ? "adhanF" : "adhanN", u.toString()).putString("f".equals(kind) ? "adhanFName" : "adhanNName", name).apply();
+        js(a, "window.onAdhanPicked&&onAdhanPicked('" + kind + "'," + JSONObject.quote(name) + ")");
+    }
+
+    public static void clear(Context c, String kind) {
+        p(c).edit().remove("f".equals(kind) ? "adhanF" : "adhanN").remove("f".equals(kind) ? "adhanFName" : "adhanNName").apply();
+    }
+
+    public static String info(Context c) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("n", p(c).getString("adhanNName", "")); o.put("f", p(c).getString("adhanFName", ""));
+            o.put("playing", AdhanService.playing());
+            return o.toString();
+        } catch (Throwable t) { return "{}"; }
+    }
+
+    public static void test(Context c, String kind) {
+        AdhanService.start(c, "تجربة الأذان", "اضغط «إيقاف الأذان» لإيقافه", "f".equals(kind), "notif");
+    }
+
+    public static void stop(Context c) { AdhanService.stop(c); }
+
+    public static void battery(Context c) {
+        try { c.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (Throwable t) {
+            try { c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) {}
+        }
+    }
+
+    // ---------- deep links from notifications ----------
+    static String safe(String go) { return go == null ? null : go.replaceAll("[^\\p{L}\\p{N}/:_\\- ()%.]", ""); }
+
+    public static String startUrl(Activity a) {
+        String go = safe(a.getIntent() == null ? null : a.getIntent().getStringExtra("go"));
+        return "file:///android_asset/index.html" + (go == null || go.isEmpty() ? "" : "#" + go);
+    }
+
+    public static void onNewIntent(Sink s, Intent i) {
+        String go = safe(i == null ? null : i.getStringExtra("go"));
+        if (go != null && !go.isEmpty()) s.js("location.hash=" + JSONObject.quote(go));
+    }
+
+    static void js(Activity a, String code) { if (a instanceof Sink) ((Sink) a).js(code); }
+}
