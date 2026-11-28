@@ -33,7 +33,31 @@ public class Adhan {
         } });
     }
 
+    static volatile String pendingDua = null;
+    public static void pickDua(final Activity a, final String key) {
+        pendingDua = key;
+        a.runOnUiThread(new Runnable() { public void run() {
+            try {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                a.startActivityForResult(i, 0x35);
+            } catch (Throwable t) { pendingDua = null; }
+        } });
+    }
+
     public static void onResult(Activity a, int code, int res, Intent data) {
+        if (code == 0x35) {
+            String key = pendingDua; pendingDua = null;
+            if (res != Activity.RESULT_OK || data == null || data.getData() == null || key == null) return;
+            Uri u = data.getData();
+            try { a.getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Throwable ignored) {}
+            String name = "ملف صوتي";
+            try (Cursor cu = a.getContentResolver().query(u, null, null, null, null)) {
+                if (cu != null && cu.moveToFirst()) { int ix = cu.getColumnIndex(OpenableColumns.DISPLAY_NAME); if (ix >= 0) name = cu.getString(ix); }
+            } catch (Throwable ignored) {}
+            js(a, "window.onDuaPicked&&onDuaPicked(" + JSONObject.quote(key) + "," + JSONObject.quote(name) + "," + JSONObject.quote(u.toString()) + ")");
+            return;
+        }
         if (code != 0x33 && code != 0x34) return;
         String kind = code == 0x34 ? "f" : "n";
         if (res != Activity.RESULT_OK || data == null || data.getData() == null) return;

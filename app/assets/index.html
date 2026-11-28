@@ -760,40 +760,65 @@ R.text=function(a){
 
 /* ---- dua audio inside the app (streams the free recordings published by duas.org; reciter shown when known) ---- */
 var DAB='https://mp3.duas.org/';
-var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]]
- ['دعاء كميل',[['Misc Duas/1_Kumayl.mp3','']]],
- ['دعاء التوسل',[['Misc Duas/Tawassul_abather.mp3','أباذر الحلواجي'],['Misc Duas/2_Tawassul.mp3','']]],
+var AQ='عبد الحي آل قمبر',AH='أباذر الحلواجي';
+var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — all verified on mp3.duas.org
+ ['دعاء يوم الاحد',[['Day_of_week/Sunday Dua - AbdulHayy Al Qambar.mp3',AQ]]],['دعاء يوم الاثنين',[['Day_of_week/Monday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
+ ['دعاء يوم الثلاثاء',[['Day_of_week/Tuesday Dua - AbdulHayy Al Qambar.mp3',AQ]]],['دعاء يوم الاربعاء',[['Day_of_week/Wednesday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
+ ['دعاء يوم الخميس',[['Day_of_week/Thursday Dua - AbdulHayy Al Qambar.mp3',AQ]]],['دعاء يوم الجمعه',[['Day_of_week/Friday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
+ ['دعاء يوم السبت',[['Day_of_week/Saturday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
+ ['دعاء الليله 22 من رمضان',[['Ramdhan Special/Ram22night.mp3','']]],
+ ['دعاء الليله 24 من رمضان',[['Ramdhan Special/Ram24night.mp3','']]],
+ ['دعاء الليله 25 من رمضان',[['Ramdhan Special/Ram25night.mp3','']]],
+ ['دعاء الليله 26 من رمضان',[['Ramdhan Special/Ram26night.mp3','']]],
+ ['دعاء الليله 27 من رمضان',[['Ramdhan Special/Ram27night.mp3','']]],
+ ['دعاء الليله 28 من رمضان',[['Ramdhan Special/Ram28night.mp3','']]],
+ ['دعاء الليله 29 من رمضان',[['Ramdhan Special/Ram29night.mp3','']]],
+ ['دعاء الليله 30 من رمضان',[['Ramdhan Special/Ram30night.mp3','']]],
+ ['زياره الحسين يوم عرفه',[['arafah-ziyarah-imam-hussain.mp3','']]],
+ ['دعاء كميل',[['kumayl_abdulhay.mp3',AQ],['Misc Duas/1_Kumayl.mp3','']]],
+ ['دعاء التوسل',[['Misc Duas/Tawassul_abather.mp3',AH],['Misc Duas/2_Tawassul.mp3','']]],
+ ['دعاء الندبه',[['Nudba_AbdulHayyQambar.mp3',AQ],['Imam Mehdi/Nudba.mp3','']]],
+ ['دعاء ابي حمزه',[['thumali.abdulhay.mp3',AQ]]],
+ ['دعاء الافتتاح',[['Ramdhan Special/Iftitah.mp3','']]],
+ ['الجوشن الكبير',[['Ramdhan Special/dua-jawshan-kabeer-halwachi.mp3',AH]]],
+ ['دعاء المجير',[['Ramdhan Special/mujeer-buhamed.mp3','بوحمد']]],
  ['دعاء الصباح',[['Misc Duas/3_Sabah.mp3','']]],
- ['دعاء العهد',[['Daily Ahad Fajr.mp3','']]],
- ['دعاء السمات',[['Misc Duas/simaatabather.mp3','أباذر الحلواجي'],['Misc Duas/simaat.mp3','']]],
+ ['دعاء العهد',[['dua_ahad_ali_fani.mp3','علي فاني'],['Daily Ahad Fajr.mp3','']]],
+ ['دعاء الفرج',[['Imam Mehdi/Azumal_Bala.mp3','']]],
+ ['دعاء السمات',[['Misc Duas/simaatabather.mp3',AH],['Misc Duas/simaat.mp3','']]],
  ['دعاء يستشير',[['Misc Duas/5_yastashir.mp3','']]],
  ['دعاء العديله',[['Misc Duas/Adeela.mp3','']]],
  ['دعاء العشرات',[['Misc Duas/asharaat55.mp3','']]],
  ['دعاء مكارم الاخلاق',[['Misc Duas/MakarimAkhlaq_a.mp3','']]],
  ['حديث الكساء',[['Misc Duas/H_Kisa.mp3','']]],
  ['زمن الغيبه',[['Misc Duas/allhuma-arifni-nafask.mp3','']]],
- ['عرفه',[['Arafah Dua Imam Hussain AbdulHayy.mp3','عبد الحي آل قمبر'],['Misc Duas/Dua Imam Al-Hussain of Arafat .mp3','']]],
+ ['دعاء يوم عرفه',[['Arafah Dua Imam Hussain AbdulHayy.mp3',AQ],['Misc Duas/Dua Imam Al-Hussain of Arafat .mp3','']]],
  ['المباهله',[['Misc Duas/Mubahiladua.mp3','']]],
  ['الغدير',[['Misc Duas/Ghadirdua.mp3','']]],
- ['دعاء المشلول',[['Misc Duas/Dua Mashlool Abdulhai Qambar (1).mp3','عبد الحي آل قمبر']]],
+ ['دعاء المشلول',[['Misc Duas/Dua Mashlool Abdulhai Qambar (1).mp3',AQ]]],
  ['مناجاه امير المومنين',[['Misc Duas/Imam_ali_munajat.mp3','']]],
- ['زياره عاشوراء',[['Ziyarat-Ashura-AbdulHai.mp3','عبد الحي آل قمبر']]],
+ ['يا عدتي',[['Ramdhan Special/Sahar-3Ya uddate.mp3','']]],
+ ['المناجاه الشعبانيه',[['shabaniya.mp3','']]],
+ ['الصلوات الشعبانيه',[['Shaban_amal/shabansalwat.mp3','']]],
+ ['زياره عاشوراء',[['Ziyarat-Ashura-AbdulHai.mp3',AQ]]],
+ ['الجامعه الكبيره',[['ziyarah jamia - hojarat.mp3','']]],
+ ['زياره وارث',[['ziyarat/ziarat-warisa.mp3','']]],
  ['زياره ال يس',[['Ziyarat-Ale-Yasin.mp3','']]],
  ['زياره امين الله',[['Ziyarat-Ameenullah.mp3','']]],
  ['زياره الاربعين',[["67-Ziyarat_Arba'een.mp3",'']]],
  ['زياره الناحيه',[['73-Ziyarate_Nahiya.mp3','']]],
- ['زياره السيده الزهراء',[['ziyarat/Ziarat_BiBi_Fatima_al_Zahrasa.mp3',''],['sunday-ziyarat-ladyfatima-sa-2ndversion.mp3','']]],
+ ['=زياره السيده الزهراء',[['ziyarat/Ziarat_BiBi_Fatima_al_Zahrasa.mp3',''],['sunday-ziyarat-ladyfatima-sa-2ndversion.mp3','']]],
  ['ائمه البقيع',[['Ziyarat Imams Al-Baqee.mp3','']]],
- ['زياره الامام صاحب الزمان',[['friday-ziyarat-imammahdi-as.mp3','']]],
- ['زياره النبي',[['saturday-ziyarat-holyprophet-saws.mp3','']]],
- ['زياره امير المومنين',[['sunday-ziyarat-imamali-as.mp3','']]],
- ['المناجاه الشعبانيه',[['shabaniya.mp3','']]],
- ['الصلوات الشعبانيه',[['Shaban_amal/shabansalwat.mp3','']]],
- ['يا عدتي',[['Ramdhan Special/Sahar-3Ya uddate.mp3','']]]];
-var DAUD_N=DAUD.map(function(d){return [normAr(d[0]),d[1]]});
-function duaAudio(name){var n=normAr(String(name||'').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'');for(var i=0;i<DAUD_N.length;i++)if(n.indexOf(DAUD_N[i][0])>=0)return DAUD_N[i][1];return null}
+ ['=زياره الامام صاحب الزمان',[['friday-ziyarat-imammahdi-as.mp3','']]],
+ ['زياره النبي (ص) من بعيد',[['ziyarat/Ziyarat_of_the_Prophet_Muhammad_saw.mp3','']]],
+ ['=زياره النبي',[['saturday-ziyarat-holyprophet-saws.mp3','']]],
+ ['=زياره امير المومنين',[['sunday-ziyarat-imamali-as.mp3','']]],
+ ['=زياره الامام الحسن',[['monday-ziyarat.mp3','']]],['=زياره الامام الحسين',[['monday-ziyarat.mp3','']]]];
+var DAUD_N=DAUD.map(function(d){var ex=d[0].charAt(0)==='=';return [normAr(d[0].replace(/^=/,'').replace(/\(.*?\)/g,' ')),d[1],ex]});
+function duaKey(name){return normAr(duaQuery(name))}
+function duaAudio(name){var my=(S.myAud||{})[duaKey(name)];var base=null;var n=normAr(String(name||'').replace(/ﷺ/g,' ').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'');for(var i=0;i<DAUD_N.length;i++)if(DAUD_N[i][2]?n===DAUD_N[i][0]:n.indexOf(DAUD_N[i][0])>=0){base=DAUD_N[i][1];break}if(my)return [[my.u,'تسجيلك: '+my.n,1]].concat(base||[]);return base}
 var DA={on:false,paused:false,url:'',t:null};
-function daUrl(p){return DAB+p.split('/').map(encodeURIComponent).join('/')}
+function daUrl(p){if(/^(content|file):/.test(p))return p;return DAB+p.split('/').map(encodeURIComponent).join('/')}
 function daPlay(track,title){stopPlay();DA.on=true;DA.paused=false;DA.url=daUrl(track[0]);var art=track[1]||'duas.org';S.duaRec=track[1]||'';save();
   if(NAUD){if(!S.q.notifAsked){S.q.notifAsked=1;save();try{NATIVE.askNotif()}catch(e){}}try{NATIVE.qPlay(JSON.stringify({url:DA.url,title:title,artist:art,spd:1}))}catch(e){toast('تعذر التشغيل')}}
   else{var au=$('#aud');au.src=DA.url;au.play().catch(function(){toast('تعذر التشغيل — تأكد من الإنترنت');daStop()})}
@@ -806,14 +831,18 @@ function daTick(){clearTimeout(DA.t);var el=$('#daBar');if(!el||!DA.on)return;va
   if(NAUD){try{var j=JSON.parse(NATIVE.qState());if(!j.on||!j.single){DA.on=false;daPaint();return}DA.paused=!!j.paused;pos=j.pos||0;dur=j.dur||0}catch(e){}}else{var au=$('#aud');pos=au.currentTime*1000;dur=(au.duration||0)*1000}
   var pr=$('#daProg');if(pr)pr.style.width=(dur?pos/dur*100:0)+'%';var tm=$('#daTime');if(tm)tm.textContent=fmtT(pos)+' / '+fmtT(dur);
   DA.t=setTimeout(daTick,1000)}
-function daPaint(){var el=$('#daBar');if(!el)return;var tr=duaAudio(curT&&curT.n);if(!tr){el.style.display='none';return}el.style.display='block';
+function daPaint(){var el=$('#daBar');if(!el)return;var tr=duaAudio(curT&&curT.n);el.style.display='block';
+  if(!tr){el.innerHTML='<div class="row" style="align-items:center"><span class="mu" style="flex:1">ما فيه تسجيل لهذا الدعاء</span><button class="small" data-da="add">📂 أضف تسجيل من جوالك</button></div>';return}
   el.innerHTML='<div class="row" style="align-items:center;gap:6px">'+(DA.on?'<button class="small" data-da="back">⏪ ١٥</button><button class="btn" data-da="tog" style="flex:none;padding:8px 14px">'+(DA.paused?'▶︎':'⏸')+'</button><button class="small" data-da="fwd">١٥ ⏩</button><button class="small" data-da="stop">⏹</button><span class="mu" id="daTime" style="flex:1;text-align:left"></span>':
-   tr.map(function(t,i){return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+'</button>'}).join(''))+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
+   tr.map(function(t,i){return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+'</button>'}).join('')+'<button class="small" data-da="'+(tr[0][2]?'rm':'add')+'" title="تسجيلك">'+(tr[0][2]?'🗑️':'📂')+'</button>')+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
   if(DA.on)daTick()}
 window.onQState=(function(prev){return function(st){if(DA.on){DA.on=st!=='stop';DA.paused=st==='pause';daPaint();if(!DA.on)return}prev(st)}})(window.onQState);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-da]');if(!b)return;var k=b.dataset.da;
   if(k==='tog')daToggle();else if(k==='stop')daStop();else if(k==='back')daSeek(-1);else if(k==='fwd')daSeek(1);
+  else if(k==='add'){if(NATIVE&&NATIVE.pickDua){NATIVE.pickDua(duaKey(curT.n))}else toast('يشتغل داخل تطبيق الأندرويد')}
+  else if(k==='rm'){if(S.myAud)delete S.myAud[duaKey(curT.n)];save();daPaint();toast('انشال تسجيلك')}
   else if(k.charAt(0)==='p'){var tr=duaAudio(curT.n);if(tr)daPlay(tr[+k.slice(1)],duaQuery(curT.n))}});
+window.onDuaPicked=function(key,name,uri){if(!uri)return;S.myAud=S.myAud||{};S.myAud[key]={u:uri,n:name||'ملف صوتي'};save();toast('✓ انحفظ: '+(name||''));daPaint()};
 $('#aud').addEventListener('ended',function(){if(DA.on&&!NAUD){DA.on=false;daPaint()}});
 function duaQuery(n){return String(n||'').replace(/\(.*?\)/g,'').replace(/[«»]/g,'').replace(/—.*$/,'').trim()}
 function highlight(box,q){$$('span,.note',box).forEach(function(s){if(s.children.length)return;if(normAr(s.textContent).indexOf(q.split(' ')[0])>=0)s.classList.add('hl')})}
@@ -919,7 +948,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=12,APP_VN='2.1',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=13,APP_VN='2.2',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
@@ -951,7 +980,7 @@ route();
 schedule();
 setTimeout(autoUpd,2500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if(v==='home'||v==='pray')route();schedule();setTimeout(autoUpd,800)}});
-window.zadTest={RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S};
+window.zadTest={duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S};
 })();
 </script>
 </body>

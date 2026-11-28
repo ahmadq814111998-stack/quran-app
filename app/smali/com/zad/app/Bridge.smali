@@ -195,3 +195,12 @@
     move-result-object v0
     return-object v0
 .end method
+
+.method public pickDua(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Adhan;->pickDua(Landroid/app/Activity;Ljava/lang/String;)V
+    return-void
+.end method

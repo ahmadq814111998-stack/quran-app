@@ -159,7 +159,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
                 mp.setOnCompletionListener(this); mp.setOnPreparedListener(this); mp.setOnErrorListener(this);
             } else mp.reset();
             prepared = false;
-            mp.setDataSource(single != null ? single : (bas ? url(1, 1) : url(s, a)));
+            if (single != null && (single.startsWith("content:") || single.startsWith("file:"))) mp.setDataSource(this, android.net.Uri.parse(single));
+            else mp.setDataSource(single != null ? single : (bas ? url(1, 1) : url(s, a)));
             mp.prepareAsync();
         } catch (Exception e) { js("window.onQErr&&onQErr()"); stopAll(); return; }
         if (!bas && single == null) js("window.onQAyah&&onQAyah(" + s + "," + a + ")");
