@@ -10,7 +10,7 @@
 .end method
 
 .method protected onCreate(Landroid/os/Bundle;)V
-    .registers 5
+    .registers 6
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
     invoke-virtual {p0}, Lcom/zad/app/MainActivity;->getWindow()Landroid/view/Window;
     move-result-object v0

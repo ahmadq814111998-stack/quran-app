@@ -522,7 +522,7 @@ function locate(){
 
 
 /* ========== In-app update (version.json in the public repo quran-app) ========== */
-var APP_VC=2,APP_VN='1.1',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/version.json';
+var APP_VC=3,APP_VN='1.2',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/version.json';
 var upd={st:'idle',info:null,err:''};
 function checkUpd(manual){if(upd.st==='busy')return;upd.st='busy';paintUpd();
   fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.json()}).then(function(j){
