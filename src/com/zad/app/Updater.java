@@ -36,10 +36,22 @@ public class Updater {
         try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception e) { return "?"; }
     }
 
-    static String get(String u) throws IOException {
-        HttpURLConnection con = (HttpURLConnection) new URL(u + "?t=" + System.currentTimeMillis()).openConnection();
-        con.setConnectTimeout(10000); con.setReadTimeout(15000);
-        con.setUseCaches(false);
+    /** GitHub contents API (not behind raw.githubusercontent's 5-min CDN cache). */
+    static final String API = "https://api.github.com/repos/ahmadq814111998-stack/quran-app/contents/";
+
+    static HttpURLConnection open(String u, boolean api) throws IOException {
+        HttpURLConnection con = (HttpURLConnection) new URL(u + (u.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis()).openConnection();
+        con.setConnectTimeout(15000); con.setReadTimeout(30000); con.setUseCaches(false);
+        con.setRequestProperty("User-Agent", "Zad-app");
+        con.setRequestProperty("Cache-Control", "no-cache");
+        if (api) con.setRequestProperty("Accept", "application/vnd.github.raw");
+        return con;
+    }
+
+    static String get(String u) throws IOException { return get(u, false); }
+
+    static String get(String u, boolean api) throws IOException {
+        HttpURLConnection con = open(u, api);
         try {
             InputStream in = con.getInputStream();
             ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[4096]; int n;
@@ -53,7 +65,9 @@ public class Updater {
     public static void check(Context c) {
         state = "checking";
         try {
-            JSONObject o = new JSONObject(get(VERSION_URL));
+            JSONObject o = null;
+            try { o = new JSONObject(get(API + "updates/version.json", true)); } catch (Exception ignored) {}
+            try { JSONObject r = new JSONObject(get(VERSION_URL)); if (o == null || r.optInt("versionCode") > o.optInt("versionCode")) o = r; } catch (Exception e) { if (o == null) throw e; }
             latestCode = o.getInt("versionCode");
             latestName = o.optString("versionName", "");
             notes = o.optString("notes", "");
@@ -79,15 +93,24 @@ public class Updater {
         File f = new File(c.getCacheDir(), "update.apk");
         try {
             state = "downloading"; progress = 0;
-            HttpURLConnection con = (HttpURLConnection) new URL(apkUrl + "?t=" + System.currentTimeMillis()).openConnection();
-            con.setConnectTimeout(15000); con.setReadTimeout(30000);
-            long total = con.getContentLength(), got = 0;
-            InputStream in = new BufferedInputStream(con.getInputStream());
-            OutputStream out = new FileOutputStream(f);
             byte[] buf = new byte[65536]; int n;
-            while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n; if (total > 0) progress = (int) (got * 100 / total); }
-            out.close(); in.close();
-            con.disconnect();
+            // API first (always fresh), then the raw URL; keep the file only if it really is the new version
+            String[][] srcs = { { API + "updates/Zad.apk", "1" }, { apkUrl, "0" } };
+            boolean ok = false;
+            for (String[] src : srcs) {
+                try {
+                    HttpURLConnection con = open(src[0], "1".equals(src[1]));
+                    if (con.getResponseCode() != 200) { con.disconnect(); continue; }
+                    long total = con.getContentLength(), got = 0;
+                    InputStream in = new BufferedInputStream(con.getInputStream());
+                    OutputStream out = new FileOutputStream(f);
+                    while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n; if (total > 0) progress = (int) (got * 100 / total); }
+                    out.close(); in.close(); con.disconnect();
+                    android.content.pm.PackageInfo pk = c.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+                    if (pk != null && pk.versionCode > myCode(c)) { ok = true; break; }
+                } catch (Exception ignored) {}
+            }
+            if (!ok) throw new IOException("ما وصل الملف الجديد للحين — جرّب بعد دقايق");
             state = "installing";
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
