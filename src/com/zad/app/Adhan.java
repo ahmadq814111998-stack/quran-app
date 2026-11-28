@@ -71,6 +71,37 @@ public class Adhan {
         js(a, "window.onAdhanPicked&&onAdhanPicked('" + kind + "'," + JSONObject.quote(name) + ")");
     }
 
+    /** Download an adhan into app storage (works offline at prayer time) and use it. kind: n | f | b (both). */
+    public static void download(final Context c, final String url, final String name, final String kind) {
+        new Thread(new Runnable() { public void run() {
+            java.io.File out = new java.io.File(c.getFilesDir(), "adhan_" + Math.abs(url.hashCode()) + ".mp3");
+            try {
+                if (!out.exists() || out.length() < 10000) {
+                    java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    con.setInstanceFollowRedirects(true); con.setConnectTimeout(15000); con.setReadTimeout(30000);
+                    long total = con.getContentLength(), got = 0; int lastPct = -1;
+                    java.io.File tmp = new java.io.File(out.getPath() + ".part");
+                    java.io.InputStream in = new java.io.BufferedInputStream(con.getInputStream());
+                    java.io.OutputStream os = new java.io.FileOutputStream(tmp);
+                    byte[] buf = new byte[32768]; int n;
+                    while ((n = in.read(buf)) > 0) { os.write(buf, 0, n); got += n;
+                        if (total > 0) { int pct = (int) (got * 100 / total); if (pct / 10 != lastPct / 10) { lastPct = pct; AudioService.js("window.onAdhanDl&&onAdhanDl(" + pct + ")"); } } }
+                    os.close(); in.close(); con.disconnect();
+                    if (got < 10000) throw new Exception("small");
+                    tmp.renameTo(out);
+                }
+                String u = Uri.fromFile(out).toString();
+                SharedPreferences.Editor e = p(c).edit();
+                if (!"f".equals(kind)) e.putString("adhanN", u).putString("adhanNName", name);
+                if (!"n".equals(kind)) e.putString("adhanF", u).putString("adhanFName", name);
+                e.apply();
+                AudioService.js("window.onAdhanPicked&&onAdhanPicked(" + JSONObject.quote(kind) + "," + JSONObject.quote(name) + ")");
+            } catch (Throwable t) {
+                AudioService.js("window.onAdhanDl&&onAdhanDl(-1)");
+            }
+        } }).start();
+    }
+
     public static void clear(Context c, String kind) {
         p(c).edit().remove("f".equals(kind) ? "adhanF" : "adhanN").remove("f".equals(kind) ? "adhanFName" : "adhanNName").apply();
     }

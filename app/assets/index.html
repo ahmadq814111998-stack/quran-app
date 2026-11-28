@@ -357,22 +357,37 @@ function schedule(){
   try{NATIVE.setReminders(JSON.stringify(list))}catch(e){}
 }
 
-/* adhan library: famous adhans → find & download, then pick the file (recordings aren't bundled: they belong to their owners) */
-var ADHLIB=[['رحيم مؤذن‌زاده أردبيلي','«بلال إيران» — أشهر أذان شيعي، تسجيل إذاعة طهران ١٩٥٥',1,'أذان مؤذن زاده اردبيلي'],
- ['سليم مؤذن‌زاده أردبيلي','أخو رحيم، مؤذن ورادود',1,'أذان سليم مؤذن زاده'],
- ['سيد جواد ذبيحي','مؤذن وقارئ أدعية إيراني',1,'اذان سید جواد ذبیحی'],
- ['أذان حرم الإمام الحسين (ع)','العتبة الحسينية — كربلاء',1,'أذان العتبة الحسينية كربلاء'],
- ['أذان حرم أمير المؤمنين (ع)','العتبة العلوية — النجف',1,'أذان العتبة العلوية النجف'],
- ['أذان حرم الإمام الرضا (ع)','الحرم الرضوي — مشهد',1,'اذان حرم امام رضا'],
- ['أذان شيعي — الفجر','أذان الفجر الشيعي',1,'أذان الفجر شيعي'],
- ['مشاري العفاسي','الكويت',0,'أذان مشاري العفاسي'],
- ['عبد الباسط عبد الصمد','مصر',0,'أذان عبد الباسط عبد الصمد'],
- ['محمد رفعت','مصر',0,'أذان محمد رفعت'],
- ['أذان الحرم المكي','مكة المكرمة',0,'أذان الحرم المكي'],
- ['أذان الحرم المدني','المدينة المنورة',0,'أذان الحرم النبوي']];
-function adhLibHtml(){return '<div class="card"><h2>📚 مكتبة الأذان</h2><div class="mu" style="line-height:1.8;margin-bottom:6px">١) اضغط «اسمع» وحمّل الأذان اللي يعجبك كملف mp3 على جوالك · ٢) ارجع هني واضغط «📂 اختر» فوق واختاره.</div>'+
-  ADHLIB.map(function(a,i){return '<div class="li"><div class="num">'+(a[2]?'🕌':'🔈')+'</div><div class="t"><b>'+esc(a[0])+'</b><div class="s">'+esc(a[1])+(a[2]?' · شيعي (حي على خير العمل)':' · أذان عام')+'</div></div><button class="small" data-adl="'+i+'">🔎 اسمع</button></div>'}).join('')+'</div>'}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-adl]');if(!b)return;var a=ADHLIB[+b.dataset.adl];var url='https://www.youtube.com/results?search_query='+encodeURIComponent(a[3]);if(window.HOpen)window.HOpen(url);else location.href=url});
+/* adhan library: download straight into the app (stored on the phone → plays offline at prayer time) */
+var KW='https://raw.githubusercontent.com/Kiwifu/adhan-mp3/main/';
+var ADHLIB=[ // name, description, shia?, url|null
+ ['أذان شيعي — duas.org','فيه «أشهد أن علياً ولي الله» و«حي على خير العمل»',1,'https://mp3.duas.org/Misc%20Duas/Azan.mp3'],
+ ['رحيم مؤذن‌زاده أردبيلي','«بلال إيران» — أشهر أذان شيعي',1,null],
+ ['أذان حرم الإمام الحسين (ع)','كربلاء',1,null],
+ ['أذان حرم أمير المؤمنين (ع)','النجف',1,null],
+ ['أذان حرم الإمام الرضا (ع)','مشهد',1,null],
+ ['مشاري العفاسي','الكويت',0,KW+encodeURIComponent('Mishary_Rashid_Alafasy_1_-_Kuwait_(مشاري_راشد_العفاسي_-_الكويت).mp3')],
+ ['مشاري العفاسي — الفجر','الكويت',0,KW+encodeURIComponent('Mishary_Rashid_Alafasy_3_-_Fajr_Kuwait_(مشاري_راشد_العفاسي_-_فجر_الكويت).mp3')],
+ ['أذان الكويت','',0,KW+encodeURIComponent('Adhan_Kuwait_(أذان_الكويت).mp3')],
+ ['أذان الفجر — الكويت','',0,KW+encodeURIComponent('Adhan_Fajr_Kuwait_1_(أذان_الفجر_الكويت).mp3')],
+ ['عبد الباسط عبد الصمد','مصر',0,KW+encodeURIComponent('Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3')],
+ ['محمد صديق المنشاوي','مصر',0,KW+encodeURIComponent('Mohamed_Siddiq_El-Minshawi_-_Egypt_1_(محمد_صديق_المنشاوي_-_مصر).mp3')],
+ ['محمود خليل الحصري','القاهرة',0,KW+encodeURIComponent('Mahmoud_Khalil_Al_Hussary_-_Cairo_(محمود_خليل_الحصري_-_القاهرة).mp3')],
+ ['محمود علي البنا','القاهرة',0,KW+encodeURIComponent('Mahmoud_Ali_Al_Banna_-_Cairo_(محمود_علي_البنا_-_القاهرة).mp3')],
+ ['محمد رفعت','القاهرة',0,KW+encodeURIComponent('Muhammad_Refaat_-_Cairo_(محمد_رفعت_-_القاهرة).mp3')],
+ ['علي بن أحمد ملا','الحرم المكي',0,KW+encodeURIComponent('Ali_Ibn_Ahmad_Mala_1_-_Al_Haram_Al_Maki_(علي_بن_أحمد_ملا_-_الحرم_المكي).mp3')],
+ ['أذان الفجر — الحرم المكي','',0,KW+encodeURIComponent('Adhan_Fajr_Al_Haram_Al_Maki_(أذان_الفجر_الحرم_المكي).mp3')],
+ ['أذان المسجد الأقصى','القدس',0,KW+encodeURIComponent('Adhan_Al_Aqsa_-_Jerusalem_(أذان_المسجد_الأقصى_-_القدس).mp3')],
+ ['عبدالرحمن العراقي','العراق',0,KW+encodeURIComponent('Abdul_Rahman_Al_Arake_1_(عبدالرحمن_العراقي).mp3')]];
+function adhLibHtml(){return '<div class="card"><h2>📚 مكتبة الأذان</h2><div class="mu" style="line-height:1.8;margin-bottom:6px">اسمعه بـ▶︎، واضغط «⬇️ استخدمه» وينزل على جوالك ويصير أذانك (يشتغل حتى بدون نت). <span id="adlSt"></span></div>'+
+  ADHLIB.map(function(a,i){return '<div class="li"><div class="num">'+(a[2]?'🕌':'🔈')+'</div><div class="t"><b>'+esc(a[0])+'</b><div class="s">'+esc(a[1]?a[1]+' · ':'')+(a[2]?'شيعي':'أذان أهل السنة')+(a[3]?'':' · مو متوفر — نزّله واختره بـ📂')+'</div></div>'+(a[3]?'<button class="small" data-adp="'+i+'">▶︎</button> <button class="small" data-adl="'+i+'">⬇️ استخدمه</button>':'')+'</div>'}).join('')+'</div>'}
+var adPrev=null;
+document.addEventListener('click',function(e){
+  var pv=e.target.closest('[data-adp]');if(pv){var a=ADHLIB[+pv.dataset.adp],au=$('#aud');if(adPrev===a[3]&&!au.paused){au.pause();adPrev=null;pv.textContent='▶︎';return}stopPlay();if(typeof daStop==='function'&&DA.on)daStop();au.src=a[3];au.play().catch(function(){toast('تعذر التشغيل — تأكد من الإنترنت')});adPrev=a[3];$$('[data-adp]').forEach(function(x){x.textContent='▶︎'});pv.textContent='⏸';return}
+  var b=e.target.closest('[data-adl]');if(!b)return;var a2=ADHLIB[+b.dataset.adl];
+  sheet('<div style="font-weight:700;margin-bottom:10px">⬇️ '+esc(a2[0])+'</div><div class="mu" style="margin-bottom:10px">تبيه لأي صلاة؟</div><div class="grid3"><button class="tile" data-adk="b"><i>🕌</i>كل الصلوات</button><button class="tile" data-adk="n"><i>☀️</i>غير الفجر</button><button class="tile" data-adk="f"><i>🌅</i>الفجر بس</button></div>');
+  $('#sheet').addEventListener('click',function(ev){var k=ev.target.closest('[data-adk]');if(!k)return;closeSheet();
+    if(NATIVE&&NATIVE.adhanDownload){NATIVE.adhanDownload(a2[3],a2[0],k.dataset.adk);toast('⬇️ جاري التنزيل…');var st=$('#adlSt');if(st)st.textContent='⬇️ جاري التنزيل…'}else toast('يشتغل داخل تطبيق الأندرويد')})});
+window.onAdhanDl=function(p){var st=$('#adlSt');if(p<0){toast('ما قدرت أنزله — تأكد من الإنترنت');if(st)st.textContent='';return}if(st)st.textContent='⬇️ '+ar(p)+'٪'};
 /* notifications settings page */
 var MODES=[[0,'إيقاف'],[1,'تنبيه'],[2,'أذان']];
 function adhanInfo(){try{return JSON.parse(NATIVE.adhanInfo())}catch(e){return {}}}
@@ -392,7 +407,7 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
     '<button class="btn o" style="width:100%;margin-top:8px" id="ntTest">🔔 جرّب إشعار الحين</button></div>';
   $('#v-notif').innerHTML=html;
 };
-window.onAdhanPicked=function(k,name){if(name){toast('✓ '+name);if(S.notif.f===0&&S.notif.d===0&&S.notif.m===0){S.notif.f=S.notif.d=S.notif.m=2;save();schedule()}}if($('#v-notif').classList.contains('on'))R.notif()};
+window.onAdhanPicked=function(k,name){var st0=$('#adlSt');if(st0)st0.textContent='';if(name){toast('✓ صار أذانك: '+name);if(S.notif.f===0&&S.notif.d===0&&S.notif.m===0){S.notif.f=S.notif.d=S.notif.m=2;save();schedule()}}if($('#v-notif').classList.contains('on'))R.notif()};
 $('#v-notif').addEventListener('click',function(e){var t=e.target;
   var nm=t.closest('[data-nm]');if(nm){var x=nm.dataset.nm.split(':');S.notif[x[0]]=+x[1];save();if(+x[1]&&NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();R.notif();return}
   var dr=t.closest('[data-dr]');if(dr){var k=dr.dataset.dr;S.dr[k]=S.dr[k]?0:1;save();if(S.dr[k]&&NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();R.notif();return}
@@ -948,7 +963,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=13,APP_VN='2.2',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=14,APP_VN='2.3',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
