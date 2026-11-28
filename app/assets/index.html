@@ -254,7 +254,7 @@ function suggestions(){
 }
 R.home=function(){
   var d=new Date(),h=hijri(d),np=nextPrayer(),T=todayTimes(),ev=evOn(h,d);
-  var html='<div class="card hero"><div class="hd">'+esc(hStr(h))+'</div><div class="gd">'+esc(gStr(d))+' · '+esc(S.city.n)+'</div>';
+  var html=bannerHtml()+'<div class="card hero"><div class="hd">'+esc(hStr(h))+'</div><div class="gd">'+esc(gStr(d))+' · '+esc(S.city.n)+'</div>';
   if(np){html+='<div class="next"><div><div class="lb">الصلاة القادمة</div><b>'+PNAME[np.k]+'</b></div><div style="text-align:left"><div class="lb" id="cd"></div><b>'+hm(np.t)+'</b></div></div>'}
   ev.forEach(function(e){html+='<div class="ev'+(e[3]===2?' mourn':'')+'">'+(e[3]===2?'🖤 ':'✨ ')+esc(e[2])+'</div>'});
   html+='</div>';
@@ -429,7 +429,7 @@ window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.co
 /* ========== More ========== */
 R.more=function(){
   $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button></div>'+
-  '<div class="card" style="margin-top:12px"><h2>عن التطبيق</h2><div class="mu" style="line-height:1.9">زاد — تطبيق ديني شيعي: مواقيت الصلاة على المذهب الجعفري، مفاتيح الجنان كامل (مع الباقيات الصالحات)، القرآن الكريم بالرسم العثماني، القبلة والتقويم الهجري.<br>المصادر: نص القرآن من مشروع تنزيل (Tanzil) · مفاتيح الجنان للشيخ عباس القمي · خط أميري (OFL) · التلاوات تُبث من mp3quran.net.<br>التاريخ الهجري تقريبي (أم القرى) — عدّله حسب رؤية الهلال من الإعدادات.</div></div>';
+  updCard()+'<div class="card" style="margin-top:12px"><h2>عن التطبيق</h2><div class="mu" style="line-height:1.9">زاد — تطبيق ديني شيعي: مواقيت الصلاة على المذهب الجعفري، مفاتيح الجنان كامل (مع الباقيات الصالحات)، القرآن الكريم بالرسم العثماني، القبلة والتقويم الهجري.<br>المصادر: نص القرآن من مشروع تنزيل (Tanzil) · مفاتيح الجنان للشيخ عباس القمي · خط أميري (OFL) · التلاوات تُبث من mp3quran.net.<br>التاريخ الهجري تقريبي (أم القرى) — عدّله حسب رؤية الهلال من الإعدادات.</div></div>';
 };
 
 /* ========== Qibla ========== */
@@ -520,12 +520,31 @@ function locate(){
   else toast('اختر مدينتك من القائمة');
 }
 
+
+/* ========== In-app update (version.json in the public repo quran-app) ========== */
+var APP_VC=2,APP_VN='1.1',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/version.json';
+var upd={st:'idle',info:null,err:''};
+function checkUpd(manual){if(upd.st==='busy')return;upd.st='busy';paintUpd();
+  fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.json()}).then(function(j){
+    upd.info=j;upd.st=(+j.versionCode>APP_VC)?'new':'ok';S.updAt=Date.now();save();paintUpd();if(manual&&upd.st==='ok')toast('عندك آخر نسخة ✅')
+  }).catch(function(e){upd.st='err';upd.err=String(e).slice(0,60);paintUpd();if(manual)toast('ما قدرت أتأكد — تأكد من الإنترنت')})}
+function updTxt(){if(upd.st==='busy')return 'جاري التأكد…';if(upd.st==='new')return 'في نسخة جديدة '+ar(upd.info.versionName)+' (عندك '+ar(APP_VN)+')';if(upd.st==='ok')return 'عندك آخر نسخة ('+ar(APP_VN)+') ✅';if(upd.st==='err')return 'ما قدرت أتأكد: '+upd.err;return 'نسختك '+ar(APP_VN)}
+function updCard(){return '<div class="card" id="updCard"><h2>🔄 تحديث التطبيق</h2><div style="font-weight:600;margin-bottom:8px">'+esc(updTxt())+'</div>'+
+  (upd.st==='new'?(upd.info.notes?'<div class="mu" style="margin-bottom:8px;line-height:1.8">'+esc(upd.info.notes)+'</div>':'')+'<button class="btn" style="width:100%" data-updgo="1">⬇️ حدّث الحين</button><div class="mu" style="margin-top:6px">بينزل الملف، افتحه واضغط «تثبيت». بياناتك ومحفوظاتك تبقى.</div>':'<button class="btn o" data-updchk="1">تأكد من التحديثات</button>')+'</div>'}
+function paintUpd(){var c=$('#updCard');if(c)c.outerHTML=updCard();var b=$('#updBanner');if(b)b.style.display=upd.st==='new'?'flex':'none';if(b&&upd.st==='new')b.querySelector('span').textContent='🔄 نسخة جديدة '+ar(upd.info.versionName)+' جاهزة'}
+function bannerHtml(){return '<div class="card" id="updBanner" style="display:'+(upd.st==='new'?'flex':'none')+';align-items:center;gap:8px;border:2px solid var(--gold)"><span style="flex:1;font-weight:700">'+(upd.st==='new'?'🔄 نسخة جديدة '+esc(ar(upd.info.versionName))+' جاهزة':'')+'</span><button class="btn" data-updgo="1" style="flex:none">حدّث</button></div>'}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-updgo],[data-updchk]');if(!el)return;e.preventDefault();
+  if(el.hasAttribute('data-updchk')){checkUpd(true);return}
+  if(upd.info&&upd.info.apk){toast('جاري التنزيل…');location.href=upd.info.apk}});
+function autoUpd(){if(!S.updAt||Date.now()-S.updAt>36e5||upd.st==='idle')checkUpd(false)}
+
 /* ========== Boot ========== */
 applyTheme();
 if(!location.hash)history.replaceState(null,'','#home');
 route();
 schedule();
-document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if(v==='home'||v==='pray')route();schedule()}});
+setTimeout(autoUpd,2500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if(v==='home'||v==='pray')route();schedule();setTimeout(autoUpd,800)}});
 window.zadTest={prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S};
 })();
 </script>

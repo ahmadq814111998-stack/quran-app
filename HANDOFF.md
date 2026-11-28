@@ -7,3 +7,8 @@ Package `com.zad.app`, v1.0 (versionCode 1). Same toolchain as Hassala: apktool 
 - Hijri: Intl islamic-umalqura with ±2 day offset; Shia occasions list `EV`.
 - Audio: streams surah MP3s from mp3quran.net.
 - Tests: `tests/smoke.py`, `tests/native_mock.py` (Playwright, /opt/google/chrome/chrome).
+
+## Releases & in-app update (since 1.1)
+The app checks `version.json` (repo root, public raw URL) on start and every hour; if `versionCode` > `APP_VC` it shows a Home banner + card in «المزيد» → «حدّث الحين» opens the APK URL in the browser → user taps Install (data kept, same debug key).
+Every release: bump `versionCode`/`versionName` in `app/apktool.yml` AND `APP_VC`/`APP_VN` in index.html → `./build.sh` → copy `out/Zad.apk` to `apk/Zad.apk` → update `version.json` (versionCode, versionName, notes) → commit + push to main.
+- 1.0 (1): first release. 1.1 (2): in-app updater.

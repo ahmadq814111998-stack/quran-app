@@ -1,6 +1,6 @@
 import asyncio, sys
 from playwright.async_api import async_playwright
-URL='file:///home/claude/zad/app/assets/index.html'
+URL='file:///home/claude/quran-app/app/assets/index.html'
 SH='/home/claude/zad-work/shots/'
 async def main():
     async with async_playwright() as p:
