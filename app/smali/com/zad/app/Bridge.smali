@@ -1,0 +1,57 @@
+.class public Lcom/zad/app/Bridge;
+.super Ljava/lang/Object;
+
+.field private act:Lcom/zad/app/MainActivity;
+
+.method public constructor <init>(Lcom/zad/app/MainActivity;)V
+    .registers 2
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    iput-object p1, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    return-void
+.end method
+
+.method public setReminders(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Native;->setReminders(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method private post(I)V
+    .registers 4
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    new-instance v1, Lcom/zad/app/Task;
+    invoke-direct {v1, v0, p1}, Lcom/zad/app/Task;-><init>(Lcom/zad/app/MainActivity;I)V
+    invoke-virtual {v0, v1}, Lcom/zad/app/MainActivity;->runOnUiThread(Ljava/lang/Runnable;)V
+    return-void
+.end method
+
+.method public askNotif()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    const/4 v0, 0x3
+    invoke-direct {p0, v0}, Lcom/zad/app/Bridge;->post(I)V
+    return-void
+.end method
+
+.method public askLoc()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    const/4 v0, 0x4
+    invoke-direct {p0, v0}, Lcom/zad/app/Bridge;->post(I)V
+    return-void
+.end method
+
+.method public loc()Ljava/lang/String;
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Native;->loc(Landroid/content/Context;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method

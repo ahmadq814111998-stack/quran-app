@@ -1,0 +1,118 @@
+.class public Lcom/zad/app/Native;
+.super Ljava/lang/Object;
+
+.method public constructor <init>()V
+    .registers 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+    return-void
+.end method
+
+.method public static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+    .registers 3
+    const-string v0, "zad"
+    const/4 v1, 0x0
+    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v0
+    return-object v0
+.end method
+.method public static setReminders(Landroid/content/Context;Ljava/lang/String;)V
+    .registers 6
+    :try_start_0
+    invoke-static {p0}, Lcom/zad/app/Native;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "rem"
+    invoke-interface {v0, v1, p1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const-string v1, "last"
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide v2
+    invoke-interface {v0, v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    invoke-static {p0}, Lcom/zad/app/Alarm;->schedule(Landroid/content/Context;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    return-void
+    :catch_0
+    return-void
+.end method
+.method public static askNotif(Lcom/zad/app/MainActivity;)V
+    .registers 5
+    sget v0, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v1, 0x21
+    if-lt v0, v1, :skip
+    const/4 v0, 0x1
+    new-array v0, v0, [Ljava/lang/String;
+    const/4 v1, 0x0
+    const-string v2, "android.permission.POST_NOTIFICATIONS"
+    aput-object v2, v0, v1
+    const/4 v1, 0x7
+    invoke-virtual {p0, v0, v1}, Lcom/zad/app/MainActivity;->requestPermissions([Ljava/lang/String;I)V
+    :skip
+    return-void
+.end method
+
+.method public static askLoc(Lcom/zad/app/MainActivity;)V
+    .registers 4
+    const/4 v0, 0x2
+    new-array v0, v0, [Ljava/lang/String;
+    const/4 v1, 0x0
+    const-string v2, "android.permission.ACCESS_COARSE_LOCATION"
+    aput-object v2, v0, v1
+    const/4 v1, 0x1
+    const-string v2, "android.permission.ACCESS_FINE_LOCATION"
+    aput-object v2, v0, v1
+    const/16 v1, 0x8
+    invoke-virtual {p0, v0, v1}, Lcom/zad/app/MainActivity;->requestPermissions([Ljava/lang/String;I)V
+    return-void
+.end method
+
+.method public static loc(Landroid/content/Context;)Ljava/lang/String;
+    .registers 8
+    :try_start_0
+    const-string v0, "android.permission.ACCESS_COARSE_LOCATION"
+    invoke-virtual {p0, v0}, Landroid/content/Context;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v0
+    if-eqz v0, :ok
+    const-string v0, "perm"
+    return-object v0
+    :ok
+    const-string v0, "location"
+    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/location/LocationManager;
+    const-string v1, "network"
+    invoke-virtual {v0, v1}, Landroid/location/LocationManager;->getLastKnownLocation(Ljava/lang/String;)Landroid/location/Location;
+    move-result-object v1
+    if-nez v1, :got
+    const-string v1, "gps"
+    invoke-virtual {v0, v1}, Landroid/location/LocationManager;->getLastKnownLocation(Ljava/lang/String;)Landroid/location/Location;
+    move-result-object v1
+    if-nez v1, :got
+    const-string v1, "passive"
+    invoke-virtual {v0, v1}, Landroid/location/LocationManager;->getLastKnownLocation(Ljava/lang/String;)Landroid/location/Location;
+    move-result-object v1
+    if-nez v1, :none
+    :got
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v1}, Landroid/location/Location;->getLatitude()D
+    move-result-wide v3
+    invoke-virtual {v2, v3, v4}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+    const-string v5, ","
+    invoke-virtual {v2, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Landroid/location/Location;->getLongitude()D
+    move-result-wide v3
+    invoke-virtual {v2, v3, v4}, Ljava/lang/StringBuilder;->append(D)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+    :none
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    const-string v0, ""
+    return-object v0
+.end method
