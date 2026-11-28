@@ -213,3 +213,12 @@
     invoke-static {v0, p1, p2, p3}, Lcom/zad/app/Adhan;->download(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public shareText(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Adhan;->share(Landroid/app/Activity;Ljava/lang/String;)V
+    return-void
+.end method

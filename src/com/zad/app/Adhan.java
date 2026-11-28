@@ -34,6 +34,16 @@ public class Adhan {
     }
 
     static volatile String pendingDua = null;
+    /** Share plain text (WhatsApp etc.) through the system chooser. */
+    public static void share(final Activity a, final String text) {
+        a.runOnUiThread(new Runnable() { public void run() {
+            try {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                a.startActivity(Intent.createChooser(i, "مشاركة"));
+            } catch (Throwable t) { }
+        } });
+    }
+
     public static void pickDua(final Activity a, final String key) {
         pendingDua = key;
         a.runOnUiThread(new Runnable() { public void run() {
