@@ -256,6 +256,7 @@ var MAINS=['home','pray','quran','duas','more'];
 function go(h){location.hash=h}
 function route(){
   var h=(location.hash||'#home').slice(1).split('/'),v=h[0]||'home';v={s:'surah',t:'text',p:'page'}[v]||v;
+  if(v==='adua'){history.replaceState(null,'','#home');route();aduaSheet(h[1]||'');return}
   if(v==='fav'||v==='wk'||v==='dayall'){var arg=decodeURIComponent(h[1]||'');history.replaceState(null,'','#home');if(v==='fav')openFav(arg);else if(v==='wk')openWeekday(+arg);else{dTab='day';dSel=0;history.replaceState(null,'','#duas');route()}return}
   if(v==='qt'){qTab=h[1]||'list';IH.open=-1;history.replaceState(null,'','#quran');route();return}
   if(!TITLES.hasOwnProperty(v))v='home';
@@ -344,7 +345,18 @@ var DREM=[ // key, label, when-text, default, go
  ['wird','ورد القرآن اليومي','بالوقت اللي تختاره',0,'quran'],
  ['qjum','سور ليلة الجمعة (الكهف · يس · الواقعة…)','ليلة الجمعة بعد العشاء',1,'qt/day'],
  ['qsleep','سور قبل النوم (الملك · الواقعة)','كل ليلة بالوقت اللي تختاره',0,'qt/day'],
- ['hifz','خطة الحفظ والمراجعة (للحصة)','كل يوم بالوقت اللي تختاره',0,'qt/hifz']];
+ ['hifz','خطة الحفظ والمراجعة (للحصة)','كل يوم بالوقت اللي تختاره',0,'qt/hifz'],
+ ['adua','🤲 دعاء بعد الأذان','بعد كل أذان — بين الأذان والإقامة',1,'adua/d'],
+ ['layl','🌌 صلاة الليل','قبل الفجر بالوقت اللي تختاره',0,'pray'],
+ ['imsak','🍽️ الإمساك (بشهر رمضان)','قبله بربع ساعة وعند وقته',1,'pray'],
+ ['ghusl','🚿 غسل الجمعة','صباح الجمعة (وقته من الفجر للظهر)',1,'pray'],
+ ['bid','🌕 صيام أيام البيض','ليلة ١٣ و١٤ و١٥ من كل شهر هجري',1,'cal']];
+var ADUA={f:['عند أذان الفجر','اللَّهُمَّ إِنِّي أَسْأَلُكَ بِإقْبالِ نَهارِكَ وَإِدْبارِ لَيْلِكَ وَحُضورِ صَلَواتِكَ وَأَصْواتِ دُعائِكَ وَتَسْبيحِ مَلائِكَتِكَ أَنْ تُصَلِّيَ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَتُوبَ عَليَّ إِنَّكَ أَنْتَ التَوّابُ الرَّحيمُ.'],
+ m:['بين أذان المغرب والإقامة','اللَّهُمَّ إِنِّي أَسْأَلُكَ بإقْبالِ لَيْلِكَ وَإدْبارِ نَهارِكَ وَحُضورِ صَلَواتِكَ وَأصْواتِ دُعاتِكَ وتَسْبيحِ مَلائِكَتِكَ أنْ تُصَلّي عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَأنْ تَتوبَ عَليّ إنَّكَ أنْتَ التَوابُ الرَّحيمُ.'],
+ g:['بين الأذان والإقامة (بسجدة أو جلسة)','اللَّهُمَّ اجْعَلْ قَلْبي بارّاً وَعَيْشي قارّاً وَرِزْقي دارّاً، واجْعَلْ لي عِنْدَ قَبْرِ رَسولِكَ صلى الله عليه وآله مُسْتَقَرّاً وَقَراراً.'],
+ q:['بعد الإقامة','اللَّهُمَّ إلَيْكَ تَوَجَّهْتُ وَمَرْضاتَكَ طَلَبْتُ وَثَوابَكَ ابْتَغَيتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ، اللَّهُمَّ صَلِّ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَافْتَحْ مَسامِعَ قَلْبي لِذِكْرِكَ وَثَبِّتْنِي عَلى دِينِكَ وَلا تُزِغْ قَلْبي بَعْدَ إذْ هَدَيْتَني وَهَبْ لِي مِنْ لَدُنْكَ رَحْمَةً إنَّكَ أنْتَ الوَهّابُ.']};
+function aduaSheet(k){var parts=(k==='f'?['f']:k==='m'?['m']:[]).concat(['g','q']);
+  sheet('<div style="font-weight:700;margin-bottom:6px">🤲 دعاء بعد الأذان'+(PNAME[k]?' — '+PNAME[k]:'')+'</div><div class="mu" style="margin-bottom:8px">«لا يُرد الدعاء بين الأذان والإقامة» — من مفاتيح الجنان</div>'+parts.map(function(x){return '<div class="card" style="margin:8px 0"><div class="mu" style="margin-bottom:6px">'+ADUA[x][0]+'</div><div style="font-size:20px;line-height:2.1">'+ADUA[x][1]+'</div></div>'}).join(''))}
 if(!S.dr)S.dr={};DREM.forEach(function(d){if(S.dr[d[0]]===undefined)S.dr[d[0]]=(d[0]==='kumayl'&&S.kumayl===0)?0:d[3]});
 if(!S.drT)S.drT={ashura:'07:30',wird:'21:00'};if(!S.drT.qsleep)S.drT.qsleep='22:30';if(!S.drT.hifz)S.drT.hifz='17:00';
 function atTime(base,hhmm){var p=String(hhmm||'08:00').split(':'),d=new Date(base);d.setHours(+p[0]||0,+p[1]||0,0,0);return d.getTime()}
@@ -372,6 +384,12 @@ function schedule(){
     if(dr.qsleep)add({id:b+13,t:atTime(day,S.drT.qsleep),kind:'note',title:'😴 قبل النوم',text:'سورة الملك والواقعة',go:'qt/day'});
     if(dr.hifz&&S.q.hp&&S.q.hp.mode!=='day'&&dayStart(day)<dayStart(S.q.hp.cls)){[['f',T.f,'🌅 بعد الفجر'],['a',T.a,'☀️ بعد العصر'],['m',T.m,'🌇 بعد المغرب'],['i',T.i,'🌙 بعد العشاء']].forEach(function(x,xi){if(x[1])add({id:b+15+xi,t:x[1].getTime()+20*60e3,kind:'note',title:'📘 '+x[2]+' — حفظك',text:'افتح خطة الحصة وشوف مهمتك الحين',go:'qt/hifz'})})}
     if(dr.hifz&&S.q.hp&&S.q.hp.mode==='day'&&dayStart(day)<dayStart(S.q.hp.cls))add({id:b+14,t:atTime(day,S.drT.hifz),kind:'note',title:'📘 حفظك ومراجعتك اليوم',text:'خطة الحصة الجاية — اضغط تشوف مهام اليوم',go:'qt/hifz'});
+    var c=5000+o*10;
+    if(dr.adua)ks.forEach(function(k,j){var m=S.notif[k];if(!m||!T[k])return;add({id:c+j,t:T[k].getTime()+(m===2?4:1)*60e3,kind:'note',title:'🤲 دعاء بعد أذان '+PNAME[k],text:'لا يُرد الدعاء بين الأذان والإقامة — اضغط تقراه',go:'adua/'+k})});
+    if(dr.layl&&T.f)add({id:c+5,t:T.f.getTime()-(+S.drT.layl||60)*60e3,kind:'note',title:'🌌 صلاة الليل',text:'باقي '+ar(+S.drT.layl||60)+' دقيقة على الفجر — قوموا لصلاة الليل',go:'pray'});
+    if(dr.imsak&&h.m===9&&T.k){add({id:c+6,t:T.k.getTime()-15*60e3,kind:'note',title:'🍽️ باقي ربع ساعة على الإمساك',text:'الإمساك '+hm(T.k)+' · الفجر '+hm(T.f),go:'pray'});add({id:c+7,t:T.k.getTime(),kind:'note',title:'🌙 حان وقت الإمساك',text:'الفجر الساعة '+hm(T.f),go:'pray'})}
+    if(dr.ghusl&&wd===5)add({id:c+8,t:Math.max(atTime(day,'07:30'),T.f?T.f.getTime()+5*60e3:0),kind:'note',title:'🚿 غسل الجمعة',text:'مستحب مؤكد — وقته من الفجر للظهر',go:'pray'});
+    if(dr.bid&&h.m!==9&&h.d>=13&&h.d<=15){var ev2=new Date(day);ev2.setDate(ev2.getDate()-1);add({id:c+9,t:atTime(ev2,'21:00'),kind:'note',title:'🌕 باجر '+ar(h.d)+' — من أيام البيض',text:'صيامها مستحب، لا تنسى تتسحّر وتنوي',go:'cal'})}
     if(dr.wird)add({id:b+11,t:atTime(day,S.drT.wird),kind:'note',title:'📖 وردك من القرآن',text:'ورد اليوم: '+S.q.goal+' صفحة',go:'quran'});
   }
   list.sort(function(a,b){return a.t-b.t});
@@ -424,6 +442,7 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
     '<div class="mu" style="margin-top:8px;line-height:1.8">اختار ملف الأذان اللي تحبه من جوالك (mp3)، مثلاً أذان مسجدكم أو أذان تنزله. ما حطيت أذان جاهز بالتطبيق لأن التسجيلات لها أصحاب. الصوت يطلع على مستوى صوت المنبه.</div></div>';
   html+=adhLibHtml();
   html+='<div class="card"><h2>🤲 تذكير الأدعية</h2>'+DREM.map(function(d){var tm=(d[0]==='ashura'||d[0]==='wird'||d[0]==='qsleep'||d[0]==='hifz')&&S.dr[d[0]]?' <input type="time" data-drt="'+d[0]+'" value="'+(S.drT[d[0]]||'08:00')+'" style="width:auto;padding:4px 8px">':'';
+    if(d[0]==='layl'&&S.dr.layl)tm='<select data-drl="1" style="width:auto;padding:4px 8px">'+[30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+((+S.drT.layl||60)===m?' selected':'')+'>قبل الفجر '+ar(m)+' د</option>'}).join('')+'</select>';
     return '<div class="sw"><span>'+esc(d[1])+'<div class="mu">'+esc(d[2])+'</div></span><span style="display:flex;align-items:center;gap:6px">'+tm+'<button class="tg'+(S.dr[d[0]]?' on':'')+'" data-dr="'+d[0]+'"></button></span></div>'}).join('')+'</div>';
   html+='<div class="card"><h2>🔋 عشان توصلك بوقتها</h2><div class="mu" style="line-height:1.8;margin-bottom:8px">بعض الجوالات توقف التنبيهات عشان توفّر البطارية. اختار «زاد» وخلّه «بدون قيود / غير محسّن».</div><button class="btn o" style="width:100%" id="batB">فتح إعدادات البطارية</button>'+
     '<button class="btn o" style="width:100%;margin-top:8px" id="ntTest">🔔 جرّب إشعار الحين</button></div>';
@@ -442,7 +461,7 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
     R.notif();if(NATIVE&&NATIVE.openBattery)setTimeout(function(){sheet('<div style="font-weight:700;margin-bottom:8px">🔋 آخر خطوة</div><div class="mu" style="line-height:1.8;margin-bottom:10px">خلّ «زاد» بدون قيود البطارية عشان الأذان يطلع بوقته، خصوصاً الفجر.</div><button class="btn" style="width:100%" id="batB2">فتح إعدادات البطارية</button>');$('#batB2').onclick=function(){closeSheet();NATIVE.openBattery()}},600);return}
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
   if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}var keep=schedule;var l=[{id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'}];try{NATIVE.setReminders(JSON.stringify(l))}catch(z){}setTimeout(schedule,9000);toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
-$('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}});
+$('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}if(t.dataset.drl){S.drT.layl=+t.value;save();schedule()}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
 
 /* ========== Quran (Tarteel-style: mushaf pages, per-ayah audio, recitation check, hifz, progress) ========== */
@@ -1284,7 +1303,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=22,APP_VN='2.11',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=23,APP_VN='2.12',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
