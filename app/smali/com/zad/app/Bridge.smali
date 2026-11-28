@@ -267,3 +267,21 @@
     invoke-static {v0, p1, p2}, Lcom/zad/app/Adhan;->shareImage(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public locFresh()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Loc;->locFresh(Landroid/content/Context;)V
+    return-void
+.end method
+
+.method public compass(ZDD)V
+    .registers 6
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object p0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static/range {p0 .. p5}, Lcom/zad/app/Loc;->compass(Landroid/content/Context;ZDD)V
+    return-void
+.end method

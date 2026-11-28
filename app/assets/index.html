@@ -487,7 +487,7 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
   if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}var keep=schedule;var l=[{id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'}];try{NATIVE.setReminders(JSON.stringify(l))}catch(z){}setTimeout(schedule,9000);toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
 $('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}if(t.dataset.drl){S.drT.layl=+t.value;save();schedule()}});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&syncDone()&&$('#v-pray').classList.contains('on'))try{R.pray()}catch(e){}if(!document.hidden&&$('#v-notif').classList.contains('on'))try{R.notif()}catch(e){}if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
+document.addEventListener('visibilitychange',function(){if($('#v-qibla').classList.contains('on')){if(document.hidden)stopCompass();else R.qibla()}if(!document.hidden&&syncDone()&&$('#v-pray').classList.contains('on'))try{R.pray()}catch(e){}if(!document.hidden&&$('#v-notif').classList.contains('on'))try{R.notif()}catch(e){}if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
 
 /* ========== Quran (Tarteel-style: mushaf pages, per-ayah audio, recitation check, hifz, progress) ========== */
 var QR=[['Alafasy_128kbps','مشاري العفاسي'],['Minshawy_Murattal_128kbps','المنشاوي (مرتل)'],['Minshawy_Mujawwad_192kbps','المنشاوي (مجود)'],['Husary_128kbps','الحصري'],['Husary_Muallim_128kbps','الحصري (المعلم — للتعلم)'],['Abdul_Basit_Murattal_192kbps','عبد الباسط (مرتل)'],['Abdul_Basit_Mujawwad_128kbps','عبد الباسط (مجود)'],['Parhizgar_48kbps','شهريار پرهيزگار'],['Karim_Mansoori_40kbps','كريم منصوري'],['mahmoud_ali_al_banna_32kbps','محمود علي البنا'],['Mustafa_Ismail_48kbps','مصطفى إسماعيل']];
@@ -1249,17 +1249,22 @@ R.qibla=function(){
   var q=qiblaDir(S.city.lat,S.city.lng);
   $('#v-qibla').innerHTML='<div class="card" style="text-align:center"><div style="font-size:40px;font-weight:700;color:var(--g2)">'+ar(q.toFixed(1))+'°</div><div class="mu">من الشمال باتجاه عقارب الساعة · '+esc(S.city.n)+' · '+ar(distKm(S.city.lat,S.city.lng))+' كم عن مكة</div>'+
   '<div class="dial"><div class="rose" id="rose"><b style="top:6px">ش</b><b style="bottom:6px">ج</b><b style="top:50%;right:8px;left:auto;transform:translateY(-50%)">شر</b><b style="top:50%;left:14px;transform:translateY(-50%)">غ</b></div><div class="needle" id="needle"></div></div>'+
-  '<div class="qok" id="qok"></div><div class="mu" id="qhint">حط الجوال على سطح مستوي وبعيد عن المعادن. إذا الاتجاه مو دقيق حرّك الجوال على شكل رقم ٨ عشان تعاير البوصلة.</div></div>';
+  '<div class="qok" id="qok"></div><div class="mu" id="qcal" style="font-weight:700;color:#c62828;min-height:4px"></div><div class="mu" id="qhint">حط الجوال مسطّح على يدك وبعيد عن المعادن والمغناطيس (الكفر المغناطيسي يخرب البوصلة).</div></div>'+
+  '<div class="card"><div class="sw"><span>📍 '+esc(S.city.n)+'<div class="mu" id="locSt">'+(S.city.gps?('من الـGPS'+(S.city.acc?' — الدقة ±'+ar(Math.round(S.city.acc))+' م':'')+(S.city.t?' · '+agoStr(S.city.t):'')):'مدينة من القائمة — للدقة حدّث موقعك')+'</div></span></div><button class="btn" style="width:100%;margin-top:8px" id="qLoc">📍 حدّث موقعي بدقة (GPS)</button></div>';
+  $('#qLoc').onclick=locate;
+  if(S.city.gps&&(!S.city.t||Date.now()-S.city.t>6*3600e3)&&NATIVE&&NATIVE.locFresh&&!R.qibla.auto){R.qibla.auto=1;setTimeout(locate,300)}
   startCompass(q);
 };
 var compH=null;
+function agoStr(t){var m=Math.round((Date.now()-t)/60000);return m<2?'الحين':m<60?'قبل '+ar(m)+' د':m<1440?'قبل '+ar(Math.round(m/60))+' ساعة':'قبل '+ar(Math.round(m/1440))+' يوم'}
 function startCompass(q){stopCompass();compOn=true;var got=false;
   var rot=function(hd){var r=$('#rose'),n=$('#needle');if(!r)return;r.style.transform='rotate('+(-hd)+'deg)';n.style.transform='rotate('+(q-hd)+'deg)';var diff=Math.abs(((q-hd)+540)%360-180);$('#qok').textContent=diff<5?'✅ أنت باتجاه القبلة':''};
   compH=function(e){var hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))hd=360-e.alpha;if(hd==null)return;got=true;var so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;rot(fix(hd+so,360))};
-  window.addEventListener('deviceorientationabsolute',compH);window.addEventListener('deviceorientation',compH);
+  if(NATIVE&&NATIVE.compass){window.onHead=function(h,a){if(!compOn)return;if(h<0){window.onHead=null;window.addEventListener('deviceorientationabsolute',compH);window.addEventListener('deviceorientation',compH);return}got=true;rot(h);var c=$('#qcal');if(c)c.textContent=a<2?'⚠️ البوصلة تبي معايرة: حرّك الجوال بالهوا على شكل رقم ٨ كم مرة':''};try{NATIVE.compass(true,S.city.lat,S.city.lng)}catch(e){}}
+  else{window.addEventListener('deviceorientationabsolute',compH);window.addEventListener('deviceorientation',compH)}
   rot(0);
   setTimeout(function(){if(compOn&&!got&&$('#qhint'))$('#qhint').textContent='ما قدرنا نقرأ البوصلة في هذا الجهاز. استخدم الزاوية فوق: '+ar(q.toFixed(0))+'° من الشمال.'},3000)}
-function stopCompass(){compOn=false;if(compH){window.removeEventListener('deviceorientationabsolute',compH);window.removeEventListener('deviceorientation',compH);compH=null}}
+function stopCompass(){if(compOn&&NATIVE&&NATIVE.compass)try{NATIVE.compass(false,0,0)}catch(e){}compOn=false;if(compH){window.removeEventListener('deviceorientationabsolute',compH);window.removeEventListener('deviceorientation',compH);compH=null}}
 
 /* ========== Calendar ========== */
 var calStart=null;
@@ -1308,7 +1313,7 @@ R.set=function(){
   html+='<div class="card"><h2>العرض</h2><div class="sw"><span>الوضع الليلي</span><button class="tg'+(S.dark?' on':'')+'" data-st="dark"></button></div><div class="sw"><span>الأرقام العربية (١٢٣)</span><button class="tg'+(S.digits?' on':'')+'" data-st="digits"></button></div><div class="sw"><span>حجم خط القراءة</span><span><button class="small" data-fs="-1">ـأ</button> <b>'+ar(Math.round(S.fs*100))+'٪</b> <button class="small" data-fs="1">أ+</button></span></div></div>';
   $('#v-set').innerHTML=html;
 };
-function setCity(c){S.city=c;save();schedule();toast('الموقع: '+c.n);if($('#v-set').classList.contains('on'))R.set()}
+function setCity(c,quiet){S.city=c;save();schedule();if(!quiet)toast('الموقع: '+c.n);if($('#v-set').classList.contains('on'))R.set();if($('#v-qibla').classList.contains('on'))R.qibla()}
 $('#v-set').addEventListener('change',function(e){var t=e.target;
   if(t.id==='citySel'&&t.value!==''){var c=CITIES[+t.value];setCity({n:c[0],lat:c[1],lng:c[2]})}
   if(t.dataset.adj){S.adj[t.dataset.adj]=parseInt(String(t.value).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}))||0;save();schedule();toast('تم')}
@@ -1318,19 +1323,30 @@ $('#v-set').addEventListener('click',function(e){var s=e.target.closest('[data-s
   var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs);R.set()}
   if(e.target.id==='gpsB')locate()});
 function nearestName(lat,lng){var best=null,bd=1e9;CITIES.forEach(function(c){var d=Math.hypot(c[1]-lat,(c[2]-lng)*Math.cos(lat*D2R));if(d<bd){bd=d;best=c}});return bd<0.35?best[0]:'موقعي'}
-function gotPos(lat,lng){setCity({n:nearestName(lat,lng),lat:lat,lng:lng})}
+function gotPos(lat,lng,acc,quiet){setCity({n:nearestName(lat,lng),lat:lat,lng:lng,acc:acc||0,t:Date.now(),gps:1},quiet)}
+var LOCB=null;
+window.onLoc=function(lat,lng,acc,fin){
+  if(acc>=0){if(!LOCB||acc<=LOCB[2])LOCB=[lat,lng,acc];}
+  var st=$('#locSt');
+  if(!fin){if(st)st.textContent='📡 جاري تحديد موقعك… الدقة الحين ±'+ar(Math.round(LOCB?LOCB[2]:acc))+' م';return}
+  if(LOCB){var b=LOCB;LOCB=null;gotPos(b[0],b[1],b[2],true);toast('✅ تحدد موقعك — الدقة ±'+ar(Math.round(b[2]))+' م');return}
+  LOCB=null;
+  if(acc===-2){toast('⚠️ الموقع (GPS) طافي — شغّله من أعلى الشاشة وجرّب مرة ثانية');if(st)st.textContent='⚠️ شغّل الموقع (GPS) من الجوال'}
+  else{toast('ما قدرنا نحدد موقعك — اطلع مكان مفتوح أو اختر مدينتك');if(st)st.textContent='⚠️ ما قدرنا نحدد موقعك'}
+};
 function locate(){
-  toast('جاري تحديد الموقع…');
   if(NATIVE&&NATIVE.loc){var s='';try{s=NATIVE.loc()}catch(e){}
     if(s==='perm'){window.onLocPerm=function(){locate()};try{NATIVE.askLoc()}catch(e){}return}
+    if(NATIVE.locFresh){toast('📡 جاري تحديد موقعك بدقة…');var st=$('#locSt');if(st)st.textContent='📡 جاري تحديد موقعك…';LOCB=null;NATIVE.locFresh();return}
+    toast('جاري تحديد الموقع…');
     if(s&&s.indexOf(',')>0){var p=s.split(',');gotPos(+p[0],+p[1]);return}}
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){gotPos(p.coords.latitude,p.coords.longitude)},function(){toast('ما قدرنا نحدد موقعك — شغّل الموقع (GPS) أو اختر مدينتك')},{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){gotPos(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},function(){toast('ما قدرنا نحدد موقعك — شغّل الموقع (GPS) أو اختر مدينتك')},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
   else toast('اختر مدينتك من القائمة');
 }
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=31,APP_VN='2.20',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=32,APP_VN='2.21',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
