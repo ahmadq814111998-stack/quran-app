@@ -114,3 +114,29 @@
     invoke-static {v0}, Lcom/zad/app/Updater;->installAsync(Landroid/content/Context;)V
     return-void
 .end method
+
+.method public qPlay(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/AudioService;->play(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public qCtl(Ljava/lang/String;)V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {p1}, Lcom/zad/app/AudioService;->ctl(Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public qState()Ljava/lang/String;
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {}, Lcom/zad/app/AudioService;->state()Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method

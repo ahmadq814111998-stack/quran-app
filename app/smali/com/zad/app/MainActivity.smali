@@ -1,5 +1,6 @@
 .class public Lcom/zad/app/MainActivity;
 .super Landroid/app/Activity;
+.implements Lcom/zad/app/Sink;
 
 .field private web:Landroid/webkit/WebView;
 
@@ -42,6 +43,7 @@
     const-string v1, "file:///android_asset/index.html"
     invoke-virtual {v0, v1}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;)V
     invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->setContentView(Landroid/view/View;)V
+    sput-object p0, Lcom/zad/app/AudioService;->sink:Lcom/zad/app/Sink;
     return-void
 .end method
 
