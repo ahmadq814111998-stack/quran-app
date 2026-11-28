@@ -477,7 +477,7 @@ R.quran=function(){
     else if(qTab==='ihda')html+=ihdaHtml();
     else if(qTab==='juz')html+='<div class="card">'+QMETA.j.map(function(j,i){var p=pageOf(j[0],j[1]);return '<div class="li" data-href="p/'+p+'"><div class="num">'+ar(i+1)+'</div><div class="t">الجزء '+ar(i+1)+'<div class="s">يبدأ من '+esc(QURAN[j[0]-1][0])+' '+ar(j[1])+' · صفحة '+ar(p)+'</div></div></div>'}).join('')+'</div>';
     else if(qTab==='bm')html+=S.q.bm.length?'<div class="card">'+S.q.bm.map(function(b,i){return '<div class="li"><div class="num">🔖</div><div class="t" data-href="p/'+pageOf(b.s,b.a)+'/'+b.s+':'+b.a+'">سورة '+esc(QURAN[b.s-1][0])+' — آية '+ar(b.a)+'<div class="s">'+esc(QURAN[b.s-1][2][b.a-1].slice(0,60))+'…</div></div><button class="small" data-bmdel="'+i+'">✕</button></div>'}).join('')+'</div>':'<div class="empty">اضغط على أي آية ثم 🔖 عشان تحط علامة.</div>';
-    else if(qTab==='hifz'){html+=hpHtml()+rvHtml();var rows=[];for(var s=1;s<=114;s++){var c=hzCount(s);if(c)rows.push([s,c])}
+    else if(qTab==='hifz'){html+=hpHtml()+rvHtml()+recLogCard();var rows=[];for(var s=1;s<=114;s++){var c=hzCount(s);if(c)rows.push([s,c])}
       html+='<div class="card mu" style="line-height:1.9">🧠 طريقة الحفظ: افتح الصفحة واضغط «🙈 إخفاء» عشان تختفي الآيات، بعدين اضغط «🎙️ سمّع» واقرأ من حفظك. الكلمات الصح تطلع بالأخضر والغلط بالأحمر، والآية اللي تقراها كاملة صح تنحسب محفوظة.</div>'+
       (rows.length?'<div class="card">'+rows.map(function(r){var n=QURAN[r[0]-1][2].length;return '<div class="li" data-href="p/'+pageOf(r[0],1)+'"><div class="num">'+ar(r[0])+'</div><div class="t">'+esc(QURAN[r[0]-1][0])+'<div class="bar"><i style="width:'+(r[1]/n*100)+'%"></i></div><div class="s">'+ar(r[1])+' من '+ar(n)+' آية</div></div></div>'}).join('')+'</div>':'<div class="empty">ما في آيات محفوظة للحين.</div>')}
     else html+='<input type="search" id="qs" placeholder="اكتب كلمات من الآية…"><div class="mu" style="margin:6px 2px">يبحث بدون تشكيل</div><div id="qr"></div>';
@@ -805,7 +805,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-qb]'
   if(k==='play'){if(PL.on)togglePlay();else{var st=PG.sel||(pageAyat(PG.p)[0].join(':'));var x=st.split(':');startPlay(+x[0],+x[1])}}
   if(k==='stop')stopPlay();
   if(k==='sleep')sleepSheet();
-  if(k==='rec'){if(RC.on)stopRec();else{var st2=PG.sel||firstPending();var y=st2.split(':');startRec(+y[0],+y[1])}}
+  if(k==='rec'){if(RC.on)stopRec(true);else{var st2=PG.sel||firstPending();var y=st2.split(':');startRec(+y[0],+y[1])}}
   if(k==='hide'){S.q.hide=S.q.hide?0:1;save();var m=$('#mus');if(m){m.classList.toggle('hide',!!S.q.hide);$$('.w.rv',m).forEach(function(x){x.classList.remove('rv')})}paintBar();if(S.q.hide)toast('الآيات مخفية — اضغط على كلمة تكشفها، أو سمّع من حفظك')}
   if(k==='set')qSettings();
 });
@@ -917,12 +917,28 @@ function align(T,Rw){var n=T.length,m=Rw.length,D=[],B=[],i,j;
     v=D[i-1][j]-0.5;if(v>best){best=v;bk='r'}
     D[i][j]=best;B[i][j]=bk}
   var bj=0,bv=-1e9;for(j=0;j<=n;j++)if(D[m][j]>bv){bv=D[m][j];bj=j}
-  var st=new Array(n).fill(0),ok=0;i=m;j=bj;
-  while(i>0||j>0){var b=B[i][j];if(!b)break;if(b==='m'){st[j-1]=1;ok++;i--;j--}else if(b==='M'){st[j-1]=1;ok++;i-=2;j--}else if(b==='x'){st[j-1]=2;i--;j--}else if(b==='t'){st[j-1]=(j<=bj&&i>0)?2:st[j-1];j--}else{i--}}
-  return {st:st,end:bj,ok:ok,score:bv}}
+  var st=new Array(n).fill(0),hw=new Array(n),ok=0;i=m;j=bj;
+  while(i>0||j>0){var b=B[i][j];if(!b)break;if(b==='m'){st[j-1]=1;ok++;i--;j--}else if(b==='M'){st[j-1]=1;ok++;i-=2;j--}else if(b==='x'){st[j-1]=2;hw[j-1]=Rw[i-1];i--;j--}else if(b==='t'){st[j-1]=(j<=bj&&i>0)?2:st[j-1];j--}else{i--}}
+  return {st:st,hw:hw,end:bj,ok:ok,score:bv}}
 function targetFrom(s,a,w){var T=[],map=[],cur=[s,a],first=true,cnt=0;while(cur&&cnt<12){var ws=wordsOf(QURAN[cur[0]-1][2][cur[1]-1]);for(var i=first?w:0;i<ws.length;i++){var q=qn(ws[i]);if(!q)continue;T.push(q);map.push([cur[0],cur[1],i])}first=false;cnt++;cur=nextA(cur[0],cur[1])}return {T:T,map:map}}
-function startRec(s,a){stopPlay();RC.on=true;RC.s=s;RC.a=a;RC.w=0;RC.quiet=0;RC.fails=0;paintBar();recStat('⏳ جاري تشغيل المايك…');listenNow()}
-function stopRec(){var was=RC.on;RC.on=false;RC.busy=false;clearPart();if(NATIVE&&NATIVE.recStop){try{NATIVE.recStop()}catch(e){}}recStat('');paintBar()}
+function startRec(s,a){stopPlay();RC.res={};if($('#v-page').classList.contains('on'))renderPage();RC.sess={from:[s,a],t:Date.now(),ok:0,e:{},n:0};RC.on=true;RC.s=s;RC.a=a;RC.w=0;RC.quiet=0;RC.fails=0;paintBar();recStat('⏳ جاري تشغيل المايك…');listenNow()}
+function stopRec(show){var was=RC.on;RC.on=false;RC.busy=false;clearPart();if(NATIVE&&NATIVE.recStop){try{NATIVE.recStop()}catch(e){}}recStat('');paintBar();if(show&&was)recSummary()}
+/* end of a تسميع session: clear the green/red marks and show what was wrong (kept in S.q.recLog) */
+function recSummary(){var ss=RC.sess;RC.sess=null;RC.res={};if($('#v-page').classList.contains('on'))renderPage();if(!ss||!ss.n){return}
+  var E=Object.keys(ss.e).map(function(k){return ss.e[k]}).sort(function(x,y){return x.s-y.s||x.a-y.a||x.w-y.w}),bad=E.filter(function(x){return !x.fx});
+  var log={t:ss.t,from:ss.from,to:ss.last||ss.from,ok:ss.ok,e:E.map(function(x){return [x.s,x.a,x.w,x.h,x.fx?1:0]})};if(!S.q.recLog)S.q.recLog=[];S.q.recLog.unshift(log);S.q.recLog=S.q.recLog.slice(0,30);save();
+  sheet(recLogHtml(log,true));
+  $('#sheet').addEventListener('click',function(e){var b=e.target.closest('[data-rsa]');if(!b)return;var x=b.dataset.rsa.split(':');closeSheet();if(x[0]==='rec')startRec(+x[1],+x[2]);if(x[0]==='play')startPlay(+x[1],+x[2],{es:+x[1],ea:+x[3],rep:2,rr:1})})}
+function recLogHtml(L,full){var E=L.e,bad=E.filter(function(x){return !x[4]}),fixed=E.filter(function(x){return x[4]}),by={};
+  bad.forEach(function(x){var k=x[0]+':'+x[1];(by[k]=by[k]||[]).push(x)});
+  var rng='سورة '+QURAN[L.from[0]-1][0]+' '+ar(L.from[1])+(L.to[1]!==L.from[1]||L.to[0]!==L.from[0]?'–'+ar(L.to[1]):'');
+  var h='<div style="font-weight:700;margin-bottom:4px">📋 نتيجة التسميع</div><div class="mu">'+esc(rng)+'</div><div style="margin:8px 0;font-size:17px">✓ '+ar(L.ok)+' كلمة صح · '+(bad.length?'<span style="color:#c0392b">✗ '+ar(bad.length)+' غلط</span>':'<b style="color:#2e9e5b">بدون أخطاء 👏</b>')+'</div>';
+  h+=Object.keys(by).map(function(k){var x=k.split(':'),ws=wordsOf(QURAN[x[0]-1][2][x[1]-1]);return '<div class="card" style="padding:8px 10px;margin:6px 0"><b>آية '+ar(x[1])+'</b>'+by[k].map(function(e){return '<div style="line-height:1.9">✗ <span style="font-family:AmiriQ,Amiri;font-size:20px;color:#c0392b">'+esc(ws[e[2]]||'')+'</span> — '+(e[3]?'قريت: «'+esc(e[3])+'»':'نسيتها أو ما انسمعت')+'</div>'}).join('')+'</div>'}).join('');
+  if(fixed.length)h+='<div class="mu" style="margin-top:4px">✓ صححت '+ar(fixed.length)+' كلمة بعد ما غلطت فيها</div>';
+  if(full&&bad.length){var f=bad[0],l=bad[bad.length-1];h+='<div class="row" style="margin-top:10px"><button class="btn" data-rsa="rec:'+f[0]+':'+f[1]+'">🎙️ سمّع مرة ثانية من آية '+ar(f[1])+'</button><button class="btn o" data-rsa="play:'+f[0]+':'+f[1]+':'+(l[0]===f[0]?l[1]:f[1])+'">🎧 اسمعها</button></div>'}
+  if(full)h+='<button class="btn o" style="width:100%;margin-top:8px" data-sheet-close="1">تم</button>';return h}
+function recLogCard(){var L=S.q.recLog||[];if(!L.length)return '';return '<div class="card"><h2>📋 أخطائي بالتسميع</h2>'+L.slice(0,8).map(function(x,i){var bad=x.e.filter(function(e){return !e[4]}).length,d=new Date(x.t);return '<div class="li" data-rlog="'+i+'"><div class="num">'+(bad?'✗'+ar(bad):'✓')+'</div><div class="t">سورة '+esc(QURAN[x.from[0]-1][0])+' '+ar(x.from[1])+'–'+ar(x.to[1])+'<div class="s">'+WD[d.getDay()]+' '+hm(d)+' · '+ar(x.ok)+' صح'+(bad?' · '+ar(bad)+' غلط':'')+'</div></div><span class="mu">‹</span></div>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){var r=e.target.closest('[data-rlog]');if(!r)return;var L=(S.q.recLog||[])[+r.dataset.rlog];if(L){sheet(recLogHtml(L,true));$('#sheet').addEventListener('click',function(ev){var b=ev.target.closest('[data-rsa]');if(!b)return;var x=b.dataset.rsa.split(':');closeSheet();var pg=pageOf(+x[1],+x[2]);go('p/'+pg+'/'+x[1]+':'+x[2]);setTimeout(function(){if(x[0]==='rec')startRec(+x[1],+x[2]);else startPlay(+x[1],+x[2],{es:+x[1],ea:+x[3],rep:2,rr:1})},700)})}});
 function recStat(t){var el=$('#recStat');if(!el){el=document.createElement('div');el.id='recStat';document.body.appendChild(el)}el.innerHTML=t;el.style.display=t&&$('#v-page').classList.contains('on')?'block':'none'}
 function recWhere(){return 'سورة '+esc(QURAN[RC.s-1][0])+' — آية '+ar(RC.a)}
 function markCur(){var pg=pageOf(RC.s,RC.a);if($('#v-page').classList.contains('on')&&pg!==PG.p){PG.p=pg;history.replaceState(null,'','#p/'+pg);renderPage();markRead(pg)}
@@ -945,7 +961,7 @@ window.onSpeechPart=function(txt){if(!RC.on||!txt)return;var alt=String(txt).spl
 window.onSpeechErr=function(code){RC.busy=false;if(!RC.on)return;code=+code;
   if(code===-1){RC.dialog=true;toast('خدمة الصوت المباشرة مو متوفرة — بنستخدم شباك قوقل');listenNow();return}
   if(code===9){toast('اسمح للتطبيق باستخدام المايك من الإعدادات');stopRec();return}
-  if(code===6||code===7){RC.quiet++;if(RC.quiet<=8){setTimeout(listenNow,150);return}toast('وقّفت التسميع لأني ما سمعت قراءة');stopRec();return}
+  if(code===6||code===7){RC.quiet++;if(RC.quiet<=8){setTimeout(listenNow,150);return}toast('وقّفت التسميع لأني ما سمعت قراءة');stopRec(true);return}
   if(code===8||code===5||code===-2||code===11){RC.fails++;if(RC.fails<=4){if(NATIVE&&NATIVE.recStop)try{NATIVE.recStop()}catch(e){}setTimeout(listenNow,500);return}}
   if(code===2||code===4){toast('التسميع يحتاج إنترنت');stopRec();return}
   if(code===13||code===12){toast('اللغة العربية مو متوفرة بخدمة الصوت — نزّلها من إعدادات قوقل');stopRec();return}
@@ -955,16 +971,17 @@ window.onSpeech=function(txt){RC.busy=false;if(!RC.on)return;clearPart();
   if(!txt){if(RC.dialog){toast('ما سمعتك — اضغط 🎙️ وحاول مرة ثانية');stopRec()}else window.onSpeechErr(7);return}
   var tg=targetFrom(RC.s,RC.a,RC.w),best=null;
   String(txt).split('\u0001').forEach(function(alt){var Rw=alt.split(/\s+/).map(qn).filter(Boolean);if(!Rw.length)return;var r=align(tg.T,Rw);if(!best||r.ok>best.ok||(r.ok===best.ok&&r.score>best.score))best=r});
-  if(!best||best.ok===0){RC.quiet++;recStat('🤔 ما طابق — اقرأ من '+recWhere());if(RC.quiet<=8&&!RC.dialog){setTimeout(listenNow,300)}else{toast('ما طابق القراءة — تأكد إنك تقرأ من الآية المحددة');stopRec()}return}
+  if(!best||best.ok===0){RC.quiet++;recStat('🤔 ما طابق — اقرأ من '+recWhere());if(RC.quiet<=8&&!RC.dialog){setTimeout(listenNow,300)}else{toast('ما طابق القراءة — تأكد إنك تقرأ من الآية المحددة');stopRec(true)}return}
   RC.quiet=0;RC.fails=0;
   var errs=0,touched={};
-  for(var i=0;i<best.end;i++){var mp=tg.map[i],k=mp[0]+':'+mp[1],arr=RC.res[k]||(RC.res[k]=[]);if(best.st[i]){arr[mp[2]]=best.st[i];if(best.st[i]===2)errs++}touched[k]=1}
+  for(var i=0;i<best.end;i++){var mp=tg.map[i],k=mp[0]+':'+mp[1],arr=RC.res[k]||(RC.res[k]=[]);if(best.st[i]){arr[mp[2]]=best.st[i];if(best.st[i]===2)errs++;
+      if(RC.sess){var ek=k+':'+mp[2];RC.sess.n++;if(best.st[i]===1){RC.sess.ok++;if(RC.sess.e[ek])RC.sess.e[ek].fx=1}else RC.sess.e[ek]={s:mp[0],a:mp[1],w:mp[2],h:best.hw[i]||''};RC.sess.last=[mp[0],mp[1]]}}touched[k]=1}
   Object.keys(touched).forEach(function(k){var x=k.split(':'),n=wordsOf(QURAN[x[0]-1][2][x[1]-1]).length,arr=RC.res[k]||[],all=true;for(var j=0;j<n;j++)if(arr[j]!==1){all=false;break}if(all&&S.q.hide&&!S.q.hz[k]){S.q.hz[k]=1}});save();
-  var endIdx=best.end;if(endIdx>=tg.map.length){var lm=tg.map[tg.map.length-1],nx=nextA(lm[0],lm[1]);if(!nx){stopRec();renderPage();toast('ختمت القرآن 🎉');return}RC.s=nx[0];RC.a=nx[1];RC.w=0}
+  var endIdx=best.end;if(endIdx>=tg.map.length){var lm=tg.map[tg.map.length-1],nx=nextA(lm[0],lm[1]);if(!nx){stopRec(true);toast('ختمت القرآن 🎉');return}RC.s=nx[0];RC.a=nx[1];RC.w=0}
   else{var mp2=tg.map[endIdx];RC.s=mp2[0];RC.a=mp2[1];RC.w=mp2[2]}
   if($('#v-page').classList.contains('on'))renderPage();
   toast('✓ '+ar(best.ok)+' كلمة صح'+(errs?' · ✗ '+ar(errs)+' غلط':' — ممتاز!'));
-  if(RC.on&&(S.q.auto||!RC.dialog))setTimeout(listenNow,RC.dialog?700:120);else stopRec()};
+  if(RC.on&&(S.q.auto||!RC.dialog))setTimeout(listenNow,RC.dialog?700:120);else stopRec(true)};
 
 
 function fontStep(d){S.fs=Math.max(.7,Math.min(1.9,Math.round((S.fs+d*.1)*10)/10));save();applyTheme()}
@@ -1253,7 +1270,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=19,APP_VN='2.8',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=20,APP_VN='2.9',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

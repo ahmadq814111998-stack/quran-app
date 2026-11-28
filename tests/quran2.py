@@ -17,6 +17,7 @@ async def main():
         await pg.screenshot(path=SH+'q2_rec.png')
         await pg.click('[data-qb=rec]'); await pg.wait_for_timeout(200)
         print('stopped', await pg.evaluate("zadTest.RC.on"), await pg.evaluate("window.__stopped"))
+        print('summary sheet', await pg.locator('#sheet:has-text("نتيجة التسميع")').count()); await pg.click('#sheet .shx')
         # settings sheet open/close
         await pg.click('[data-qb=set]'); await pg.wait_for_timeout(200)
         await pg.click('#sheet .shx'); await pg.wait_for_timeout(200)
