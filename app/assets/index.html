@@ -120,6 +120,8 @@ body:has(#v-page.on){padding-bottom:140px}body:has(#v-page.on) .toast{bottom:186
 .tg.on{background:var(--g2)}.tg.on:after{right:23px}
 .hl{background:rgba(196,154,60,.35);border-radius:4px}
 .empty{text-align:center;color:var(--mu);padding:20px}
+.daychip{display:flex;flex-direction:column;align-items:center;min-width:88px;line-height:1.45;flex:none}.daychip small{font-size:11px;opacity:.8;white-space:nowrap}
+.tabs .chip{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -281,7 +283,7 @@ R.home=function(){
   html+='</div>';
   html+='<div class="card"><h2>مواقيت اليوم</h2>'+timesRows(T,np)+'</div>';
   html+='<div class="card"><h2>مستحبات الآن</h2><div class="chips">'+suggestions().map(function(s){return '<button class="chip" data-fav="'+esc(s[1].slice(4))+'">'+esc(s[0])+'</button>'}).join('')+'</div></div>';
-  html+='<div class="card"><h2>دعاء اليوم — '+WD[d.getDay()]+'</h2><button class="btn o" style="width:100%" data-wk="'+d.getDay()+'">اقرأ دعاء يوم '+WD[d.getDay()]+' (الصحيفة السجادية)</button></div>';
+  html+='<div class="card"><h2>دعاء اليوم — '+WD[d.getDay()]+'</h2><button class="btn" style="width:100%;margin-bottom:8px" data-dayall="1">📅 كل أدعية وأعمال اليوم</button><button class="btn o" style="width:100%" data-wk="'+d.getDay()+'">اقرأ دعاء يوم '+WD[d.getDay()]+' (الصحيفة السجادية)</button></div>';
   if(S.last.q){html+='<div class="card"><h2>تابع القراءة</h2><div class="chips"><button class="chip" data-href="s/'+S.last.q.s+'/'+S.last.q.a+'">📖 سورة '+esc(S.last.q.n||'')+' — آية '+ar(S.last.q.a)+'</button>'+(S.last.d?'<button class="chip" data-href="t/'+S.last.d.x+'/'+S.last.d.p+'">🤲 '+esc(S.last.d.n||'')+'</button>':'')+'</div></div>'}
   else if(S.last.d){html+='<div class="card"><h2>تابع القراءة</h2><button class="chip" data-href="t/'+S.last.d.x+'/'+S.last.d.p+'">🤲 '+esc(S.last.d.n||'')+'</button></div>'}
   var up=upcoming(4,45);
@@ -293,7 +295,7 @@ function timesRows(T,np){var rows=[['k','الإمساك',1]].concat(PR.map(funct
   return rows.map(function(r){return '<div class="pt'+(r[2]?' sub':'')+(np&&np.k===r[0]?' now':'')+'"><span class="n">'+(np&&np.k===r[0]?'● ':'')+r[1]+'</span><span>'+hm(T[r[0]])+'</span></div>'}).join('')}
 function tick(){var el=$('#cd');if(!el)return;var np=nextPrayer();if(!np)return;var s=Math.max(0,Math.round((np.t-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);el.textContent='بعد '+ar((h?h+' س ':'')+m+' د')}
 setInterval(function(){if($('#v-home').classList.contains('on')){var np=nextPrayer();if(tick.k&&np&&tick.k!==np.k){R.home()}tick.k=np&&np.k;tick()}},20000);
-$('#v-home').addEventListener('click',function(e){var b=e.target.closest('[data-fav]');if(b)openFav(b.dataset.fav);var w=e.target.closest('[data-wk]');if(w)openWeekday(+w.dataset.wk)});
+$('#v-home').addEventListener('click',function(e){if(e.target.closest('[data-dayall]')){dTab='day';dSel=0;go('duas');return}var b=e.target.closest('[data-fav]');if(b)openFav(b.dataset.fav);var w=e.target.closest('[data-wk]');if(w)openWeekday(+w.dataset.wk)});
 
 /* ========== Prayer page ========== */
 R.pray=function(){
@@ -587,13 +589,15 @@ window.onSpeech=function(txt){RC.busy=false;if(!RC.on)return;clearPart();
 function fontStep(d){S.fs=Math.max(.7,Math.min(1.9,Math.round((S.fs+d*.1)*10)/10));save();applyTheme()}
 
 /* ========== Duas (Mafatih al-Jinan) ========== */
-var dTab='fav';
+var dTab='day',dSel=0,dAllF='';
 function needMaf(){return need('mafatih.js',function(){return window.MAF})}
 R.duas=function(){
   var el=$('#v-duas');el.innerHTML='<div class="empty">جاري التحميل…</div>';
   needMaf().then(function(){
-    var html='<div class="tabs">'+[['fav','المختارة'],['mine','محفوظاتي'],['book','الكتاب كامل'],['search','🔎 بحث']].map(function(t){return '<button class="chip'+(dTab===t[0]?' on':'')+'" data-dt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
-    if(dTab==='fav'){
+    var html='<div class="tabs">'+[['day','📅 حسب اليوم'],['all','كل الأدعية'],['fav','المختارة'],['mine','محفوظاتي'],['book','الكتاب كامل'],['search','🔎 بحث']].map(function(t){return '<button class="chip'+(dTab===t[0]?' on':'')+'" data-dt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+    if(dTab==='day')html+=dayHtml();
+    else if(dTab==='all')html+='<input type="search" id="daf" placeholder="فلتر: اكتب اسم الدعاء…" value="'+esc(dAllF)+'"><div id="dal" style="margin-top:10px">'+allHtml(dAllF)+'</div>';
+    else if(dTab==='fav'){
       var groups={};MAF.f.forEach(function(f,i){(groups[f[1]]=groups[f[1]]||[]).push([f,i])});
       html+='<div class="card"><h2>دعاء الأيام (الصحيفة السجادية)</h2><div class="chips">'+WD.map(function(w,i){return '<button class="chip'+(i===new Date().getDay()?' on':'')+'" data-wk="'+i+'">'+w+'</button>'}).join('')+'</div></div>';
       Object.keys(groups).forEach(function(g){html+='<div class="card"><h2>'+g+'</h2>'+groups[g].map(function(x){return '<div class="li" data-fi="'+x[1]+'"><div class="num">🤲</div><div class="t">'+esc(x[0][0])+'</div><span class="mu">‹</span></div>'}).join('')+'</div>'});
@@ -611,9 +615,39 @@ R.duas=function(){
   });
 };
 $('#v-duas').addEventListener('click',function(e){var t=e.target.closest('[data-dt]');if(t){dTab=t.dataset.dt;R.duas();return}
+  var ds=e.target.closest('[data-dsel]');if(ds){dSel=+ds.dataset.dsel;R.duas();return}
   var f=e.target.closest('[data-fi]');if(f){var F=MAF.f[+f.dataset.fi];go('t/'+F[2]+'/'+F[3]+'/'+encodeURIComponent(F[0]))}
   var w=e.target.closest('[data-wk]');if(w)openWeekday(+w.dataset.wk)});
-$('#v-duas').addEventListener('input',function(e){if(e.target.id!=='ds')return;clearTimeout(R.dh);var v=e.target.value;R.dh=setTimeout(function(){duaSearch(v)},300)});
+$('#v-duas').addEventListener('input',function(e){if(e.target.id==='daf'){dAllF=e.target.value;$('#dal').innerHTML=allHtml(dAllF);return}if(e.target.id!=='ds')return;clearTimeout(R.dh);var v=e.target.value;R.dh=setTimeout(function(){duaSearch(v)},300)});
+
+/* ---- duas by day ---- */
+function dItem(x){return '<div class="li" data-href="t/'+x[1]+'/'+x[2]+'/'+encodeURIComponent(x[0])+'"><div class="num">🤲</div><div class="t">'+esc(x[0])+(x[3]?'<div class="s">'+esc(x[3])+'</div>':'')+'</div><span class="mu">‹</span></div>'}
+function dayHtml(){var D=MAF.day,base=new Date();base.setHours(12,0,0,0);
+  var chips='<div class="tabs" style="padding-bottom:4px">';for(var i=0;i<7;i++){var d=new Date(base);d.setDate(d.getDate()+i);var h=hijri(d);
+    chips+='<button class="chip daychip'+(dSel===i?' on':'')+'" data-dsel="'+i+'"><b>'+(i===0?'اليوم':i===1?'بكرة':WD[d.getDay()])+'</b><small>'+(i<2?WD[d.getDay()]+' · ':'')+ar(h.d)+' '+HM[h.m-1]+'</small></button>'}
+  chips+='</div>';
+  var d0=new Date(base);d0.setDate(d0.getDate()+dSel);var h0=hijri(d0),wd=d0.getDay(),nw=(wd+1)%7;
+  var html=chips+'<div class="card hero" style="padding:12px 14px"><div class="hd">'+WD[wd]+' — '+esc(hStr(h0))+'</div><div class="gd">'+esc(gStr(d0))+'</div>'+evOn(h0,d0).map(function(e){return '<div class="ev'+(e[3]===2?' mourn':'')+'">'+(e[3]===2?'🖤 ':'✨ ')+esc(e[2])+'</div>'}).join('')+'</div>';
+  var occ=D.date[h0.m+'-'+h0.d]||[];
+  if(h0.d===29){var t=new Date(d0);t.setDate(t.getDate()+1);if(hijri(t).d===1)occ=occ.concat(D.date[h0.m+'-30']||[])}
+  var n=0;function sec(title,list){if(!list||!list.length)return '';n+=list.length;return '<div class="card"><h2>'+title+'</h2>'+list.map(dItem).join('')+'</div>'}
+  var body=sec('🗓️ خاص بهذا اليوم',occ)+sec('📅 أدعية وزيارة يوم '+WD[wd],D.wd[wd])+sec('🌙 ليلة '+WD[nw]+' (مساء '+WD[wd]+')',D.night[wd])+sec('🌙 أعمال شهر '+HM[h0.m-1],D.month[h0.m])+sec('☀️ كل يوم',D.daily);
+  return html+'<div class="mu" style="margin:0 4px 8px">'+ar(n)+' دعاء وعمل لهذا اليوم</div>'+body}
+/* ---- all duas, categorised ---- */
+var ALLD=null;
+function allIdx(){if(ALLD)return ALLD;var gen=/^(ال)?(أول|اول|ثاني|ثالث|رابع|خامس|سادس|سابع|ثامن|تاسع|عاشر|حادي|الحادي|الثاني|الثالث)|^(الفصل|المطلب|القسم|المقام|المقصد|الباب|خاتمة|فصل|المقدمة)|^\(|^زيارتهم|^يَومُ/;
+  var cats={};var order=['الأدعية المشهورة','أدعية الأيام','المناجاة','الزيارات','أعمال الشهور','التعقيبات','الصلوات المستحبة','أدعية الشفاء والعوذات','أدعية وأحراز أخرى','الباقيات الصالحات','متفرقات'];
+  MAF.x.forEach(function(x,i){var H=MAF.h[x[0]],si=H[0],grp=MAF.s[si][1],t=x[1].replace(/[()]/g,'').trim(),hs=H[1].split('—')[0].trim();
+    var lbl=gen.test(x[1])||t.length<4?(hs+' — '+t):t;if(lbl.length>70)lbl=lbl.slice(0,70)+'…';
+    var c;var all=t+' '+H[1];
+    if(/مناجاة|المناجاة/.test(all))c='المناجاة';else if(MAF.wk.indexOf(i)>=0)c='أدعية الأيام';else if(si===1&&x[0]===MAF.x[49][0])c='الأدعية المشهورة';
+    else if(si===3||/^زيار|زيارة/.test(t))c='الزيارات';else if(si===2)c='أعمال الشهور';else if(/تعقيب/.test(all))c='التعقيبات';
+    else if(si===8)c='الصلوات المستحبة';else if(si===9)c='أدعية الشفاء والعوذات';else if(si===10||si===11||si===12)c='أدعية وأحراز أخرى';else if(grp==='الباقيات الصالحات')c='الباقيات الصالحات';else if(si===1)c='الأدعية المشهورة';else c='متفرقات';
+    (cats[c]=cats[c]||[]).push([lbl,i])});
+  ALLD=order.filter(function(c){return cats[c]}).map(function(c){return [c,cats[c]]});return ALLD}
+function allHtml(f){var q=normAr(f||'');var out='';allIdx().forEach(function(c){var items=c[1].filter(function(x){return !q||normAr(x[0]).indexOf(q)>=0});if(!items.length)return;
+  out+='<details class="card"'+(q?' open':'')+'><summary style="font-weight:700">'+esc(c[0])+' <span class="mu">('+ar(items.length)+')</span></summary>'+items.map(function(x){return '<div class="li" data-href="t/'+x[1]+'/0"><div class="t">'+esc(x[0])+'</div></div>'}).join('')+'</details>'});
+  return out||'<div class="empty">لا توجد نتائج</div>'}
 var MAFN=null;
 function duaSearch(v){var q=normAr(v),box=$('#dr');if(q.length<2){box.innerHTML='';return}
   if(!MAFN)MAFN=MAF.x.map(function(x){return x[3].map(normAr)});
@@ -749,7 +783,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=7,APP_VN='1.6',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=8,APP_VN='1.7',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
