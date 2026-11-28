@@ -4,6 +4,7 @@
 
 .field private act:Lcom/zad/app/MainActivity;
 .field private op:I
+.field public s:Ljava/lang/String;
 
 .method public constructor <init>(Lcom/zad/app/MainActivity;I)V
     .registers 3
@@ -23,6 +24,12 @@
     invoke-static {v0}, Lcom/zad/app/Native;->askNotif(Lcom/zad/app/MainActivity;)V
     goto :end
     :not3
+    const/4 v2, 0x5
+    if-ne v1, v2, :not5
+    iget-object v2, p0, Lcom/zad/app/Task;->s:Ljava/lang/String;
+    invoke-static {v0, v2}, Lcom/zad/app/Native;->listen(Lcom/zad/app/MainActivity;Ljava/lang/String;)V
+    goto :end
+    :not5
     invoke-static {v0}, Lcom/zad/app/Native;->askLoc(Lcom/zad/app/MainActivity;)V
     :end
     :try_end_0

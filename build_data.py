@@ -1,7 +1,7 @@
 import sqlite3, re, json
 
 DB = '/home/claude/src/WWGTX_mafatih/مفاتيح_الجنان.db'
-OUT = '/home/claude/zad/app/assets/'
+OUT = '/home/claude/quran-app/app/assets/'
 c = sqlite3.connect(DB)
 
 H = re.compile('[ً-ْٰـ‌‏]')
@@ -121,11 +121,13 @@ B = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
 Q = []
 for c_ in ch:
     vs = [v['text'] for v in q[str(c_['id'])]]
-    if c_['id'] not in (1, 9) and vs[0].startswith(B):
-        vs[0] = vs[0][len(B):].strip()
+    if c_['id'] not in (1, 9) and vs[0].startswith('بِسْمِ'):
+        vs[0] = ' '.join(vs[0].split(' ')[4:])
     Q.append([c_['name'], c_['type'][0], vs])
 js = json.dumps(Q, ensure_ascii=False, separators=(',', ':'))
-open(OUT + 'quran.js', 'w').write('window.QURAN=' + js + ';')
+IX = json.load(open('/home/claude/src/quran-json/data/tanzil/chapters.json'))['indexes']
+meta = {k: [[x['sura'], x['aya']] for x in IX[n]] for k, n in (('p', 'pages'), ('j', 'juzs'), ('h', 'hizbs'), ('sj', 'sajdas'))}
+open(OUT + 'quran.js', 'w').write('window.QURAN=' + js + ';window.QMETA=' + json.dumps(meta, separators=(',', ':')) + ';')
 print('quran.js', len(js.encode()) // 1024, 'KB', sum(len(x[2]) for x in Q), 'ayat')
 
 sc = json.load(open('/home/claude/src/quran-json/data/tanzil/simple-clean.json'))

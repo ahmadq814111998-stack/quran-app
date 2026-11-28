@@ -116,3 +116,71 @@
     const-string v0, ""
     return-object v0
 .end method
+
+.method public static listen(Lcom/zad/app/MainActivity;Ljava/lang/String;)V
+    .registers 6
+    :try_start_0
+    new-instance v0, Landroid/content/Intent;
+    const-string v1, "android.speech.action.RECOGNIZE_SPEECH"
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    const-string v1, "android.speech.extra.LANGUAGE_MODEL"
+    const-string v2, "free_form"
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v1, "android.speech.extra.LANGUAGE"
+    const-string v2, "ar-SA"
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v1, "android.speech.extra.LANGUAGE_PREFERENCE"
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v1, "android.speech.extra.MAX_RESULTS"
+    const/4 v2, 0x5
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
+    const-string v1, "android.speech.extra.PROMPT"
+    invoke-virtual {v0, v1, p1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v1, "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS"
+    const-wide/16 v2, 0xbb8
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;J)Landroid/content/Intent;
+    const-string v1, "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS"
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;J)Landroid/content/Intent;
+    const/16 v1, 0x32
+    invoke-virtual {p0, v0, v1}, Lcom/zad/app/MainActivity;->startActivityForResult(Landroid/content/Intent;I)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    return-void
+    :catch_0
+    const-string v0, "window.onSpeech&&onSpeech('ERR')"
+    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public static speechResult(Lcom/zad/app/MainActivity;ILandroid/content/Intent;)V
+    .registers 7
+    const-string v0, "window.onSpeech&&onSpeech(null)"
+    :try_start_0
+    const/4 v1, -0x1
+    if-ne p1, v1, :send
+    if-eqz p2, :send
+    const-string v1, "android.speech.extra.RESULTS"
+    invoke-virtual {p2, v1}, Landroid/content/Intent;->getStringArrayListExtra(Ljava/lang/String;)Ljava/util/ArrayList;
+    move-result-object v1
+    if-eqz v1, :send
+    const-string v2, "\u0001"
+    invoke-static {v2, v1}, Landroid/text/TextUtils;->join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;
+    move-result-object v2
+    new-instance v3, Ljava/lang/StringBuilder;
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v1, "window.onSpeech&&onSpeech("
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-static {v2}, Lorg/json/JSONObject;->quote(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v1, ")"
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    :send
+    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    return-void
+.end method

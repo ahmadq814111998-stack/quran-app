@@ -76,3 +76,13 @@
     :r
     return-void
 .end method
+
+.method protected onActivityResult(IILandroid/content/Intent;)V
+    .registers 5
+    invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
+    const/16 v0, 0x32
+    if-ne p1, v0, :r
+    invoke-static {p0, p2, p3}, Lcom/zad/app/Native;->speechResult(Lcom/zad/app/MainActivity;ILandroid/content/Intent;)V
+    :r
+    return-void
+.end method

@@ -12,3 +12,9 @@ Package `com.zad.app`, v1.0 (versionCode 1). Same toolchain as Hassala: apktool 
 The app checks `version.json` (repo root, public raw URL) on start and every hour; if `versionCode` > `APP_VC` it shows a Home banner + card in «المزيد» → «حدّث الحين» opens the APK URL in the browser → user taps Install (data kept, same debug key).
 Every release: bump `versionCode`/`versionName` in `app/apktool.yml` AND `APP_VC`/`APP_VN` in index.html → `./build.sh` → copy `out/Zad.apk` to `apk/Zad.apk` → update `version.json` (versionCode, versionName, notes) → commit + push to main.
 - 1.0 (1): first release. 1.1 (2): in-app updater. 1.2 (3): fix launch crash (MainActivity.onCreate .registers 5→6; p0 was overwritten). Run tests/check_smali.py before every build.
+- 1.3 (4): Tarteel-style Quran. Route `#p/<page>/<s:a>` (view `v-page`, old `#s/<s>/<a>` redirects). `quran.js` now also sets `QMETA` {p:604 page starts, j:juz, h:240 hizb quarters, sj:sajdas} (Tanzil indexes); basmala stripped from first ayah (was duplicated before 1.3).
+  - Per-ayah audio from everyayah.com (`QR` reciters, repeat/speed/range, basmala 001001 before ayah 1).
+  - تسميع: `ZadApp.listen(prompt)` → Task op 5 → `Native.listen` (RecognizerIntent ar-SA, 5 results, request 0x32) → `MainActivity.onActivityResult` → `Native.speechResult` → `window.onSpeech("alt1\u0001alt2…"|null|'ERR')`. JS `align()` = word DP (fuzzy `sim()`≥0.6, 2→1 merge, free target end, ≤8 free leading skips); results in `RC.res["s:a"][wordIdx]` 1 ok / 2 error; continuous mode re-listens.
+  - Hifz: `S.q.hide` blurs words (tap reveals); fully-correct ayah in hide mode → `S.q.hz["s:a"]=1`.
+  - Progress: `S.q.days[date]=[pages]` (page counted after 8 s), streak, khatma bitstring `S.q.kh.p`, daily goal `S.q.goal`, bookmarks `S.q.bm`.
+  - Test: `tests/quran.py` (mocked speech).
