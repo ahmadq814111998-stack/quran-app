@@ -413,7 +413,8 @@ window.onAdhanDl=function(p){var st=$('#adlSt');if(p<0){toast('ما قدرت أ�
 var MODES=[[0,'إيقاف'],[1,'تنبيه'],[2,'أذان']];
 function adhanInfo(){try{return JSON.parse(NATIVE.adhanInfo())}catch(e){return {}}}
 R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
-  var html='<div class="card"><h2>🕌 الصلاة</h2>'+['f','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><span class="seg">'+MODES.map(function(m){return '<button class="'+(S.notif[k]===m[0]?'on':'')+'" data-nm="'+k+':'+m[0]+'">'+m[1]+'</button>'}).join('')+'</span></div>'}).join('')+
+  var html='<div class="card" style="text-align:center"><button class="btn" style="width:100%" id="ntRec">⚡ الإعداد المقترح</button><div class="mu" style="margin-top:6px;line-height:1.7">أذان للفجر والظهر والمغرب · تنبيه للعصر والعشاء · قبل الوقت ١٠ دقايق · الأذان الشيعي · تذكيرات الأدعية الأساسية</div></div>'+
+    '<div class="card"><h2>🕌 الصلاة</h2>'+['f','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><span class="seg">'+MODES.map(function(m){return '<button class="'+(S.notif[k]===m[0]?'on':'')+'" data-nm="'+k+':'+m[0]+'">'+m[1]+'</button>'}).join('')+'</span></div>'}).join('')+
     '<div class="sw"><span>تنبيه قبل الوقت</span><select id="preSel2" style="width:auto">'+[0,5,10,15,20,30].map(function(m){return '<option value="'+m+'"'+(S.pre==m?' selected':'')+'>'+(m?ar(m)+' دقيقة':'بدون')+'</option>'}).join('')+'</select></div>'+
     '<div class="mu" style="margin-top:6px">«أذان» يشغّل الأذان كامل حتى لو الجوال مقفول، ويطلع لك زر «إيقاف الأذان». «تنبيه» إشعار بصوت التنبيه العادي.</div></div>';
   html+='<div class="card"><h2>🔊 صوت الأذان</h2>'+
@@ -436,6 +437,9 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
   var at=t.closest('[data-at]');if(at){if(NATIVE&&NATIVE.adhanTest){try{NATIVE.askNotif()}catch(z){}NATIVE.adhanTest(at.dataset.at);toast('▶︎ تجربة الأذان')}return}
   if(t.id==='adStop'&&NATIVE&&NATIVE.adhanStop)NATIVE.adhanStop();
   if(t.id==='adClr'&&NATIVE&&NATIVE.adhanClear){NATIVE.adhanClear('n');NATIVE.adhanClear('f');R.notif()}
+  if(t.id==='ntRec'){S.notif.f=2;S.notif.d=2;S.notif.a=1;S.notif.m=2;S.notif.i=1;S.pre=10;DREM.forEach(function(d){S.dr[d[0]]=d[3]});save();if(NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();
+    var ai2=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};if(NATIVE&&NATIVE.adhanDownload&&!ai2.n&&!ai2.f){NATIVE.adhanDownload(ADHLIB[0][3],ADHLIB[0][0],'b');toast('✓ انضبط — جاري تنزيل الأذان الشيعي…')}else toast('✓ انضبط الإعداد المقترح');
+    R.notif();if(NATIVE&&NATIVE.openBattery)setTimeout(function(){sheet('<div style="font-weight:700;margin-bottom:8px">🔋 آخر خطوة</div><div class="mu" style="line-height:1.8;margin-bottom:10px">خلّ «زاد» بدون قيود البطارية عشان الأذان يطلع بوقته، خصوصاً الفجر.</div><button class="btn" style="width:100%" id="batB2">فتح إعدادات البطارية</button>');$('#batB2').onclick=function(){closeSheet();NATIVE.openBattery()}},600);return}
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
   if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}var keep=schedule;var l=[{id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'}];try{NATIVE.setReminders(JSON.stringify(l))}catch(z){}setTimeout(schedule,9000);toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
 $('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}});
@@ -1280,7 +1284,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=21,APP_VN='2.10',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=22,APP_VN='2.11',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
