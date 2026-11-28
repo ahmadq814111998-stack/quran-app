@@ -670,7 +670,7 @@ function dlSheet(){if(!NATIVE||!NATIVE.qDl){toast('التحميل يشتغل د�
     if(e.target.id==='dlStop'){try{NATIVE.qDlCancel()}catch(x){}toast('وقف التحميل')}})}
 window.onQDl=function(s,d,n){var st=$('#dlSt');
   if(d===-3){QDL.on=0;if(st)dlSheet();return}
-  var msg=d===-2?'✅ تحملت سورة '+QURAN[s-1][0]:d===-1?(s?'⚠️ بعض آيات سورة '+QURAN[s-1][0]+' ما تحملت — جرّب مرة ثانية':'⚠️ تعذر التحميل'):d===-4?'⏹ توقف التحميل':'⬇️ سورة '+QURAN[s-1][0]+': '+ar(d)+' / '+ar(n)+' آية';
+  var msg=d===-2?'✅ تحملت سورة '+QURAN[s-1][0]:d===-1?(s?'⚠️ بعض آيات سورة '+QURAN[s-1][0]+' ما تحملت — جرّب مرة ثانية':'⚠️ تعذر التحميل — تأكد من الإنترنت وجرّب مرة ثانية'):d===-5?'⏳ في تحميل شغّال — انتظره يخلص أو اضغط «وقف التحميل»':d===-4?'⏹ توقف التحميل':'⬇️ سورة '+QURAN[s-1][0]+': '+ar(d)+' / '+ar(n)+' آية';
   if(st)st.textContent=msg;else if(d<0&&d!==-4)toast(msg)};
 
 
@@ -1322,7 +1322,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=25,APP_VN='2.14',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=26,APP_VN='2.15',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
