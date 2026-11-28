@@ -184,3 +184,83 @@
     invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
     return-void
 .end method
+
+.method public static recStart(Lcom/zad/app/MainActivity;)V
+    .registers 6
+    :try_start_0
+    const-string v0, "android.permission.RECORD_AUDIO"
+    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->checkSelfPermission(Ljava/lang/String;)I
+    move-result v0
+    if-eqz v0, :granted
+    const/4 v0, 0x1
+    new-array v0, v0, [Ljava/lang/String;
+    const/4 v1, 0x0
+    const-string v2, "android.permission.RECORD_AUDIO"
+    aput-object v2, v0, v1
+    const/16 v1, 0x9
+    invoke-virtual {p0, v0, v1}, Lcom/zad/app/MainActivity;->requestPermissions([Ljava/lang/String;I)V
+    return-void
+    :granted
+    invoke-static {p0}, Landroid/speech/SpeechRecognizer;->isRecognitionAvailable(Landroid/content/Context;)Z
+    move-result v0
+    if-nez v0, :avail
+    const-string v0, "window.onSpeechErr&&onSpeechErr(-1)"
+    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    return-void
+    :avail
+    iget-object v0, p0, Lcom/zad/app/MainActivity;->sr:Landroid/speech/SpeechRecognizer;
+    if-nez v0, :have
+    invoke-static {p0}, Landroid/speech/SpeechRecognizer;->createSpeechRecognizer(Landroid/content/Context;)Landroid/speech/SpeechRecognizer;
+    move-result-object v0
+    iput-object v0, p0, Lcom/zad/app/MainActivity;->sr:Landroid/speech/SpeechRecognizer;
+    new-instance v1, Lcom/zad/app/Listener;
+    invoke-direct {v1, p0}, Lcom/zad/app/Listener;-><init>(Lcom/zad/app/MainActivity;)V
+    invoke-virtual {v0, v1}, Landroid/speech/SpeechRecognizer;->setRecognitionListener(Landroid/speech/RecognitionListener;)V
+    :have
+    new-instance v1, Landroid/content/Intent;
+    const-string v2, "android.speech.action.RECOGNIZE_SPEECH"
+    invoke-direct {v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    const-string v2, "android.speech.extra.LANGUAGE_MODEL"
+    const-string v3, "free_form"
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v2, "android.speech.extra.LANGUAGE"
+    const-string v3, "ar-SA"
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v2, "android.speech.extra.LANGUAGE_PREFERENCE"
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v2, "calling_package"
+    const-string v3, "com.zad.app"
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+    const-string v2, "android.speech.extra.PARTIAL_RESULTS"
+    const/4 v3, 0x1
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+    const-string v2, "android.speech.extra.MAX_RESULTS"
+    const/4 v3, 0x5
+    invoke-virtual {v1, v2, v3}, Landroid/content/Intent;->putExtra(Ljava/lang/String;I)Landroid/content/Intent;
+    const-string v2, "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS"
+    const-wide/16 v3, 0x9c4
+    invoke-virtual {v1, v2, v3, v4}, Landroid/content/Intent;->putExtra(Ljava/lang/String;J)Landroid/content/Intent;
+    const-string v2, "android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS"
+    invoke-virtual {v1, v2, v3, v4}, Landroid/content/Intent;->putExtra(Ljava/lang/String;J)Landroid/content/Intent;
+    invoke-virtual {v0, v1}, Landroid/speech/SpeechRecognizer;->startListening(Landroid/content/Intent;)V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    return-void
+    :catch_0
+    const-string v0, "window.onSpeechErr&&onSpeechErr(-2)"
+    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public static recStop(Lcom/zad/app/MainActivity;)V
+    .registers 2
+    :try_start_0
+    iget-object v0, p0, Lcom/zad/app/MainActivity;->sr:Landroid/speech/SpeechRecognizer;
+    if-eqz v0, :r
+    invoke-virtual {v0}, Landroid/speech/SpeechRecognizer;->cancel()V
+    :r
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    return-void
+.end method

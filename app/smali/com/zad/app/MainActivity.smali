@@ -3,6 +3,8 @@
 
 .field private web:Landroid/webkit/WebView;
 
+.field public sr:Landroid/speech/SpeechRecognizer;
+
 .method public constructor <init>()V
     .registers 1
     invoke-direct {p0}, Landroid/app/Activity;-><init>()V
@@ -58,12 +60,35 @@
 .end method
 
 .method public onRequestPermissionsResult(I[Ljava/lang/String;[I)V
-    .registers 5
+    .registers 6
     const/16 v0, 0x8
+    if-ne p1, v0, :n8
+    const-string v1, "window.onLocPerm&&onLocPerm()"
+    invoke-virtual {p0, v1}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    return-void
+    :n8
+    const/16 v0, 0x9
     if-ne p1, v0, :r
-    const-string v0, "window.onLocPerm&&onLocPerm()"
-    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    const-string v1, "window.onMicPerm&&onMicPerm(0)"
+    if-eqz p3, :call
+    array-length v0, p3
+    if-lez v0, :call
+    const/4 v0, 0x0
+    aget v0, p3, v0
+    if-nez v0, :call
+    const-string v1, "window.onMicPerm&&onMicPerm(1)"
+    :call
+    invoke-virtual {p0, v1}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
     :r
+    return-void
+.end method
+
+.method protected onPause()V
+    .registers 2
+    invoke-super {p0}, Landroid/app/Activity;->onPause()V
+    invoke-static {p0}, Lcom/zad/app/Native;->recStop(Lcom/zad/app/MainActivity;)V
+    const-string v0, "window.onSpeechPause&&onSpeechPause()"
+    invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
     return-void
 .end method
 

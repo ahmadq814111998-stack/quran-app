@@ -30,6 +30,16 @@
     invoke-static {v0, v2}, Lcom/zad/app/Native;->listen(Lcom/zad/app/MainActivity;Ljava/lang/String;)V
     goto :end
     :not5
+    const/4 v2, 0x6
+    if-ne v1, v2, :not6
+    invoke-static {v0}, Lcom/zad/app/Native;->recStart(Lcom/zad/app/MainActivity;)V
+    goto :end
+    :not6
+    const/4 v2, 0x7
+    if-ne v1, v2, :not7
+    invoke-static {v0}, Lcom/zad/app/Native;->recStop(Lcom/zad/app/MainActivity;)V
+    goto :end
+    :not7
     invoke-static {v0}, Lcom/zad/app/Native;->askLoc(Lcom/zad/app/MainActivity;)V
     :end
     :try_end_0

@@ -68,3 +68,21 @@
     invoke-virtual {v0, v1}, Lcom/zad/app/MainActivity;->runOnUiThread(Ljava/lang/Runnable;)V
     return-void
 .end method
+
+.method public recStart()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    const/4 v0, 0x6
+    invoke-direct {p0, v0}, Lcom/zad/app/Bridge;->post(I)V
+    return-void
+.end method
+
+.method public recStop()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    const/4 v0, 0x7
+    invoke-direct {p0, v0}, Lcom/zad/app/Bridge;->post(I)V
+    return-void
+.end method
