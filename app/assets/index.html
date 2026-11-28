@@ -356,6 +356,23 @@ function schedule(){
   list.sort(function(a,b){return a.t-b.t});
   try{NATIVE.setReminders(JSON.stringify(list))}catch(e){}
 }
+
+/* adhan library: famous adhans → find & download, then pick the file (recordings aren't bundled: they belong to their owners) */
+var ADHLIB=[['رحيم مؤذن‌زاده أردبيلي','«بلال إيران» — أشهر أذان شيعي، تسجيل إذاعة طهران ١٩٥٥',1,'أذان مؤذن زاده اردبيلي'],
+ ['سليم مؤذن‌زاده أردبيلي','أخو رحيم، مؤذن ورادود',1,'أذان سليم مؤذن زاده'],
+ ['سيد جواد ذبيحي','مؤذن وقارئ أدعية إيراني',1,'اذان سید جواد ذبیحی'],
+ ['أذان حرم الإمام الحسين (ع)','العتبة الحسينية — كربلاء',1,'أذان العتبة الحسينية كربلاء'],
+ ['أذان حرم أمير المؤمنين (ع)','العتبة العلوية — النجف',1,'أذان العتبة العلوية النجف'],
+ ['أذان حرم الإمام الرضا (ع)','الحرم الرضوي — مشهد',1,'اذان حرم امام رضا'],
+ ['أذان شيعي — الفجر','أذان الفجر الشيعي',1,'أذان الفجر شيعي'],
+ ['مشاري العفاسي','الكويت',0,'أذان مشاري العفاسي'],
+ ['عبد الباسط عبد الصمد','مصر',0,'أذان عبد الباسط عبد الصمد'],
+ ['محمد رفعت','مصر',0,'أذان محمد رفعت'],
+ ['أذان الحرم المكي','مكة المكرمة',0,'أذان الحرم المكي'],
+ ['أذان الحرم المدني','المدينة المنورة',0,'أذان الحرم النبوي']];
+function adhLibHtml(){return '<div class="card"><h2>📚 مكتبة الأذان</h2><div class="mu" style="line-height:1.8;margin-bottom:6px">١) اضغط «اسمع» وحمّل الأذان اللي يعجبك كملف mp3 على جوالك · ٢) ارجع هني واضغط «📂 اختر» فوق واختاره.</div>'+
+  ADHLIB.map(function(a,i){return '<div class="li"><div class="num">'+(a[2]?'🕌':'🔈')+'</div><div class="t"><b>'+esc(a[0])+'</b><div class="s">'+esc(a[1])+(a[2]?' · شيعي (حي على خير العمل)':' · أذان عام')+'</div></div><button class="small" data-adl="'+i+'">🔎 اسمع</button></div>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-adl]');if(!b)return;var a=ADHLIB[+b.dataset.adl];var url='https://www.youtube.com/results?search_query='+encodeURIComponent(a[3]);if(window.HOpen)window.HOpen(url);else location.href=url});
 /* notifications settings page */
 var MODES=[[0,'إيقاف'],[1,'تنبيه'],[2,'أذان']];
 function adhanInfo(){try{return JSON.parse(NATIVE.adhanInfo())}catch(e){return {}}}
@@ -368,6 +385,7 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
     '<div class="sw"><span>أذان الفجر<div class="mu">'+esc(ai.f||'نفس الأذان')+'</div></span><span><button class="small" data-ap="f">📂 اختر</button> <button class="small" data-at="f">▶︎ جرّب</button></span></div>'+
     '<div class="row" style="margin-top:8px"><button class="btn o" id="adStop">⏹ إيقاف</button>'+(ai.n||ai.f?'<button class="btn o" id="adClr">↩️ رجّع الافتراضي</button>':'')+'</div>'+
     '<div class="mu" style="margin-top:8px;line-height:1.8">اختار ملف الأذان اللي تحبه من جوالك (mp3)، مثلاً أذان مسجدكم أو أذان تنزله. ما حطيت أذان جاهز بالتطبيق لأن التسجيلات لها أصحاب. الصوت يطلع على مستوى صوت المنبه.</div></div>';
+  html+=adhLibHtml();
   html+='<div class="card"><h2>🤲 تذكير الأدعية</h2>'+DREM.map(function(d){var tm=(d[0]==='ashura'||d[0]==='wird')&&S.dr[d[0]]?' <input type="time" data-drt="'+d[0]+'" value="'+(S.drT[d[0]]||'08:00')+'" style="width:auto;padding:4px 8px">':'';
     return '<div class="sw"><span>'+esc(d[1])+'<div class="mu">'+esc(d[2])+'</div></span><span style="display:flex;align-items:center;gap:6px">'+tm+'<button class="tg'+(S.dr[d[0]]?' on':'')+'" data-dr="'+d[0]+'"></button></span></div>'}).join('')+'</div>';
   html+='<div class="card"><h2>🔋 عشان توصلك بوقتها</h2><div class="mu" style="line-height:1.8;margin-bottom:8px">بعض الجوالات توقف التنبيهات عشان توفّر البطارية. اختار «زاد» وخلّه «بدون قيود / غير محسّن».</div><button class="btn o" style="width:100%" id="batB">فتح إعدادات البطارية</button>'+
@@ -852,7 +870,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=10,APP_VN='1.9',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=11,APP_VN='2.0',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
