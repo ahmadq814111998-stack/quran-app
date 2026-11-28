@@ -662,14 +662,14 @@ function dlSheet(){if(!NATIVE||!NATIVE.qDl){toast('التحميل يشتغل د�
   var rows=Object.keys(F).map(Number).filter(function(s){return s>0&&s!==1||F[1]>1}).sort(function(a,b){return a-b});
   sheet('<div style="font-weight:700;margin-bottom:4px">⬇️ التلاوة بدون نت</div><div class="mu" style="margin-bottom:8px">القارئ: '+esc(recName())+' · محمّل: '+mb(L.bytes||0)+'</div>'+
    groups.map(function(g){var need=g[2].filter(function(s){return !have(s)}),sz=need.reduce(function(t,s){return t+tl(s)*(1-Math.min(1,(F[s]||0)/cnt(s)))},0)*bpc;return '<div class="sw"><span>'+g[1]+'<div class="mu">'+(need.length?'تقريباً '+mb(sz):'محمّلة ✅')+'</div></span>'+(need.length?'<button class="small" data-dlg="'+g[0]+'">تحميل</button>':'')+'</div>'}).join('')+
-   '<div id="dlSt" class="mu" style="margin:8px 0;min-height:20px">'+(L.busy?'جاري التحميل…':'')+'</div>'+(L.busy?'<button class="btn o" style="width:100%" id="dlStop">⏹ وقف التحميل</button>':'')+
+   '<div id="dlSt" class="mu" style="margin:8px 0;min-height:20px">'+(L.busy?(L.pct!=null?'⬇️ '+ar(L.pct)+'٪'+(L.cur?' — سورة '+esc(QURAN[L.cur-1][0]):''):'جاري التحميل…'):'')+'</div>'+(L.busy?'<div class="bar" style="height:10px;margin-bottom:8px"><i id="dlBar" style="width:'+(L.pct||0)+'%"></i></div>':'')+(L.busy?'<button class="btn o" style="width:100%" id="dlStop">⏹ وقف التحميل</button>':'')+
    (rows.length?'<details style="margin-top:8px"><summary class="mu">السور المحمّلة ('+ar(rows.length)+')</summary>'+rows.map(function(s){return '<div class="sw"><span>'+ar(s)+'. '+esc(QURAN[s-1][0])+(have(s)?' ✅':' <span class="mu">('+ar(F[s])+'/'+ar(cnt(s))+')</span>')+'</span><button class="small" data-dld="'+s+'">✕</button></div>'}).join('')+'</details>':'')+
    '<div class="mu" style="margin-top:8px;line-height:1.7">بعد التحميل تشتغل التلاوة بدون إنترنت. كل قارئ يتحمّل لحاله.</div>');
   $('#sheet').addEventListener('click',function(e){var g=e.target.closest('[data-dlg]');
     if(g){var G=groups.filter(function(x){return x[0]===g.dataset.dlg})[0];var spec=G[2].filter(function(s){return !have(s)}).map(function(s){return s+':'+cnt(s)}).join(',');if(!spec)return;try{NATIVE.qDl(S.q.rec,spec);QDL.on=1;toast('بدأ التحميل ⬇️ تقدر تسكّر هالصفحة');dlSheet()}catch(x){toast('تعذر التحميل')}}
     var d=e.target.closest('[data-dld]');if(d){try{NATIVE.qDlDel(S.q.rec,d.dataset.dld)}catch(x){}dlSheet()}
     if(e.target.id==='dlStop'){try{NATIVE.qDlCancel()}catch(x){}toast('وقف التحميل')}})}
-window.onQDl=function(s,d,n){var st=$('#dlSt');
+window.onQDl=function(s,d,n,pc){var st=$('#dlSt');if(pc!=null&&d>0){var bb=$('#dlBar');if(bb)bb.style.width=pc+'%';if(st)st.textContent='⬇️ '+ar(pc)+'٪ — سورة '+QURAN[s-1][0]+' ('+ar(d)+'/'+ar(n)+')';return}
   if(d===-3){QDL.on=0;if(st)dlSheet();return}
   var msg=d===-2?'✅ تحملت سورة '+QURAN[s-1][0]:d===-1?(s?'⚠️ بعض آيات سورة '+QURAN[s-1][0]+' ما تحملت — جرّب مرة ثانية':'⚠️ تعذر التحميل — تأكد من الإنترنت وجرّب مرة ثانية'):d===-5?'⏳ في تحميل شغّال — انتظره يخلص أو اضغط «وقف التحميل»':d===-4?'⏹ توقف التحميل':'⬇️ سورة '+QURAN[s-1][0]+': '+ar(d)+' / '+ar(n)+' آية';
   if(st)st.textContent=msg;else if(d<0&&d!==-4)toast(msg)};
@@ -1323,7 +1323,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=28,APP_VN='2.17',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=29,APP_VN='2.18',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

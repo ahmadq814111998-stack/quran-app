@@ -72,9 +72,12 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     }
 
     static void js(String code) {
-        Sink k = sink;
+        final Sink k = sink;
         if (k == null) return;
-        try { k.js(code); } catch (Throwable ignored) {}
+        final String cd = code;
+        // WebView must be touched on the UI thread (calls from download threads were silently dropped)
+        if (Looper.myLooper() == Looper.getMainLooper()) { try { k.js(cd); } catch (Throwable ignored) {} return; }
+        new Handler(Looper.getMainLooper()).post(new Runnable() { public void run() { try { k.js(cd); } catch (Throwable ignored) {} } });
     }
 
     // ---------- service ----------

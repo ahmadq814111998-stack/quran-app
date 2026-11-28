@@ -8,6 +8,7 @@ import java.io.File;
  *  AudioService.url() plays the local file when it exists. Progress → JS onQDl(s,done,total) / onQDl(s,-2) done / onQDl(s,-1) error / onQDl(0,-3) queue finished. */
 public class QDl {
     static volatile boolean busy, cancel;
+    static volatile int allN, allDone, curS; // whole job progress (shown again when the sheet is reopened)
 
     static File dir(Context c, String rec) { File d = new File(new File(c.getFilesDir(), "q"), rec); d.mkdirs(); return d; }
     public static String local(Context c, String rec, int s, int a) {
@@ -64,9 +65,12 @@ public class QDl {
                 final File d = dir(c, rec);
                 File b = new File(d, "001001.mp3"); if (!b.exists()) get(rec, "001001.mp3", b);
                 int totalFails = 0, totalDone = 0;
+                allN = 0; allDone = 0;
+                for (String part : spec.split(",")) allN += Integer.parseInt(part.split(":")[1].trim());
                 for (String part : spec.split(",")) {
                     if (cancel) break;
                     String[] x = part.split(":"); final int s = Integer.parseInt(x[0].trim()), n = Integer.parseInt(x[1].trim());
+                    curS = s;
                     final java.util.concurrent.atomic.AtomicInteger done = new java.util.concurrent.atomic.AtomicInteger(), fails = new java.util.concurrent.atomic.AtomicInteger();
                     java.util.List<java.util.concurrent.Future<?>> fu = new java.util.ArrayList<>();
                     for (int a = 1; a <= n; a++) {
@@ -76,7 +80,8 @@ public class QDl {
                             String nm = String.format(java.util.Locale.US, "%03d%03d.mp3", s, aa);
                             File f = new File(d, nm);
                             if (!(f.exists() && f.length() > 1000)) { if (!get(rec, nm, f) && !get(rec, nm, f)) fails.incrementAndGet(); }
-                            AudioService.js("window.onQDl&&onQDl(" + s + "," + done.incrementAndGet() + "," + n + ")");
+                            int dn = done.incrementAndGet(); int all; synchronized (QDl.class) { all = ++allDone; }
+                            AudioService.js("window.onQDl&&onQDl(" + s + "," + dn + "," + n + "," + (allN > 0 ? all * 100 / allN : 0) + ")");
                         } }));
                     }
                     for (java.util.concurrent.Future<?> q : fu) { try { q.get(); } catch (Throwable ignored) {} }
@@ -104,6 +109,7 @@ public class QDl {
                 f.put(s, f.optInt(s, 0) + 1);
             }
             o.put("busy", busy); o.put("files", f); o.put("bytes", bytes);
+            if (busy && allN > 0) { o.put("pct", allDone * 100 / allN); o.put("cur", curS); }
             return o.toString();
         } catch (Throwable t) { return "{}"; }
     }
