@@ -37,6 +37,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     int s, a, es, ea, startS, startA, rep = 1, repLeft = 1, rr = 1, rrLeft = 1, gapMs = 0;
     float spd = 1f;
     boolean bas, paused, prepared, sleepSurahEnd, transientLoss;
+    String single = null, title1 = "";
     long sleepAt = 0;
     MediaPlayer mp;
     MediaSession ms;
@@ -63,7 +64,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         if (x == null) return "{\"on\":false}";
         try {
             JSONObject o = new JSONObject();
-            o.put("on", true); o.put("paused", x.paused); o.put("s", x.s); o.put("a", x.a);
+            o.put("on", true); o.put("paused", x.paused); o.put("s", x.s); o.put("a", x.a); o.put("single", x.single != null);
+            try { if (x.mp != null && x.prepared) { o.put("pos", x.mp.getCurrentPosition()); o.put("dur", x.mp.getDuration()); } } catch (Exception ignored) {}
             o.put("sleep", x.sleepSurahEnd ? -1 : (x.sleepAt > 0 ? Math.max(0, (x.sleepAt - System.currentTimeMillis()) / 60000 + 1) : 0));
             return o.toString();
         } catch (Exception e) { return "{\"on\":false}"; }
@@ -95,15 +97,16 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
 
     void load(JSONObject o) throws Exception {
         rec = o.optString("rec", rec); recName = o.optString("recName", "");
-        JSONArray c = o.getJSONArray("counts"); counts = new int[c.length()]; for (int k = 0; k < c.length(); k++) counts[k] = c.getInt(k);
-        JSONArray n = o.getJSONArray("names"); names = new String[n.length()]; for (int k = 0; k < n.length(); k++) names[k] = n.getString(k);
-        s = startS = o.getInt("s"); a = startA = o.getInt("a");
+        single = o.has("url") ? o.getString("url") : null; title1 = o.optString("title", "");
+        JSONArray c = o.optJSONArray("counts"); if (c != null) { counts = new int[c.length()]; for (int k = 0; k < c.length(); k++) counts[k] = c.getInt(k); }
+        JSONArray n = o.optJSONArray("names"); if (n != null) { names = new String[n.length()]; for (int k = 0; k < n.length(); k++) names[k] = n.getString(k); }
+        s = startS = o.optInt("s", 1); a = startA = o.optInt("a", 1);
         es = o.optInt("es", 0); ea = o.optInt("ea", 0);
         rep = o.optInt("rep", 1); repLeft = rep;
         rr = o.optInt("rr", 1); rrLeft = rr;
         gapMs = o.optInt("gap", 0) * 1000;
         spd = (float) o.optDouble("spd", 1.0);
-        bas = (a == 1 && s != 1 && s != 9) && o.optBoolean("bas", true);
+        bas = single == null && (a == 1 && s != 1 && s != 9) && o.optBoolean("bas", true);
         paused = false;
         setSleep(o.optInt("sleep", 0));
         if (am == null) {
@@ -138,6 +141,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         else if ("prev".equals(cmd)) skip(-1);
         else if ("stop".equals(cmd)) stopAll();
         else if (cmd.startsWith("sleep:")) { try { setSleep(Integer.parseInt(cmd.substring(6))); } catch (Exception ignored) {} }
+        else if (cmd.startsWith("seek:")) { try { if (mp != null && prepared) mp.seekTo(Integer.parseInt(cmd.substring(5))); } catch (Exception ignored) {} }
         else if (cmd.startsWith("spd:")) { try { spd = Float.parseFloat(cmd.substring(4)); applySpeed(); } catch (Exception ignored) {} }
     }
 
@@ -155,10 +159,10 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
                 mp.setOnCompletionListener(this); mp.setOnPreparedListener(this); mp.setOnErrorListener(this);
             } else mp.reset();
             prepared = false;
-            mp.setDataSource(bas ? url(1, 1) : url(s, a));
+            mp.setDataSource(single != null ? single : (bas ? url(1, 1) : url(s, a)));
             mp.prepareAsync();
         } catch (Exception e) { js("window.onQErr&&onQErr()"); stopAll(); return; }
-        if (!bas) js("window.onQAyah&&onQAyah(" + s + "," + a + ")");
+        if (!bas && single == null) js("window.onQAyah&&onQAyah(" + s + "," + a + ")");
         refresh();
     }
 
@@ -179,6 +183,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     }
 
     @Override public void onCompletion(MediaPlayer m) {
+        if (single != null) { stopAll(); return; }
         if (bas) { bas = false; startAyah(); return; }
         if (rep == 0 || repLeft > 1) {               // repeat this ayah
             if (repLeft > 1) repLeft--;
@@ -210,6 +215,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     }
 
     void skip(int d) {
+        if (single != null) { try { if (mp != null && prepared) mp.seekTo(Math.max(0, mp.getCurrentPosition() + d * 15000)); } catch (Exception ignored) {} return; }
         bas = false; repLeft = rep;
         if (d > 0) { a++; if (a > counts[s - 1]) { s++; a = 1; } if (s > 114) { stopAll(); return; } }
         else { a--; if (a < 1) { s--; if (s < 1) { s = 1; a = 1; } else a = counts[s - 1]; } }
@@ -266,8 +272,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
             nm.createNotificationChannel(ch);
             b = new Notification.Builder(this, "play");
         } else b = new Notification.Builder(this);
-        String title = (s >= 1 && s <= names.length) ? "سورة " + names[s - 1] : "القرآن الكريم";
-        String text = "آية " + a + (recName.isEmpty() ? "" : " · " + recName);
+        String title = single != null ? title1 : ((s >= 1 && s <= names.length) ? "سورة " + names[s - 1] : "القرآن الكريم");
+        String text = single != null ? recName : "آية " + a + (recName.isEmpty() ? "" : " · " + recName);
         if (sleepSurahEnd) text += " · ⏲ نهاية السورة";
         else if (sleepAt > 0) text += " · ⏲ " + Math.max(1, (sleepAt - System.currentTimeMillis()) / 60000 + 1) + " د";
         Intent open = new Intent().setClassName(getPackageName(), "com.zad.app.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -299,7 +305,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     void refresh() {
         if (ms != null) {
             try {
-                String title = (s >= 1 && s <= names.length) ? "سورة " + names[s - 1] + " — آية " + a : "القرآن الكريم";
+                String title = single != null ? title1 : ((s >= 1 && s <= names.length) ? "سورة " + names[s - 1] + " — آية " + a : "القرآن الكريم");
                 ms.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title)
                         .putString(MediaMetadata.METADATA_KEY_ARTIST, recName).build());
                 ms.setPlaybackState(new PlaybackState.Builder()
