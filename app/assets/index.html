@@ -669,7 +669,7 @@ R.text=function(a){
     var X=MAF.x[xi];if(!X){el.innerHTML='<div class="empty">غير موجود</div>';return}
     var name=label||X[1];curT={x:xi,p:pi,n:name};$('#htitle').textContent=name.length>28?name.slice(0,28)+'…':name;
     var fav=S.favs.some(function(f){return f.x===xi&&f.p===pi});
-    var html='<div class="rd-bar"><button class="small" data-fs="-1">ـأ</button><button class="small" data-fs="1">أ+</button><span class="sp"></span><button class="small" id="favB">'+(fav?'⭐ محفوظ':'☆ حفظ')+'</button>'+(pi>0?'<button class="small" id="fromTop">من البداية</button>':'')+'</div>';
+    var html='<div class="rd-bar"><button class="small" data-fs="-1">ـأ</button><button class="small" data-fs="1">أ+</button><button class="small" id="lsnB">🎧 استمع</button><span class="sp"></span><button class="small" id="favB">'+(fav?'⭐ محفوظ':'☆ حفظ')+'</button>'+(pi>0?'<button class="small" id="fromTop">من البداية</button>':'')+'</div>';
     html+='<div class="card"><div class="ttl">'+esc(name)+'</div><div class="mu" style="text-align:center;margin-top:-8px;margin-bottom:10px">'+esc(MAF.s[MAF.h[X[0]][0]][0].split('—')[0])+' · '+esc(MAF.h[X[0]][1].split('—')[0])+'</div>';
     html+=X[3].map(function(p,k){var isD=p.charAt(0)==='*';var t=isD?p.slice(1):p;
       return '<div id="p'+k+'" data-p="'+k+'">'+(isD?'<div class="dua">'+duaLines(t).map(function(l){return '<span>'+esc(l)+'</span>'}).join('')+'</div>':'<div class="note">'+esc(t)+'</div>')+'</div>'}).join('');
@@ -680,10 +680,21 @@ R.text=function(a){
     S.last.d={x:xi,p:pi,n:name};save();
   });
 };
+
+/* ---- listen to a dua by a chosen reciter (opens YouTube search: recordings belong to their owners, so no copies in the app) ---- */
+var DREC=[['باسم الكربلائي','صوت قوي وحزين — كميل، التوسل، زيارة عاشوراء'],['مهدي سماواتي','هادئ وواضح — مناسب تقرأ وياه — كميل، الندبة، الصباح'],['علي فاني','خاشع — المناجاة الشعبانية، أبو حمزة، أدعية رمضان'],['أباذر الحلواجي','شجي — الزيارات والأدعية'],['','أي قارئ — كل التسجيلات']];
+function duaQuery(n){n=String(n||'').replace(/\(.*?\)/g,'').replace(/[«»]/g,'').replace(/—.*$/,'').trim();if(!/^(دعاء|زيارة|المناجاة|مناجاة|حديث|الصلوات|تعقيب|أعمال)/.test(n))n='دعاء '+n;return n}
+function listenSheet(){if(!curT)return;var q=duaQuery(curT.n);
+  sheet('<div style="font-weight:700;margin-bottom:4px">🎧 استمع: '+esc(q)+'</div><div class="mu" style="margin-bottom:10px">اختار القارئ، ويفتح لك تسجيلاته على يوتيوب</div>'+
+   DREC.map(function(r,i){return '<div class="li" data-drec="'+i+'"><div class="num">'+(r[0]?'🎙️':'🔎')+'</div><div class="t"><b>'+esc(r[0]||'كل القرّاء')+'</b>'+(S.duaRec===r[0]&&r[0]?' <span class="mu">· المفضل</span>':'')+'<div class="s">'+esc(r[1])+'</div></div><span class="mu">‹</span></div>'}).join(''));
+  $('#sheet').addEventListener('click',function(e){var b=e.target.closest('[data-drec]');if(!b)return;var r=DREC[+b.dataset.drec];S.duaRec=r[0];save();closeSheet();
+    var url='https://www.youtube.com/results?search_query='+encodeURIComponent(q+(r[0]?' '+r[0]:''));
+    if(window.HOpen)window.HOpen(url);else location.href=url})}
 function highlight(box,q){$$('span,.note',box).forEach(function(s){if(s.children.length)return;if(normAr(s.textContent).indexOf(q.split(' ')[0])>=0)s.classList.add('hl')})}
 $('#v-text').addEventListener('click',function(e){var f=e.target.closest('[data-fs]');if(f)fontStep(+f.dataset.fs);
   if(e.target.id==='favB'&&curT){var i=-1;S.favs.forEach(function(x,k){if(x.x===curT.x&&x.p===curT.p)i=k});if(i>=0){S.favs.splice(i,1);e.target.textContent='☆ حفظ';toast('انشال من المحفوظات')}else{S.favs.unshift({x:curT.x,p:curT.p,n:curT.n});e.target.textContent='⭐ محفوظ';toast('انحفظ في محفوظاتي')}save()}
-  if(e.target.id==='fromTop')window.scrollTo({top:0,behavior:'smooth'})});
+  if(e.target.id==='fromTop')window.scrollTo({top:0,behavior:'smooth'});
+  if(e.target.id==='lsnB')listenSheet()});
 // remember reading position
 window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.contains('on'))return;clearTimeout(R.sh);R.sh=setTimeout(function(){var ps=$$('#v-text [data-p]'),best=0;for(var i=0;i<ps.length;i++){if(ps[i].getBoundingClientRect().top<160)best=+ps[i].dataset.p;else break}S.last.d={x:curT.x,p:best,n:curT.n};save()},400)},{passive:true});
 
@@ -783,7 +794,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=8,APP_VN='1.7',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=9,APP_VN='1.8',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
