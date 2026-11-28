@@ -370,7 +370,8 @@ function schedule(){
     if(dr.ram&&h.m===9){if(T.m)add({id:b+9,t:T.m.getTime()+45*60e3,kind:'note',title:'🌙 دعاء الافتتاح',text:'من أدعية ليالي شهر رمضان',go:'fav/دعاء الافتتاح'});if(T.f)add({id:b+10,t:T.f.getTime()-50*60e3,kind:'note',title:'🌙 السحر',text:'دعاء أبي حمزة الثمالي',go:'fav/دعاء أبي حمزة الثمالي'})}
     if(dr.qjum&&wd===4&&(T.i||T.m))add({id:b+12,t:(T.i?T.i.getTime()+30*60e3:T.m.getTime()+110*60e3),kind:'note',title:'🌙 ليلة الجمعة',text:'سورة الكهف · يس · الواقعة · الجمعة والأعلى',go:'qt/day'});
     if(dr.qsleep)add({id:b+13,t:atTime(day,S.drT.qsleep),kind:'note',title:'😴 قبل النوم',text:'سورة الملك والواقعة',go:'qt/day'});
-    if(dr.hifz&&S.q.hp&&dayStart(day)<dayStart(S.q.hp.cls))add({id:b+14,t:atTime(day,S.drT.hifz),kind:'note',title:'📘 حفظك ومراجعتك اليوم',text:'خطة الحصة الجاية — اضغط تشوف مهام اليوم',go:'qt/hifz'});
+    if(dr.hifz&&S.q.hp&&S.q.hp.mode!=='day'&&dayStart(day)<dayStart(S.q.hp.cls)){[['f',T.f,'🌅 بعد الفجر'],['a',T.a,'☀️ بعد العصر'],['m',T.m,'🌇 بعد المغرب'],['i',T.i,'🌙 بعد العشاء']].forEach(function(x,xi){if(x[1])add({id:b+15+xi,t:x[1].getTime()+20*60e3,kind:'note',title:'📘 '+x[2]+' — حفظك',text:'افتح خطة الحصة وشوف مهمتك الحين',go:'qt/hifz'})})}
+    if(dr.hifz&&S.q.hp&&S.q.hp.mode==='day'&&dayStart(day)<dayStart(S.q.hp.cls))add({id:b+14,t:atTime(day,S.drT.hifz),kind:'note',title:'📘 حفظك ومراجعتك اليوم',text:'خطة الحصة الجاية — اضغط تشوف مهام اليوم',go:'qt/hifz'});
     if(dr.wird)add({id:b+11,t:atTime(day,S.drT.wird),kind:'note',title:'📖 وردك من القرآن',text:'ورد اليوم: '+S.q.goal+' صفحة',go:'quran'});
   }
   list.sort(function(a,b){return a.t-b.t});
@@ -676,7 +677,7 @@ document.addEventListener('click',function(e){var r=e.target.closest('[data-rvp]
 function pInt(v){var n=parseInt(String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}));return isNaN(n)?0:n}
 function dys(n){return ar(n)+(n>=3&&n<=10?' أيام':' يوم')}
 function hpDays(){var P=S.q.hp;return Math.max(1,Math.round((dayStart(P.cls)-dayStart(P.st))/864e5))}
-function hpBuild(P){var D=Math.max(1,Math.round((dayStart(P.cls)-dayStart(P.st))/864e5)),days=[];for(var i=0;i<D;i++)days.push([]);
+function hpBuild0(P){var D=Math.max(1,Math.round((dayStart(P.cls)-dayStart(P.st))/864e5)),days=[];for(var i=0;i<D;i++)days.push([]);
   var ns=P.nw[0],n1=P.nw[1],n2=P.nw[2],nn=n2-n1+1;
   if(nn>0){var nd=D===1?1:Math.min(nn,Math.max(1,Math.ceil(D*0.6))),per=Math.ceil(nn/nd),a=n1;
     for(var i=0;i<nd&&a<=n2;i++){var e=Math.min(n2,a+per-1);days[i].push({t:'new',s:ns,a1:a,a2:e});if(a>n1)days[i].push({t:'link',s:ns,a1:n1,a2:e});a=e+1}
@@ -685,10 +686,27 @@ function hpBuild(P){var D=Math.max(1,Math.round((dayStart(P.cls)-dayStart(P.st))
   if(r2>=r1){var L=[],tot=0;for(var a=r1;a<=r2;a++){var l=QURAN[rs-1][2][a-1].length;L.push(l);tot+=l}var tgt=tot/D,acc=0,st=r1,di=0;
     for(var a=r1;a<=r2;a++){acc+=L[a-r1];if((acc>=tgt*(di+1)&&di<D-1)||a===r2){days[di].push({t:'rev',s:rs,a1:st,a2:a});st=a+1;di++}}}
   return days}
-function hpTaskLbl(t){var nm='سورة '+QURAN[t.s-1][0]+' '+ar(t.a1)+(t.a2>t.a1?'–'+ar(t.a2):'');return t.t==='new'?'🆕 احفظ '+nm:t.t==='link'?'🔗 سمّع الجديد مع اللي قبله: '+ar(t.a1)+'–'+ar(t.a2):'🔁 راجع '+nm}
+/* time slots: after Fajr / Asr / Maghrib / Isha / before sleep (prayer times of that day) */
+var HSL=[['f','🌅 بعد الفجر','f'],['a','☀️ بعد العصر','a'],['m','🌇 بعد المغرب','m'],['i','🌙 بعد العشاء','i'],['n','😴 قبل النوم',null]];
+function hpOff(P,di){return Math.round((dayStart(P.st)+di*864e5-dayStart())/864e5)}
+function hpAvail(P,di){if(P.mode==='day')return ['x'];var o=hpOff(P,di),T=todayTimes(o),ends={f:T.d,a:T.m,m:T.i,i:null};
+  return HSL.map(function(x){return x[0]}).filter(function(k){if(di>0||k==='n')return true;var e=ends[k];return !e||e.getTime()>P.st})}
+function splitR(s,a1,a2,k){if(k<2||a2-a1<4)return [[a1,a2]];var tot=0,L=[];for(var a=a1;a<=a2;a++){var l=QURAN[s-1][2][a-1].length;L.push(l);tot+=l}var out=[],acc=0,st=a1;for(var a=a1;a<=a2;a++){acc+=L[a-a1];if((acc>=tot*(out.length+1)/k&&out.length<k-1)||a===a2){out.push([st,a]);st=a+1}}return out}
+function hpBuild(P){var days=hpBuild0(P);return days.map(function(d,di){var av=hpAvail(P,di),main=av.filter(function(k){return k!=='n'}),out=[];if(!main.length)main=['n'];
+  var nw=d.filter(function(t){return t.t==='new'}),ln=d.filter(function(t){return t.t==='link'}),rv=d.filter(function(t){return t.t==='rev'});
+  var rvSl=main;
+  if(nw.length===1&&main.length>=3&&nw[0].a2-nw[0].a1>=2){var t0=nw[0],h=splitR(t0.s,t0.a1,t0.a2,2);if(h.length===2){nw=[{t:'new',s:t0.s,a1:h[0][0],a2:h[0][1],sl:main[0]},{t:'new',s:t0.s,a1:h[1][0],a2:h[1][1],sl:main[1]}];ln=[{t:'link',s:t0.s,a1:P.nw[1],a2:t0.a2,sl:main[1]}].concat(ln.filter(function(x){return x.a2!==t0.a2}));out=out.concat(nw,ln);rvSl=main.slice(2);nw=[1];}}
+  if(out.length===0){nw.forEach(function(t){t.sl=main[0];out.push(t)});
+  ln.forEach(function(t){t.sl=nw.length?(main[1]||main[0]):main[0];out.push(t)});if(main.length>=3&&nw.length&&ln.length)rvSl=main.slice(2);else if(main.length>=2&&nw.length)rvSl=main.slice(1)}
+  if(!rvSl.length)rvSl=[main[main.length-1]];
+  rv.forEach(function(t){var parts=(rvSl.length>=2&&t.a2-t.a1>=20)?splitR(t.s,t.a1,t.a2,2):[[t.a1,t.a2]];parts.forEach(function(r,pi){out.push({t:'rev',s:t.s,a1:r[0],a2:r[1],sl:parts.length===2?rvSl[rvSl.length-2+pi]:rvSl[rvSl.length-1]})})});
+  if(P.mode!=='day'&&(nw.length||ln.length)){var last=ln.length?ln[ln.length-1]:out.filter(function(x){return x.t==='new'}).pop();out.push({t:'sleep',s:last.s,a1:P.nw[1],a2:last.a2,sl:'n'})}
+  var ord='fxamin';out.sort(function(x,y){return ord.indexOf(x.sl)-ord.indexOf(y.sl)});return out})}
+function slotLbl(P,di,k){if(k==='x')return '';var x=HSL.filter(function(h){return h[0]===k})[0];if(!x[2])return x[1];var T=todayTimes(hpOff(P,di));return x[1]+' <span class="mu">('+hm(T[x[2]])+')</span>'}
+function hpTaskLbl(t){var nm='سورة '+QURAN[t.s-1][0]+' '+ar(t.a1)+(t.a2>t.a1?'–'+ar(t.a2):'');return t.t==='sleep'?'😴 سمّع الجديد مرة بدون نظر: '+ar(t.a1)+'–'+ar(t.a2):t.t==='new'?'🆕 احفظ '+nm:t.t==='link'?'🔗 سمّع الجديد مع اللي قبله: '+ar(t.a1)+'–'+ar(t.a2):'🔁 راجع '+nm}
 function hpToday(){var P=S.q.hp;if(!P)return -1;return Math.round((dayStart()-dayStart(P.st))/864e5)}
 function hpTaskHtml(t,di,ti){var k=di+'_'+ti,dn=S.q.hp.done[k];
-  return '<div class="li" style="align-items:flex-start"><div class="num">'+(dn?'✅':t.t==='new'?'🆕':t.t==='link'?'🔗':'🔁')+'</div><div class="t">'+esc(hpTaskLbl(t).replace(/^\S+\s/,''))+
+  return '<div class="li" style="align-items:flex-start"><div class="num">'+(dn?'✅':t.t==='new'?'🆕':t.t==='link'?'🔗':t.t==='sleep'?'😴':'🔁')+'</div><div class="t">'+esc(hpTaskLbl(t).replace(/^\S+\s/,''))+
    '<div class="chips" style="margin-top:6px"><button class="chip" data-hpa="play:'+k+'">🎧 '+(t.t==='new'?'استمع وردد':'استمع')+'</button><button class="chip" data-hpa="read:'+k+'">📖 '+(t.t==='new'?'اقرأ':'سمّع مخفي')+'</button><button class="chip'+(dn?' on':'')+'" data-hpa="done:'+k+'">'+(dn?'تم ✓':'خلصت')+'</button></div></div></div>'}
 function hpHtml(){var P=S.q.hp;
   if(!P)return '<div class="card"><h2>📘 خطة الحصة</h2><div class="mu" style="line-height:1.8;margin-bottom:8px">اكتب الحفظ الجديد والمراجعة وموعد الحصة، ويقسّمها لك على الأيام: كل يوم شنو تحفظ وشنو تراجع.</div><button class="btn" style="width:100%" data-hpa="new">➕ سوّ خطة للحصة الجاية</button></div>';
@@ -696,8 +714,8 @@ function hpHtml(){var P=S.q.hp;
   var head='<h2>📘 خطة الحصة</h2><div class="mu">'+(left>0?'باقي '+dys(left)+' على الحصة ('+WD[new Date(P.cls).getDay()]+')':left===0?'الحصة اليوم — بالتوفيق 🤍':'الحصة فاتت — سوّ خطة جديدة')+'</div><div class="mu">الحفظ: '+esc(QURAN[P.nw[0]-1][0])+' '+ar(P.nw[1])+'–'+ar(P.nw[2])+' · المراجعة: '+esc(QURAN[P.rv[0]-1][0])+' '+ar(P.rv[1])+'–'+ar(P.rv[2])+'</div>';
   var body='';
   if(left===0)body='<div class="plan">قبل الحصة: سمّع الجديد مرة وحدة كاملة وهو مخفي، وراجع المواضع اللي كانت صعبة عليك.<div class="chips" style="margin-top:6px"><button class="chip" data-hpa="final">🙈 سمّع '+ar(P.nw[1])+'–'+ar(P.nw[2])+'</button></div></div>';
-  else if(td>=0&&td<D)body='<div style="font-weight:700;margin:8px 0 4px">اليوم ('+ar(td+1)+' من '+ar(D)+'):</div>'+days[td].map(function(t,ti){return hpTaskHtml(t,td,ti)}).join('');
-  var all='<details style="margin-top:8px"><summary class="mu">كل الأيام</summary>'+days.map(function(d,di){var dt=new Date(dayStart(P.st)+di*864e5+43200000);return '<div style="margin-top:8px;font-weight:600;color:'+(di===td?'var(--gold)':'var(--g2)')+'">'+WD[dt.getDay()]+(di===td?' (اليوم)':'')+'</div>'+d.map(function(t,ti){return '<div class="mu">'+(P.done[di+'_'+ti]?'✅ ':'• ')+esc(hpTaskLbl(t))+'</div>'}).join('')}).join('')+'</details>';
+  else if(td>=0&&td<D){var lastSl=null;body='<div style="font-weight:700;margin:8px 0 4px">اليوم ('+ar(td+1)+' من '+ar(D)+'):</div>'+days[td].map(function(t,ti){var h='';if(t.sl!==lastSl&&t.sl!=='x'){lastSl=t.sl;h='<div style="margin:10px 0 2px;font-weight:700;color:var(--g2)">'+slotLbl(P,td,t.sl)+'</div>'}return h+hpTaskHtml(t,td,ti)}).join('')}
+  var all='<details style="margin-top:8px"><summary class="mu">كل الأيام</summary>'+days.map(function(d,di){var dt=new Date(dayStart(P.st)+di*864e5+43200000);return '<div style="margin-top:8px;font-weight:600;color:'+(di===td?'var(--gold)':'var(--g2)')+'">'+WD[dt.getDay()]+(di===td?' (اليوم)':'')+'</div>'+d.map(function(t,ti){var x=HSL.filter(function(h){return h[0]===t.sl})[0];return '<div class="mu">'+(P.done[di+'_'+ti]?'✅ ':'• ')+(x?x[1].replace(/^\S+\s/,'')+': ':'')+esc(hpTaskLbl(t).replace(/^\S+\s/,''))+'</div>'}).join('')}).join('')+'</details>';
   return '<div class="card">'+head+body+all+'<div class="row" style="margin-top:10px"><button class="btn o" data-hpa="new">✏️ تعديل</button><button class="btn o" data-hpa="tips">💡 كيف أحفظ؟</button></div></div>'}
 function hpTips(){sheet('<div style="font-weight:700;margin-bottom:8px">💡 طريقة الحفظ</div><div style="line-height:2">'+
   '<b>١. استمع أول:</b> اضغط «🎧 استمع وردد» — كل آية تتكرر ٣ مرات مع وقفة تردد فيها ورا القارئ.<br>'+
@@ -715,10 +733,12 @@ function hpSheet(){var P=S.q.hp,ls=S.last.q?S.last.q.s:1,d0=P||{nw:[ls,1,5],rv:[
    '<div style="font-weight:600;margin-top:4px">🆕 الحفظ الجديد (التسميع)</div><select id="hpNs">'+opt(d0.nw[0])+'</select><div class="sw"><span>من آية</span>'+inp('hpN1',d0.nw[1],'٨١')+'<span>إلى</span>'+inp('hpN2',d0.nw[2],'٨٥')+'</div>'+
    '<div style="font-weight:600;margin-top:8px">🔁 المراجعة</div><select id="hpRs">'+opt(d0.rv[0])+'</select><div class="sw"><span>من آية</span>'+inp('hpR1',d0.rv[1],'١')+'<span>إلى</span>'+inp('hpR2',d0.rv[2],'٨٠')+'</div>'+
    '<div style="font-weight:600;margin-top:8px">📅 موعد الحصة</div><div class="chips">'+[[1,'بكرة'],[2,'بعد يومين'],[3,'بعد ٣ أيام'],[7,'بعد أسبوع']].map(function(x){return '<button class="chip" data-hpd="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><input type="date" id="hpC" value="'+iso(cv)+'" style="margin-top:6px">'+
-   '<div class="sw"><span>ذكّرني كل يوم</span><input type="time" id="hpT" value="'+(S.drT.hifz||'17:00')+'" style="width:auto"></div>'+
+   '<div style="font-weight:600;margin-top:8px">⏰ تقسيم اليوم</div><div class="chips"><button class="chip'+((!P||P.mode!=='day')?' on':'')+'" data-hpm="pr">حسب الصلوات (فجر · عصر · مغرب · عشاء)</button><button class="chip'+(P&&P.mode==='day'?' on':'')+'" data-hpm="day">مرة وحدة باليوم</button></div>'+
+   '<div class="sw" id="hpTw" style="'+(P&&P.mode==='day'?'':'display:none')+'"><span>وقت التذكير</span><input type="time" id="hpT" value="'+(S.drT.hifz||'17:00')+'" style="width:auto"></div>'+
    '<button class="btn" style="width:100%;margin-top:10px" id="hpGo">سوّ الخطة</button>'+(P?'<button class="btn o" style="width:100%;margin-top:8px;color:#c0392b" id="hpDel">حذف الخطة</button>':''));
   var sh=$('#sheet');
-  sh.addEventListener('click',function(e){var c=e.target.closest('[data-hpd]');if(c){var d=new Date();d.setDate(d.getDate()+(+c.dataset.hpd));$('#hpC').value=iso(d);$$('#sheet [data-hpd]').forEach(function(x){x.classList.toggle('on',x===c)})}
+  sh.addEventListener('click',function(e){var m=e.target.closest('[data-hpm]');if(m){$$('#sheet [data-hpm]').forEach(function(x){x.classList.toggle('on',x===m)});$('#hpTw').style.display=m.dataset.hpm==='day'?'':'none';return}
+    var c=e.target.closest('[data-hpd]');if(c){var d=new Date();d.setDate(d.getDate()+(+c.dataset.hpd));$('#hpC').value=iso(d);$$('#sheet [data-hpd]').forEach(function(x){x.classList.toggle('on',x===c)})}
     if(e.target.id==='hpDel'){delete S.q.hp;S.dr.hifz=0;save();schedule();closeSheet();R.quran();return}
     if(e.target.id==='hpGo'){var ns=+$('#hpNs').value,rs=+$('#hpRs').value,n1=pInt($('#hpN1').value),n2=pInt($('#hpN2').value),r1=pInt($('#hpR1').value),r2=pInt($('#hpR2').value);
       var nmax=QURAN[ns-1][2].length,rmax=QURAN[rs-1][2].length;
@@ -726,7 +746,7 @@ function hpSheet(){var P=S.q.hp,ls=S.last.q?S.last.q.s:1,d0=P||{nw:[ls,1,5],rv:[
       if(r1||r2){if(!r1||!r2||r1>r2||r2>rmax){toast('اكتب آيات المراجعة صح (١–'+ar(rmax)+')');return}}
       var cv=$('#hpC').value.split('-');if(cv.length<3){toast('اختار موعد الحصة');return}var cls=new Date(+cv[0],+cv[1]-1,+cv[2],12).getTime();
       if(dayStart(cls)<=dayStart()){toast('موعد الحصة لازم يكون بعد اليوم');return}
-      S.q.hp={st:Date.now(),cls:cls,nw:[ns,n1,n2],rv:[rs,r1||1,r2||0],done:{}};S.drT.hifz=$('#hpT').value||'17:00';S.dr.hifz=1;save();schedule();closeSheet();qTab='hifz';R.quran();toast('الخطة جاهزة ✅ — '+dys(hpDays()))}})}
+      var md=$('#sheet [data-hpm].on');S.q.hp={st:Date.now(),cls:cls,nw:[ns,n1,n2],rv:[rs,r1||1,r2||0],done:{},mode:md&&md.dataset.hpm==='day'?'day':'pr'};S.drT.hifz=$('#hpT').value||'17:00';S.dr.hifz=1;save();schedule();closeSheet();qTab='hifz';R.quran();toast('الخطة جاهزة ✅ — '+dys(hpDays()))}})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-hpa]');if(!b)return;var v=b.dataset.hpa;
   if(v==='new'){hpSheet();return}if(v==='tips'){hpTips();return}
   var P=S.q.hp;if(!P)return;
@@ -1233,7 +1253,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=18,APP_VN='2.7',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=19,APP_VN='2.8',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
