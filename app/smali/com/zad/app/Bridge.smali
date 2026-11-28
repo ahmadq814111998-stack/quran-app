@@ -222,3 +222,39 @@
     invoke-static {v0, p1}, Lcom/zad/app/Adhan;->share(Landroid/app/Activity;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public qDl(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1, p2}, Lcom/zad/app/QDl;->download(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public qDlCancel()V
+    .registers 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {}, Lcom/zad/app/QDl;->cancel()V
+    return-void
+.end method
+
+.method public qDlList(Ljava/lang/String;)Ljava/lang/String;
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/QDl;->list(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public qDlDel(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1, p2}, Lcom/zad/app/QDl;->delete(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method

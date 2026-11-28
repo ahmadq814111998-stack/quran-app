@@ -146,6 +146,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     }
 
     String url(int ss, int aa) {
+        String loc = QDl.local(this, rec, ss, aa);
+        if (loc != null) return loc;
         return "https://everyayah.com/data/" + rec + "/" + String.format(java.util.Locale.US, "%03d%03d", ss, aa) + ".mp3";
     }
 
