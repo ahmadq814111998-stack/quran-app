@@ -25,9 +25,22 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
     AudioManager am;
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable cap = new Runnable() { public void run() { stopAll(); } };
+    String pk = "", dk = "";
+    boolean fade;
+    float vol = 1f;
+    /** Gradual volume: starts at 15% and rises to full over ~25 s. */
+    final Runnable ramp = new Runnable() { public void run() {
+        if (mp == null) return;
+        vol = Math.min(1f, vol + 0.05f);
+        try { mp.setVolume(vol, vol); } catch (Throwable ignored) {}
+        if (vol < 1f) h.postDelayed(this, 1500);
+    } };
 
-    public static void start(Context c, String title, String text, boolean fajr, String go) {
-        Intent i = new Intent(c, AdhanService.class).setAction("play").putExtra("title", title).putExtra("text", text).putExtra("fajr", fajr).putExtra("go", go);
+    public static void start(Context c, String title, String text, boolean fajr, String go) { start(c, title, text, fajr, go, "", "", false); }
+
+    public static void start(Context c, String title, String text, boolean fajr, String go, String pk, String dk, boolean fade) {
+        Intent i = new Intent(c, AdhanService.class).setAction("play").putExtra("title", title).putExtra("text", text).putExtra("fajr", fajr).putExtra("go", go)
+                .putExtra("pk", pk).putExtra("dk", dk).putExtra("fade", fade);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
 
@@ -48,6 +61,8 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         String text = i == null ? "" : i.getStringExtra("text");
         boolean fajr = i != null && i.getBooleanExtra("fajr", false);
         String go = i == null ? "pray" : i.getStringExtra("go");
+        pk = i == null ? "" : i.getStringExtra("pk"); dk = i == null ? "" : i.getStringExtra("dk");
+        fade = i != null && i.getBooleanExtra("fade", false);
         foreground(build(title, text, go));
         play(Adhan.soundUri(this, fajr));
         return START_NOT_STICKY;
@@ -65,7 +80,9 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
             mp.prepare();
             am = (AudioManager) getSystemService(AUDIO_SERVICE);
             am.requestAudioFocus(this, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+            if (fade && !fellBack) { vol = 0.15f; mp.setVolume(vol, vol); }
             mp.start();
+            if (fade && !fellBack) h.postDelayed(ramp, 1500);
             h.postDelayed(cap, 6 * 60000L);
         } catch (Throwable t) { fallback(); }
     }
@@ -99,6 +116,8 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         b.setSmallIcon(icon).setContentTitle(title).setContentText(text).setContentIntent(Alarm.openApp(this, go, 91))
          .setDeleteIntent(stop).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
          .addAction(new Notification.Action(android.R.drawable.ic_lock_silent_mode, "⏹ إيقاف الأذان", stop));
+        if (pk != null && !pk.isEmpty() && dk != null && !dk.isEmpty())
+            b.addAction(new Notification.Action(android.R.drawable.checkbox_on_background, "✅ صليت", Alarm.doneIntent(this, pk, dk, 4343)));
         return b.build();
     }
 

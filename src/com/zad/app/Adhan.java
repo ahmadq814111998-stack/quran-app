@@ -146,6 +146,7 @@ public class Adhan {
             o.put("n", p(c).getString("adhanNName", "")); o.put("f", p(c).getString("adhanFName", ""));
             o.put("playing", AdhanService.playing());
             o.put("bat", batOk(c));
+            try { o.put("done", new org.json.JSONArray(c.getSharedPreferences("zad", 0).getString("done", "[]"))); } catch (Throwable ignored) {}
             return o.toString();
         } catch (Throwable t) { return "{}"; }
     }

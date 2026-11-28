@@ -13,13 +13,13 @@ async def main():
         r=await pg.evaluate('__r[__r.length-1]')
         from collections import Counter
         print('migrated', await pg.evaluate('JSON.stringify(zadTest.S.notif)'), 'reminders', len(r), Counter(x['kind'] for x in r))
-        print([ (x['title'],x.get('go')) for x in r if x['kind']=='note'][:8])
+        print([ (x.get('title',''),x.get('go')) for x in r if x['kind']=='note'][:8])
         await pg.evaluate("location.hash='notif'"); await pg.wait_for_timeout(300)
         await pg.screenshot(path='/home/claude/zad-work/shots/notif.png',full_page=True)
         await pg.click('[data-nm="a:2"]'); await pg.click('[data-dr="ashura"]'); await pg.wait_for_timeout(100)
         await pg.click('[data-ap="n"]'); await pg.wait_for_timeout(200); await pg.click('[data-at="f"]'); await pg.click('#batB')
         r=await pg.evaluate('__r[__r.length-1]')
-        print('after', await pg.evaluate('JSON.stringify(zadTest.S.notif)'), len(r), [x for x in r if 'عاشوراء' in x['title']][:1], await pg.evaluate('__a'))
+        print('after', await pg.evaluate('JSON.stringify(zadTest.S.notif)'), len(r), [x for x in r if 'عاشوراء' in x.get('title','')][:1], await pg.evaluate('__a'))
         # deep links
         await pg.evaluate("location.hash='fav/دعاء كميل'"); await pg.wait_for_timeout(900)
         print('deeplink', await pg.evaluate('location.hash'), await pg.inner_text('#v-text .ttl'))

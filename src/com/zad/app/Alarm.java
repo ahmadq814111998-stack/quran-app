@@ -35,18 +35,43 @@ public class Alarm extends BroadcastReceiver {
                     if (t > last && t <= now) fire(c, o);
                 }
                 sp.edit().putLong("last", now).apply();
+            } else if ("com.zad.app.DONE".equals(i.getAction())) {
+                done(c, i.getStringExtra("pk"), i.getStringExtra("dk"));
+                AdhanService.stop(c);
+                int nid = i.getIntExtra("nid", 0);
+                if (nid != 0) ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(nid);
+                android.widget.Toast.makeText(c, "✅ تقبّل الله", android.widget.Toast.LENGTH_SHORT).show();
             }
         } catch (Throwable ignored) {}
         schedule(c);
     }
 
+    /** «صليت ✓» from a notification → prefs "done" (JS merges it into its prayer log via adhanInfo().done). */
+    static void done(Context c, String pk, String dk) {
+        if (pk == null || dk == null) return;
+        try {
+            SharedPreferences sp = p(c);
+            JSONArray a = new JSONArray(sp.getString("done", "[]")), b = new JSONArray();
+            String v = pk + "|" + dk;
+            for (int k = Math.max(0, a.length() - 59); k < a.length(); k++) if (!v.equals(a.getString(k))) b.put(a.getString(k));
+            b.put(v);
+            sp.edit().putString("done", b.toString()).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    static PendingIntent doneIntent(Context c, String pk, String dk, int nid) {
+        Intent in = new Intent(c, Alarm.class).setAction("com.zad.app.DONE").putExtra("pk", pk).putExtra("dk", dk).putExtra("nid", nid);
+        return PendingIntent.getBroadcast(c, 5000 + nid, in, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
+    }
+
     static void fire(Context c, JSONObject o) {
         String kind = o.optString("kind", "note");
+        if ("time".equals(kind)) return; // widget-only item
         if ("adhan".equals(kind) && System.currentTimeMillis() - o.optLong("t") < 10 * 60000L) {
-            try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray")); return; }
+            try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray"), o.optString("pk", ""), o.optString("dk", ""), o.optBoolean("fade")); return; }
             catch (Throwable ignored) { kind = "prayer"; }
         }
-        notify(c, o.optInt("id"), o.optString("title"), o.optString("text"), "prayer".equals(kind) || "adhan".equals(kind) ? "prayer" : "remind", o.optString("go", ""));
+        notify(c, o.optInt("id"), o.optString("title"), o.optString("text"), "prayer".equals(kind) || "adhan".equals(kind) ? "prayer" : "remind", o.optString("go", ""), o.optString("pk", ""), o.optString("dk", ""));
     }
 
     public static void schedule(Context c) {
@@ -61,6 +86,7 @@ public class Alarm extends BroadcastReceiver {
             Intent in = new Intent(c, Alarm.class).setAction("com.zad.app.REMIND");
             PendingIntent pi = PendingIntent.getBroadcast(c, 0, in, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            try { Widget.update(c); } catch (Throwable ignored) {}
             if (next == Long.MAX_VALUE) { am.cancel(pi); return; }
             try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi); }
             catch (Throwable t) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi); }
@@ -80,13 +106,17 @@ public class Alarm extends BroadcastReceiver {
         nm.createNotificationChannel(new NotificationChannel("remind", "تذكير الأدعية والمناسبات", NotificationManager.IMPORTANCE_DEFAULT));
     }
 
-    public static void notify(Context c, int id, String title, String text, String channel, String go) {
+    public static void notify(Context c, int id, String title, String text, String channel, String go) { notify(c, id, title, text, channel, go, "", ""); }
+
+    public static void notify(Context c, int id, String title, String text, String channel, String go, String pk, String dk) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         channels(nm);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel) : new Notification.Builder(c);
         int icon = c.getResources().getIdentifier("ic_stat", "drawable", c.getPackageName());
         b.setSmallIcon(icon).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text))
          .setAutoCancel(true).setContentIntent(openApp(c, go, 1000 + id));
+        if (pk != null && !pk.isEmpty() && dk != null && !dk.isEmpty())
+            b.addAction(new Notification.Action(android.R.drawable.checkbox_on_background, "✅ صليت", doneIntent(c, pk, dk, id)));
         if (Build.VERSION.SDK_INT < 26) b.setDefaults(Notification.DEFAULT_ALL);
         nm.notify(id, b.build());
     }

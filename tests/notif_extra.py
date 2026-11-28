@@ -17,7 +17,7 @@ async def main():
         await pg.click('[data-dr="layl"]'); await pg.wait_for_timeout(100)
         await pg.select_option('[data-drl]','90'); await pg.wait_for_timeout(100)
         r=await pg.evaluate('__r[__r.length-1]')
-        T=lambda w:[x for x in r if w in x['title']]
+        T=lambda w:[x for x in r if w in x.get('title','')]
         print('adua',len(T('بعد أذان')),T('بعد أذان')[0]['go'],'layl',len(T('صلاة الليل')),T('صلاة الليل')[0]['text'],'ghusl',[x['t'] for x in T('غسل')][:1],'bid',len(T('البيض')),'imsak',len(T('الإمساك')))
         assert len(T('بعد أذان'))>=40 and len(T('صلاة الليل'))>=9 and T('غسل')
         ids=[x['id'] for x in r]; assert len(ids)==len(set(ids))
@@ -26,8 +26,8 @@ async def main():
         await pg.screenshot(path='/home/claude/zad-work/shots/adua.png')
         print('errs',errs); assert not errs
         pg,errs=await run(b,'2026-12-20T17:00:00+03:00')
-        r=await pg.evaluate('__r[__r.length-1]'); print('dec20 bid',[x['title'] for x in r if 'البيض' in x['title']])
+        r=await pg.evaluate('__r[__r.length-1]'); print('dec20 bid',[x.get('title','') for x in r if 'البيض' in x.get('title','')])
         pg,errs=await run(b,'2027-02-15T17:00:00+03:00')
-        r=await pg.evaluate('__r[__r.length-1]'); print('feb15 imsak',len([x for x in r if 'الإمساك' in x['title']]),'bid',len([x for x in r if 'البيض' in x['title']]))
+        r=await pg.evaluate('__r[__r.length-1]'); print('feb15 imsak',len([x for x in r if 'الإمساك' in x.get('title','')]),'bid',len([x for x in r if 'البيض' in x.get('title','')]))
         assert not errs; await b.close()
 asyncio.run(main())
