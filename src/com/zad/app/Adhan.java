@@ -145,6 +145,7 @@ public class Adhan {
             JSONObject o = new JSONObject();
             o.put("n", p(c).getString("adhanNName", "")); o.put("f", p(c).getString("adhanFName", ""));
             o.put("playing", AdhanService.playing());
+            o.put("bat", batOk(c));
             return o.toString();
         } catch (Throwable t) { return "{}"; }
     }
@@ -155,10 +156,23 @@ public class Adhan {
 
     public static void stop(Context c) { AdhanService.stop(c); }
 
+    public static boolean batOk(Context c) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 23) return true;
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            return pm.isIgnoringBatteryOptimizations(c.getPackageName());
+        } catch (Throwable t) { return false; }
+    }
+
+    /** Not yet exempt → system popup «السماح» for this app directly; already exempt → app info page. */
     public static void battery(Context c) {
-        try { c.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        Uri pkg = Uri.parse("package:" + c.getPackageName());
+        if (!batOk(c)) {
+            try { c.startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Throwable ignored) {}
+        }
+        try { c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         catch (Throwable t) {
-            try { c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) {}
+            try { c.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) {}
         }
     }
 

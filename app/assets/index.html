@@ -444,7 +444,7 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
   html+='<div class="card"><h2>🤲 تذكير الأدعية</h2>'+DREM.map(function(d){var tm=(d[0]==='ashura'||d[0]==='wird'||d[0]==='qsleep'||d[0]==='hifz')&&S.dr[d[0]]?' <input type="time" data-drt="'+d[0]+'" value="'+(S.drT[d[0]]||'08:00')+'" style="width:auto;padding:4px 8px">':'';
     if(d[0]==='layl'&&S.dr.layl)tm='<select data-drl="1" style="width:auto;padding:4px 8px">'+[30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+((+S.drT.layl||60)===m?' selected':'')+'>قبل الفجر '+ar(m)+' د</option>'}).join('')+'</select>';
     return '<div class="sw"><span>'+esc(d[1])+'<div class="mu">'+esc(d[2])+'</div></span><span style="display:flex;align-items:center;gap:6px">'+tm+'<button class="tg'+(S.dr[d[0]]?' on':'')+'" data-dr="'+d[0]+'"></button></span></div>'}).join('')+'</div>';
-  html+='<div class="card"><h2>🔋 عشان توصلك بوقتها</h2><div class="mu" style="line-height:1.8;margin-bottom:8px">بعض الجوالات توقف التنبيهات عشان توفّر البطارية. اختار «زاد» وخلّه «بدون قيود / غير محسّن».</div><button class="btn o" style="width:100%" id="batB">فتح إعدادات البطارية</button>'+
+  html+='<div class="card"><h2>🔋 عشان توصلك بوقتها</h2>'+(ai.bat?'<div style="font-weight:700;color:#2e7d32;margin-bottom:6px">✅ زاد مسموح له يشتغل بالخلفية</div><div class="mu" style="line-height:1.8;margin-bottom:8px">جوالات سامسونج: تأكد بعد إن «زاد» مو بقائمة «التطبيقات النائمة» (الإعدادات ← البطارية ← حدود استخدام الخلفية).</div><button class="btn o" style="width:100%" id="batB">فتح معلومات التطبيق</button>':'<div style="font-weight:700;color:#c62828;margin-bottom:6px">⚠️ البطارية ممكن توقف الأذان</div><div class="mu" style="line-height:1.8;margin-bottom:8px">اضغط الزر، بيطلع لك سؤال — اختار «السماح».</div><button class="btn" style="width:100%" id="batB">🔋 اسمح لزاد يشتغل بالخلفية</button>')+
     '<button class="btn o" style="width:100%;margin-top:8px" id="ntTest">🔔 جرّب إشعار الحين</button></div>';
   $('#v-notif').innerHTML=html;
 };
@@ -458,11 +458,11 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
   if(t.id==='adClr'&&NATIVE&&NATIVE.adhanClear){NATIVE.adhanClear('n');NATIVE.adhanClear('f');R.notif()}
   if(t.id==='ntRec'){S.notif.f=2;S.notif.d=2;S.notif.a=1;S.notif.m=2;S.notif.i=1;S.pre=10;DREM.forEach(function(d){S.dr[d[0]]=d[3]});save();if(NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();
     var ai2=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};if(NATIVE&&NATIVE.adhanDownload&&!ai2.n&&!ai2.f){NATIVE.adhanDownload(ADHLIB[0][3],ADHLIB[0][0],'b');toast('✓ انضبط — جاري تنزيل الأذان الشيعي…')}else toast('✓ انضبط الإعداد المقترح');
-    R.notif();if(NATIVE&&NATIVE.openBattery)setTimeout(function(){sheet('<div style="font-weight:700;margin-bottom:8px">🔋 آخر خطوة</div><div class="mu" style="line-height:1.8;margin-bottom:10px">خلّ «زاد» بدون قيود البطارية عشان الأذان يطلع بوقته، خصوصاً الفجر.</div><button class="btn" style="width:100%" id="batB2">فتح إعدادات البطارية</button>');$('#batB2').onclick=function(){closeSheet();NATIVE.openBattery()}},600);return}
+    R.notif();if(NATIVE&&NATIVE.openBattery&&!adhanInfo().bat)setTimeout(function(){sheet('<div style="font-weight:700;margin-bottom:8px">🔋 آخر خطوة</div><div class="mu" style="line-height:1.8;margin-bottom:10px">عشان الأذان يطلع بوقته، خصوصاً الفجر: اضغط الزر واختار «السماح».</div><button class="btn" style="width:100%" id="batB2">🔋 اسمح لزاد يشتغل بالخلفية</button>');$('#batB2').onclick=function(){closeSheet();NATIVE.openBattery()}},600);return}
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
   if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}var keep=schedule;var l=[{id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'}];try{NATIVE.setReminders(JSON.stringify(l))}catch(z){}setTimeout(schedule,9000);toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
 $('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}if(t.dataset.drl){S.drT.layl=+t.value;save();schedule()}});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&$('#v-notif').classList.contains('on'))try{R.notif()}catch(e){}if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
 
 /* ========== Quran (Tarteel-style: mushaf pages, per-ayah audio, recitation check, hifz, progress) ========== */
 var QR=[['Alafasy_128kbps','مشاري العفاسي'],['Minshawy_Murattal_128kbps','المنشاوي (مرتل)'],['Minshawy_Mujawwad_192kbps','المنشاوي (مجود)'],['Husary_128kbps','الحصري'],['Husary_Muallim_128kbps','الحصري (المعلم — للتعلم)'],['Abdul_Basit_Murattal_192kbps','عبد الباسط (مرتل)'],['Abdul_Basit_Mujawwad_128kbps','عبد الباسط (مجود)'],['Parhizgar_48kbps','شهريار پرهيزگار'],['Karim_Mansoori_40kbps','كريم منصوري'],['mahmoud_ali_al_banna_32kbps','محمود علي البنا'],['Mustafa_Ismail_48kbps','مصطفى إسماعيل']];
@@ -1303,7 +1303,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=23,APP_VN='2.12',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=24,APP_VN='2.13',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
