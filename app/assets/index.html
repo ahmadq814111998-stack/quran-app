@@ -703,22 +703,31 @@ function locate(){
 }
 
 
-/* ========== In-app update (version.json in the public repo quran-app) ========== */
-var APP_VC=5,APP_VN='1.4',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/version.json';
-var upd={st:'idle',info:null,err:''};
-function checkUpd(manual){if(upd.st==='busy')return;upd.st='busy';paintUpd();
-  fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.json()}).then(function(j){
-    upd.info=j;upd.st=(+j.versionCode>APP_VC)?'new':'ok';S.updAt=Date.now();save();paintUpd();if(manual&&upd.st==='ok')toast('عندك آخر نسخة ✅')
-  }).catch(function(e){upd.st='err';upd.err=String(e).slice(0,60);paintUpd();if(manual)toast('ما قدرت أتأكد — تأكد من الإنترنت')})}
-function updTxt(){if(upd.st==='busy')return 'جاري التأكد…';if(upd.st==='new')return 'في نسخة جديدة '+ar(upd.info.versionName)+' (عندك '+ar(APP_VN)+')';if(upd.st==='ok')return 'عندك آخر نسخة ('+ar(APP_VN)+') ✅';if(upd.st==='err')return 'ما قدرت أتأكد: '+upd.err;return 'نسختك '+ar(APP_VN)}
-function updCard(){return '<div class="card" id="updCard"><h2>🔄 تحديث التطبيق</h2><div style="font-weight:600;margin-bottom:8px">'+esc(updTxt())+'</div>'+
-  (upd.st==='new'?(upd.info.notes?'<div class="mu" style="margin-bottom:8px;line-height:1.8">'+esc(upd.info.notes)+'</div>':'')+'<button class="btn" style="width:100%" data-updgo="1">⬇️ حدّث الحين</button><div class="mu" style="margin-top:6px">بينزل الملف، افتحه واضغط «تثبيت». بياناتك ومحفوظاتك تبقى.</div>':'<button class="btn o" data-updchk="1">تأكد من التحديثات</button>')+'</div>'}
-function paintUpd(){var c=$('#updCard');if(c)c.outerHTML=updCard();var b=$('#updBanner');if(b)b.style.display=upd.st==='new'?'flex':'none';if(b&&upd.st==='new')b.querySelector('span').textContent='🔄 نسخة جديدة '+ar(upd.info.versionName)+' جاهزة'}
-function bannerHtml(){return '<div class="card" id="updBanner" style="display:'+(upd.st==='new'?'flex':'none')+';align-items:center;gap:8px;border:2px solid var(--gold)"><span style="flex:1;font-weight:700">'+(upd.st==='new'?'🔄 نسخة جديدة '+esc(ar(upd.info.versionName))+' جاهزة':'')+'</span><button class="btn" data-updgo="1" style="flex:none">حدّث</button></div>'}
+/* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
+var APP_VC=6,APP_VN='1.5',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var NUPD=!!(NATIVE&&NATIVE.updState);
+var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
+function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
+function updPoll(){clearTimeout(updPoll.t);updRead();paintUpd();if(['checking','downloading','installing'].indexOf(upd.state)>=0)updPoll.t=setTimeout(updPoll,400)}
+function checkUpd(manual){
+  if(NUPD){try{NATIVE.updCheck(!!manual)}catch(e){}updPoll.manual=manual;setTimeout(updPoll,150);return}
+  upd.state='checking';paintUpd();
+  fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 'HTTP '+r.status;return r.json()}).then(function(j){upd.name=j.versionName;upd.notes=j.notes||'';upd.apk=j.apk;upd.state=(+j.versionCode>APP_VC)?'available':'latest';paintUpd()}).catch(function(e){upd.state='error';upd.err=String(e);paintUpd()})}
+function updTxt(){var u=upd;switch(u.state){case 'checking':return 'جاري التأكد…';case 'available':return 'في تحديث جديد '+ar(u.name)+' (عندك '+ar(u.my)+')';case 'latest':return 'عندك آخر نسخة ('+ar(u.my)+') ✅';
+  case 'downloading':return 'جاري تنزيل التحديث… '+ar(u.progress)+'٪';case 'installing':return 'جاري التثبيت — اضغط «تحديث» أو «تثبيت» بالنافذة اللي تطلع';case 'error':return 'ما قدرت أكمل'+(u.err?': '+u.err:'')+' — تأكد من الإنترنت وحاول مرة ثانية';default:return 'نسختك '+ar(u.my)}}
+function updBtn(){var u=upd;if(u.state==='available')return '<button class="btn" style="width:100%" data-updgo="1">⬇️ حدّث الحين</button>'+(NUPD&&!u.canInstall?'<div class="mu" style="margin-top:6px">أول مرة بيطلب إذن «تثبيت تطبيقات»، فعّله وارجع اضغط «حدّث الحين» مرة ثانية.</div>':'<div class="mu" style="margin-top:6px">ينزل داخل التطبيق ويطلع لك زر التثبيت. بياناتك ومحفوظاتك تبقى.</div>');
+  if(u.state==='downloading')return '<div class="bar" style="height:10px"><i style="width:'+u.progress+'%"></i></div>';
+  if(u.state==='checking'||u.state==='installing')return '';return '<button class="btn o" data-updchk="1">🔄 تأكد من التحديثات</button>'}
+function updCard(){return '<div class="card" id="updCard"><h2>🔄 تحديث التطبيق</h2><div style="font-weight:600;margin-bottom:8px">'+esc(updTxt())+'</div>'+(upd.state==='available'&&upd.notes?'<div class="mu" style="margin-bottom:8px;line-height:1.8">'+esc(upd.notes)+'</div>':'')+updBtn()+'</div>'}
+function bannerHtml(){var on=['available','downloading','installing'].indexOf(upd.state)>=0;return '<div class="card" id="updBanner" style="display:'+(on?'block':'none')+';border:2px solid var(--gold)">'+(on?'<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:700">'+(upd.state==='available'?'🔄 في تحديث جديد '+esc(ar(upd.name)):esc(updTxt()))+'</span>'+(upd.state==='available'?'<button class="btn" data-updgo="1" style="flex:none">حدّث</button>':'')+'</div>'+(upd.state==='available'&&upd.notes?'<div class="mu" style="margin-top:6px">'+esc(upd.notes)+'</div>':'')+(upd.state==='downloading'?'<div class="bar" style="height:8px;margin-top:8px"><i style="width:'+upd.progress+'%"></i></div>':''):'')+'</div>'}
+var updLast='';
+function paintUpd(){var c=$('#updCard');if(c)c.outerHTML=updCard();var b=$('#updBanner');if(b)b.outerHTML=bannerHtml();
+  if(updPoll.manual&&upd.state!==updLast&&(upd.state==='latest'||upd.state==='error')){toast(upd.state==='latest'?'عندك آخر نسخة ✅':'ما قدرت أتأكد — تأكد من الإنترنت');updPoll.manual=false}updLast=upd.state}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-updgo],[data-updchk]');if(!el)return;e.preventDefault();
   if(el.hasAttribute('data-updchk')){checkUpd(true);return}
-  if(upd.info&&upd.info.apk){toast('جاري التنزيل…');location.href=upd.info.apk}});
-function autoUpd(){if(!S.updAt||Date.now()-S.updAt>36e5||upd.st==='idle')checkUpd(false)}
+  if(NUPD){try{NATIVE.updInstall()}catch(x){}setTimeout(updPoll,200);return}
+  if(upd.apk){toast('جاري التنزيل…');location.href=upd.apk}});
+function autoUpd(){checkUpd(false)}
 
 /* ========== Boot ========== */
 applyTheme();
