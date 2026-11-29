@@ -883,12 +883,12 @@ function qSettings(){
    '<div class="sw"><span>تكرار كل آية</span><select id="qsRep" style="width:auto">'+[1,2,3,5,10,0].map(function(n){return '<option value="'+n+'"'+(S.q.rep==n?' selected':'')+'>'+(n?ar(n)+(n===1?' مرة':' مرات'):'بلا توقف ∞')+'</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>سرعة التلاوة</span><select id="qsSpd" style="width:auto">'+[0.75,1,1.25,1.5].map(function(n){return '<option value="'+n+'"'+(S.q.spd==n?' selected':'')+'>'+ar(n)+'×</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>حجم الخط</span><span><button class="small" data-fs="-1">ـأ</button> <button class="small" data-fs="1">أ+</button></span></div>'+
-   '<div class="sw"><span>🎙️ دقة تصحيح التسميع</span><select id="qsStr" style="width:auto">'+[[1,'متساهل'],[2,'عادي'],[3,'دقيق']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.strict||2)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="sw"><span>🎙️ دقة تصحيح التسميع</span><select id="qsStr" style="width:auto">'+[[1,'متساهل'],[2,'عادي — أي كلمة تطوفها غلط'],[3,'دقيق — لازم نطق الكلمة بالضبط']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.strict||2)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>🎨 ألوان التجويد</span><button class="tg'+(S.q.tj?' on':'')+'" id="qsTj"></button></div>'+
    '<div class="sw"><span>التسميع المتواصل (يكمل يسمعك بعد كل مقطع)</span><button class="tg'+(S.q.auto?' on':'')+'" id="qsAuto"></button></div>'+
    '<button class="btn o" style="width:100%;margin-top:10px" id="qsDl">⬇️ تحميل التلاوة للاستماع بدون نت</button><button class="btn o" style="width:100%;margin-top:8px" id="qsKh">بدء ختمة جديدة</button><button class="btn" style="width:100%;margin-top:8px" data-sheet-close="1">تم</button>');
   var sh=$('#sheet');
-  sh.addEventListener('change',function(e){var t=e.target;if(t.id==='qsRec'){S.q.rec=t.value;PL.rk=null}if(t.id==='qsRep')S.q.rep=+t.value;if(t.id==='qsStr'){S.q.strict=+t.value;SIM=SIMS[S.q.strict]||0.6}if(t.id==='qsSpd'){S.q.spd=+t.value;$('#aud').playbackRate=S.q.spd;if(NAUD&&PL.on)try{NATIVE.qCtl('spd:'+S.q.spd)}catch(x){}}save()});
+  sh.addEventListener('change',function(e){var t=e.target;if(t.id==='qsRec'){S.q.rec=t.value;PL.rk=null}if(t.id==='qsRep')S.q.rep=+t.value;if(t.id==='qsStr'){S.q.strict=+t.value;SIM=SIMS[S.q.strict]||0.75}if(t.id==='qsSpd'){S.q.spd=+t.value;$('#aud').playbackRate=S.q.spd;if(NAUD&&PL.on)try{NATIVE.qCtl('spd:'+S.q.spd)}catch(x){}}save()});
   sh.addEventListener('click',function(e){var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs)}
     if(e.target.id==='qsDl'){closeSheet();dlSheet();return}
     if(e.target.id==='qsTj'){S.q.tj=S.q.tj?0:1;save();e.target.classList.toggle('on');if($('#v-page').classList.contains('on'))renderPage();return}
@@ -962,13 +962,18 @@ var RC={on:false,s:0,a:0,w:0,res:{},busy:false};
 function qn(w){return w.replace(/ٰ/g,'ا').replace(/[ؐ-ًؚ-ٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^ء-ي]/g,'')}
 function lev(a,b){if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var d=[];for(var j=0;j<=n;j++)d[j]=j;for(var i=1;i<=m;i++){var pr=d[0];d[0]=i;for(var j2=1;j2<=n;j2++){var t=d[j2];d[j2]=Math.min(d[j2]+1,d[j2-1]+1,pr+(a[i-1]===b[j2-1]?0:1));pr=t}}return d[n]}
 function rasm(w){return w.replace(/^ال/,'').replace(/[اويه]/g,'')}
+/* only extra/missing long-vowel letters (ا و ي ه) between the two = Uthmani vs normal spelling (الصلوة/الصلاة، يأيها/يا أيها) — a CHANGED letter (قال/قيل) is not */
+function insOnly(a,b){if(a.length>b.length){var t=a;a=b;b=t}var i=0;for(var j=0;j<b.length;j++){if(i<a.length&&a[i]===b[j])i++;else if('اويه'.indexOf(b[j])<0)return false}return i===a.length}
 function sim(a,b,plain){if(!a||!b)return 0;if(a===b)return 1;var a2=a.replace(/ا/g,''),b2=b.replace(/ا/g,'');if(a2===b2)return .95;
-  var r1=S.q.strict===3||plain?'':rasm(a),r2=S.q.strict===3||plain?'':rasm(b);if(r1&&r1===r2)return .9; // Uthmani vs normal spelling (الصلوة/الصلاة، يأيها/يا أيها)
-  var v=1-lev(a2,b2)/Math.max(a2.length,b2.length);if(r1&&r2){var v2=1-lev(r1,r2)/Math.max(r1.length,r2.length);if(Math.max(r1.length,r2.length)>=3)v=Math.max(v,v2-0.05)}return v}
-var SIMS={1:0.5,2:0.6,3:0.72};var SIM=SIMS[S.q.strict||2]||0.6;
+  var lv=S.q.strict||2;
+  if(lv<3&&!plain&&insOnly(a,b))return .9;
+  if(lv===1&&!plain){var r1=rasm(a),r2=rasm(b);if(r1&&r1===r2)return .9}
+  var v=1-lev(a2,b2)/Math.max(a2.length,b2.length);
+  if(lv===1&&!plain){var r3=rasm(a),r4=rasm(b);if(r3&&r4&&Math.max(r3.length,r4.length)>=3)v=Math.max(v,1-lev(r3,r4)/Math.max(r3.length,r4.length)-0.05)}return v}
+var SIMS={1:0.55,2:0.75,3:0.9};var SIM=SIMS[S.q.strict||2]||0.75;
 function align(T,Rw){var n=T.length,m=Rw.length,D=[],B=[],i,j;
   for(i=0;i<=m;i++){D[i]=[];B[i]=[];for(j=0;j<=n;j++){D[i][j]=-1e9}}
-  D[0][0]=0;for(j=1;j<=Math.min(n,8);j++){D[0][j]=-0.3*j;B[0][j]='t'} // may start a few words later (e.g. skip basmala)
+  D[0][0]=0;for(j=1;j<=Math.min(n,8);j++){D[0][j]=-0.6*j;B[0][j]='t'} // may start a few words later (e.g. skip basmala)
   for(i=1;i<=m;i++){D[i][0]=D[i-1][0]-0.5;B[i][0]='r'}
   for(i=1;i<=m;i++)for(j=1;j<=n;j++){var best=-1e9,bk='';
     var sm=sim(Rw[i-1],T[j-1]);var v=D[i-1][j-1]+(sm>=SIM?2:-1);if(v>best){best=v;bk=sm>=SIM?'m':'x'}
@@ -979,7 +984,7 @@ function align(T,Rw){var n=T.length,m=Rw.length,D=[],B=[],i,j;
     D[i][j]=best;B[i][j]=bk}
   var bj=0,bv=-1e9;for(j=0;j<=n;j++)if(D[m][j]>bv){bv=D[m][j];bj=j}
   var st=new Array(n).fill(0),hw=new Array(n),ok=0;i=m;j=bj;
-  while(i>0||j>0){var b=B[i][j];if(!b)break;if(b==='m'){st[j-1]=1;ok++;i--;j--}else if(b==='M'){st[j-1]=1;ok++;i-=2;j--}else if(b==='S'){st[j-1]=1;st[j-2]=1;ok+=2;i--;j-=2}else if(b==='x'){st[j-1]=2;hw[j-1]=Rw[i-1];i--;j--}else if(b==='t'){st[j-1]=(j<=bj&&i>0)?(T[j-1].length<=2?0:2):st[j-1];j--}else{i--}}
+  while(i>0||j>0){var b=B[i][j];if(!b)break;if(b==='m'){st[j-1]=1;ok++;i--;j--}else if(b==='M'){st[j-1]=1;ok++;i-=2;j--}else if(b==='S'){st[j-1]=1;st[j-2]=1;ok+=2;i--;j-=2}else if(b==='x'){st[j-1]=2;hw[j-1]=Rw[i-1];i--;j--}else if(b==='t'){st[j-1]=(j<=bj&&(i>0||(S.q.strict||2)>=2&&ok>0))?(T[j-1].length<=2&&S.q.strict===1?0:2):st[j-1];j--}else{i--}}
   // recogniser kept going past the last matched word but said something else → that next word was misread
   var ti=m;while(ti>0&&B[ti][bj]==='r')ti--;if(m-ti>=1&&bj<n&&ok>0&&sim(Rw[ti],T[bj])<SIM){st[bj]=2;hw[bj]=Rw[ti];bj++}
   return {st:st,hw:hw,end:bj,ok:ok,score:bv}}
@@ -1033,10 +1038,11 @@ window.onSpeechErr=function(code){RC.busy=false;if(!RC.on)return;code=+code;
 window.onSpeech=function(txt){RC.busy=false;if(!RC.on)return;clearPart();
   if(txt==='ERR'){toast('ما لقيت خدمة التعرف على الصوت — ثبّت تطبيق Google');stopRec();return}
   if(!txt){if(RC.dialog){toast('ما سمعتك — اضغط 🎙️ وحاول مرة ثانية');stopRec()}else window.onSpeechErr(7);return}
-  var tg=targetFrom(RC.s,RC.a,RC.w),best=null,alls=[];
-  String(txt).split('\u0001').forEach(function(alt){var Rw=alt.split(/\s+/).map(qn).filter(Boolean);if(!Rw.length)return;var r=align(tg.T,Rw);alls.push(r);if(!best||r.ok>best.ok||(r.ok===best.ok&&r.score>best.score))best=r});
-  // a word the recogniser got right in any of its guesses counts as correct
-  if(best)alls.forEach(function(r){if(r===best)return;for(var q=0;q<best.end;q++)if(best.st[q]===2&&r.st[q]===1){best.st[q]=1;best.ok++}});
+  var tg=targetFrom(RC.s,RC.a,RC.w),best=null,alls=[],lv=S.q.strict||2;
+  // دقيق: only the recogniser's first (most likely) hearing; عادي: its first 2; متساهل: all of them
+  String(txt).split('\u0001').slice(0,lv===3?1:lv===2?2:9).forEach(function(alt){var Rw=alt.split(/\s+/).map(qn).filter(Boolean);if(!Rw.length)return;var r=align(tg.T,Rw);alls.push(r);if(!best||r.ok>best.ok||(r.ok===best.ok&&r.score>best.score))best=r});
+  // متساهل only: a word the recogniser got right in any of its guesses counts as correct
+  if(best&&lv===1)alls.forEach(function(r){if(r===best)return;for(var q=0;q<best.end;q++)if(best.st[q]===2&&r.st[q]===1){best.st[q]=1;best.ok++}});
   if(!best||best.ok===0){RC.quiet++;recStat('🤔 ما طابق — اقرأ من '+recWhere());if(RC.quiet<=8&&!RC.dialog){setTimeout(listenNow,300)}else{toast('ما طابق القراءة — تأكد إنك تقرأ من الآية المحددة');stopRec(true)}return}
   RC.quiet=0;RC.fails=0;
   var errs=0,touched={};
@@ -1353,7 +1359,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=33,APP_VN='2.22',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=34,APP_VN='2.23',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
