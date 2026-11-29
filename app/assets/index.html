@@ -532,7 +532,7 @@ R.quran=function(){
     el.innerHTML=html;
   }).catch(function(){el.innerHTML='<div class="empty">تعذر تحميل المصحف</div>'});
 };
-function surahList(f){var q=normAr(f||''),qn=q.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});return QURAN.map(function(s,i){return [s,i]}).filter(function(x){return !q||normAr(x[0][0]).indexOf(q)>=0||String(x[1]+1)===qn}).map(function(x){var s=x[0],i=x[1],h=hzCount(i+1);return '<div class="li" data-href="p/'+pageOf(i+1,1)+'/'+(i+1)+':1"><div class="num">'+ar(i+1)+'</div><div class="t"><b style="font-family:Amiri;font-size:19px">'+esc(s[0])+'</b><div class="s">'+(s[1]==='m'?'مكية':'مدنية')+' · '+ar(s[2].length)+' آية · صفحة '+ar(pageOf(i+1,1))+(h?' · 🧠 '+ar(h):'')+'</div></div></div>'}).join('')||'<div class="empty">لا توجد نتائج</div>'}
+function surahList(f){var q=normAr(f||''),qn=q.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});return QURAN.map(function(s,i){return [s,i]}).filter(function(x){return !q||normAr(x[0][0]).indexOf(q)>=0||String(x[1]+1)===qn}).map(function(x){var s=x[0],i=x[1],h=hzCount(i+1);return '<div class="li" data-href="p/'+pageOf(i+1,1)+'/'+(i+1)+':1"><div class="num">'+ar(i+1)+'</div><div class="t"><b style="font-family:Amiri;font-size:19px">'+esc(s[0])+'</b><div class="s">'+(MADANI[i+1]?'مدنية':'مكية')+' · '+ar(s[2].length)+' آية · صفحة '+ar(pageOf(i+1,1))+(h?' · 🧠 '+ar(h):'')+'</div></div></div>'}).join('')||'<div class="empty">لا توجد نتائج</div>'}
 $('#v-quran').addEventListener('click',function(e){var t=e.target.closest('[data-qt]');if(t){qTab=t.dataset.qt;R.quran();return}
   var ih=e.target.closest('[data-ih]');if(ih){ihAct(ih.dataset.ih);return}var ihj=e.target.closest('[data-ihj]');if(ihj){ihAct('j'+ihj.dataset.ihj);return}
   var g=e.target.closest('[data-goal]');if(g){S.q.goal=+g.dataset.goal;save();R.quran();return}
@@ -822,7 +822,7 @@ function renderPage(){
   $('#htitle').textContent='سورة '+QURAN[f[0]-1][0];
   var html='<div class="mhead"><span>الجزء '+ar(juzOf(f[0],f[1]))+'</span><span>'+esc(hizbLbl(f[0],f[1]))+'</span></div><div class="mushaf'+(S.q.hide?' hide':'')+'" id="mus">';
   list.forEach(function(x){var s=x[0],a=x[1],k=s+':'+a;
-    if(a===1){html+='<div class="shead">سورة '+esc(QURAN[s-1][0])+'<small>'+(QURAN[s-1][1]==='m'?'مكية':'مدنية')+' · '+ar(QURAN[s-1][2].length)+' آية</small></div>';if(QFADL[s])html+='<div class="fadl" data-fadl="'+s+'"><b>✨ فضل السورة:</b> '+esc(QFADL[s][1].replace(/[\u064B-\u0652]/g,'').slice(0,70))+'… <b>اقرأ</b></div>';if(s!==1&&s!==9)html+='<div class="basm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'}
+    if(a===1){html+='<div class="shead">سورة '+esc(QURAN[s-1][0])+'<small>'+(MADANI[s]?'مدنية':'مكية')+' · '+ar(QURAN[s-1][2].length)+' آية</small></div>';if(QFADL[s])html+='<div class="fadl" data-fadl="'+s+'"><b>✨ فضل السورة:</b> '+esc(QFADL[s][1].replace(/[\u064B-\u0652]/g,'').slice(0,70))+'… <b>اقرأ</b></div>';if(s!==1&&s!==9)html+='<div class="basm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>'}
     var sjt=sjType(k);
     var res=RC.res[k]||[],tjw=S.q.tj&&window.TJ?tjWords(s,a):null;
     html+='<span class="a'+(PG.sel===k?' sel':'')+(PL.k===k&&PL.on?' play':'')+(S.q.hz[k]?' hz':'')+'" data-k="'+k+'">'+wordsOf(QURAN[s-1][2][a-1]).map(function(w,i){return '<span class="w'+(res[i]===1?' ok':res[i]===2?' er':'')+'" data-i="'+i+'">'+(tjw?tjw[i]:esc(w))+'</span>'}).join(' ')+'</span><span class="an">﴿'+ar(a)+'﴾</span>'+(sjt==='w'?'<span class="sjm w" data-sj="w">۩ سجدة واجبة</span>':sjt==='m'?'<span class="sjm" data-sj="m">۩</span>':'')+' ';
@@ -865,7 +865,7 @@ function sheet(html){closeSheet();var d=document.createElement('div');d.id='shee
 function closeSheet(){var s=$('#sheet');if(s)s.remove()}
 function ayahSheet(k){var x=k.split(':'),s=+x[0],a=+x[1],bm=S.q.bm.some(function(b){return b.s===s&&b.a===a});
   sheet('<div style="font-weight:700;margin-bottom:10px">سورة '+esc(QURAN[s-1][0])+' — آية '+ar(a)+'</div><div class="grid3">'+
-   '<button class="tile" data-as="play"><i>▶︎</i>استمع من هنا</button><button class="tile" data-as="rep"><i>🔂</i>كرر الآية</button><button class="tile" data-as="rng"><i>🔁</i>كرر مقطع</button><button class="tile" data-as="rec"><i>🎙️</i>سمّع من هنا</button>'+
+   '<button class="tile" data-as="play"><i>▶︎</i>استمع من هنا</button><button class="tile" data-as="rep"><i>🔂</i>كرر الآية</button><button class="tile" data-as="rng"><i>🎧</i>من آية إلى آية</button><button class="tile" data-as="rec"><i>🎙️</i>سمّع من هنا</button>'+
    '<button class="tile" data-as="bm"><i>🔖</i>'+(bm?'شيل العلامة':'علامة')+'</button><button class="tile" data-as="hz"><i>'+(S.q.hz[k]?'↩️':'🧠')+'</i>'+(S.q.hz[k]?'مو محفوظة':'حفظتها')+'</button><button class="tile" data-as="clr"><i>🧹</i>امسح التصحيح</button><button class="tile" data-as="taf"><i>📚</i>التفسير</button><button class="tile" data-as="img"><i>🖼️</i>صورة للمشاركة</button></div>');
   $('#sheet').addEventListener('click',function(e){var b=e.target.closest('[data-as]');if(!b)return;var o=b.dataset.as;closeSheet();
     if(o==='play')startPlay(s,a);
@@ -936,18 +936,24 @@ $('#aud').addEventListener('error',function(){if(PL.on&&!NAUD){toast('تعذر �
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&NAUD){syncPlay();if($('#v-page').classList.contains('on')){paintBar();if(PL.on)showAyah(PL.s,PL.a)}}});
 
 /* range repeat sheet (for hifz) */
-function rangeSheet(s,a){var n=QURAN[s-1][2].length,def=Math.min(n,a+4);
+function rangeSheet(s,a){var n=QURAN[s-1][2].length;
   function opts(arr,cur){return arr.map(function(x){return '<option value="'+x[0]+'"'+(x[0]==cur?' selected':'')+'>'+x[1]+'</option>'}).join('')}
-  var to=[];for(var i=a;i<=n;i++)to.push([i,'آية '+ar(i)]);
-  sheet('<div style="font-weight:700;margin-bottom:8px">🔁 تكرار مقطع — سورة '+esc(QURAN[s-1][0])+'</div>'+
-   '<div class="sw"><span>من</span><b>آية '+ar(a)+'</b></div>'+
-   '<div class="sw"><span>إلى</span><select id="rgTo" style="width:auto">'+opts(to,def)+'</select></div>'+
-   '<div class="sw"><span>تكرار المقطع كامل</span><select id="rgRR" style="width:auto">'+opts([[1,'مرة'],[2,'مرتين'],[3,'٣ مرات'],[5,'٥ مرات'],[10,'١٠ مرات'],[0,'بلا توقف ∞']],S.q.rgRR||3)+'</select></div>'+
-   '<div class="sw"><span>تكرار كل آية</span><select id="rgRep" style="width:auto">'+opts([[1,'مرة'],[2,'مرتين'],[3,'٣ مرات'],[5,'٥ مرات']],S.q.rgRep||1)+'</select></div>'+
-   '<div class="sw"><span>وقفة بعد كل مرة (تردد وراه)</span><select id="rgGap" style="width:auto">'+opts([[0,'بدون'],[3,'٣ ثواني'],[5,'٥ ثواني'],[10,'١٠ ثواني'],[20,'٢٠ ثانية']],S.q.rgGap||0)+'</select></div>'+
-   '<button class="btn" style="width:100%;margin-top:12px" id="rgGo">▶︎ ابدأ التكرار</button>');
-  $('#rgGo').onclick=function(){var e=+$('#rgTo').value,rr=+$('#rgRR').value,rp=+$('#rgRep').value,g=+$('#rgGap').value;S.q.rgRR=rr;S.q.rgRep=rp;S.q.rgGap=g;save();closeSheet();
-    startPlay(s,a,{es:s,ea:e,rep:rp,rr:rr,gap:g});toast('🔁 من آية '+ar(a)+' إلى '+ar(e)+(rr?' × '+ar(rr):' بلا توقف'))}}
+  function ayOpts(sr,from,cur){var o=[];for(var i=from;i<=QURAN[sr-1][2].length;i++)o.push([i,'آية '+ar(i)]);return opts(o,cur)}
+  var su=[];for(var i=s;i<=114;i++)su.push([i,ar(i)+'. '+QURAN[i-1][0]]);
+  sheet('<div style="font-weight:700;margin-bottom:8px">🎧 اسمع من آية إلى آية</div>'+
+   '<div class="sw"><span>من</span><span class="mu">سورة '+esc(QURAN[s-1][0])+' &nbsp;<select id="rgFr" style="width:auto">'+ayOpts(s,1,a)+'</select></span></div>'+
+   '<div class="sw"><span>إلى</span><span style="display:flex;gap:6px"><select id="rgTs" style="width:auto;max-width:150px">'+opts(su,s)+'</select><select id="rgTo" style="width:auto">'+ayOpts(s,a,Math.min(n,a+9))+'</select></span></div>'+
+   '<div class="chips" style="margin:6px 0"><button class="chip" data-rq="5">+٥ آيات</button><button class="chip" data-rq="10">+١٠</button><button class="chip" data-rq="end">لين آخر السورة</button><button class="chip" data-rq="page">لين آخر الصفحة</button></div>'+
+   '<div class="sw"><span>تكرار المقطع كامل</span><select id="rgRR" style="width:auto">'+opts([[1,'مرة وحدة'],[2,'مرتين'],[3,'٣ مرات'],[5,'٥ مرات'],[10,'١٠ مرات'],[0,'بلا توقف ∞']],S.q.rgRR2||1)+'</select></div>'+
+   '<div class="sw"><span>تكرار كل آية</span><select id="rgRep" style="width:auto">'+opts([[1,'مرة'],[2,'مرتين'],[3,'٣ مرات'],[5,'٥ مرات']],S.q.rgRep2||1)+'</select></div>'+
+   '<div class="sw"><span>وقفة بعد كل آية (تردد وراه)</span><select id="rgGap" style="width:auto">'+opts([[0,'بدون'],[3,'٣ ثواني'],[5,'٥ ثواني'],[10,'١٠ ثواني'],[20,'٢٠ ثانية']],S.q.rgGap||0)+'</select></div>'+
+   '<button class="btn" style="width:100%;margin-top:12px" id="rgGo">▶︎ شغّل</button>');
+  function fixTo(keep){var fr=+$('#rgFr').value,ts=+$('#rgTs').value,cur=keep||+$('#rgTo').value,mn=ts===s?fr:1,mx=QURAN[ts-1][2].length;$('#rgTo').innerHTML=ayOpts(ts,mn,Math.max(mn,Math.min(mx,cur)))}
+  $('#rgFr').onchange=function(){fixTo()};$('#rgTs').onchange=function(){fixTo($('#rgTs').value==s?0:1)};
+  $('#sheet').querySelectorAll('[data-rq]').forEach(function(c){c.onclick=function(){var fr=+$('#rgFr').value,q=c.dataset.rq;$('#rgTs').value=s;
+    var to=q==='end'?n:q==='page'?(function(){var pg=pageOf(s,fr),e=fr;while(e<n&&pageOf(s,e+1)===pg)e++;return e})():Math.min(n,fr+(+q)-1);fixTo(to)}});
+  $('#rgGo').onclick=function(){var fr=+$('#rgFr').value,es=+$('#rgTs').value,e=+$('#rgTo').value,rr=+$('#rgRR').value,rp=+$('#rgRep').value,g=+$('#rgGap').value;S.q.rgRR2=rr;S.q.rgRep2=rp;S.q.rgGap=g;save();closeSheet();
+    startPlay(s,fr,{es:es,ea:e,rep:rp,rr:rr,gap:g});toast('🎧 من '+QURAN[s-1][0]+' '+ar(fr)+' إلى '+(es!==s?QURAN[es-1][0]+' ':'')+ar(e)+(rr===1?'':rr?' × '+ar(rr):' بلا توقف'))}}
 function sleepSheet(){sheet('<div style="font-weight:700;margin-bottom:10px">⏲ مؤقت النوم</div><div class="mu" style="margin-bottom:10px">التلاوة توقف بروحها بعد:</div><div class="chips">'+SLEEPS.map(function(x){return '<button class="chip'+(S.q.sleep===x[0]?' on':'')+'" data-slp="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>');
   $('#sheet').addEventListener('click',function(e){var b=e.target.closest('[data-slp]');if(!b)return;setSleep(+b.dataset.slp);closeSheet();toast(+b.dataset.slp?'⏲ '+b.textContent:'انلغى مؤقت النوم')})}
 
@@ -1241,6 +1247,7 @@ R.more=function(){
 };
 
 /* ========== Qibla ========== */
+var MADANI={};[2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110].forEach(function(n){MADANI[n]=1});
 var KA={lat:21.4225,lng:39.8262};
 function qiblaDir(lat,lng){var p1=lat*D2R,p2=KA.lat*D2R,dl=(KA.lng-lng)*D2R;var y=Math.sin(dl),x=Math.cos(p1)*Math.tan(p2)-Math.sin(p1)*Math.cos(dl);return fix(Math.atan2(y,x)/D2R,360)}
 function distKm(lat,lng){var R6=6371,dp=(KA.lat-lat)*D2R,dl=(KA.lng-lng)*D2R,a=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(lat*D2R)*Math.cos(KA.lat*D2R)*Math.sin(dl/2)*Math.sin(dl/2);return Math.round(R6*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)))}
@@ -1346,7 +1353,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=32,APP_VN='2.21',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=33,APP_VN='2.22',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
