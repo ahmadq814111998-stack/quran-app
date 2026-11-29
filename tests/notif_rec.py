@@ -16,6 +16,6 @@ async def main():
         await pg.click('#batB2'); await pg.wait_for_timeout(100)
         kinds=[x['kind'] for x in (await pg.evaluate('__r[__r.length-1]'))]
         print(S, await pg.evaluate('__a'), kinds.count('adhan'), kinds.count('prayer'))
-        assert S=='[{"f":2,"d":2,"a":1,"m":2,"i":1},10,1,0]', S
+        assert S=='[{"f":2,"d":2,"a":1,"m":2,"i":1},10,1,1]', S  # user's own ashura stays on
         print('errs',errs); assert not errs; await b.close()
 asyncio.run(main())

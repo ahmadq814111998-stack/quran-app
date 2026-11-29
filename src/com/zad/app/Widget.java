@@ -87,7 +87,7 @@ public class Widget extends AppWidgetProvider {
         if (o != null && o.optString("v").contains(pk)) return true;
         String seen = o == null ? "" : "," + o.optString("ns") + ",";
         // a native «صليت» counts unless the app already merged it (then the app's own log decides, so un-ticking in the app sticks)
-        try { JSONArray d = new JSONArray(Alarm.p(c).getString("done", "[]")); for (int k = 0; k < d.length(); k++) if ((pk + "|" + dk).equals(d.optString(k)) && !seen.contains("," + pk + "|" + dk + ",")) return true; } catch (Throwable ignored) {}
+        try { JSONArray d = new JSONArray(Alarm.p(c).getString("done", "[]")); for (int k = 0; k < d.length(); k++) { String e = d.optString(k); if ((e + "|").startsWith(pk + "|" + dk + "|") && !seen.contains("," + e + ",")) return true; } } catch (Throwable ignored) {}
         return false;
     }
 

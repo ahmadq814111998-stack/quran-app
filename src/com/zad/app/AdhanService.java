@@ -63,6 +63,7 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         String go = i == null ? "pray" : i.getStringExtra("go");
         pk = i == null ? "" : i.getStringExtra("pk"); dk = i == null ? "" : i.getStringExtra("dk");
         fade = i != null && i.getBooleanExtra("fade", false);
+        nTitle = title; nText = text; nGo = go;
         foreground(build(title, text, go));
         play(Adhan.soundUri(this, fajr));
         return START_NOT_STICKY;
@@ -102,6 +103,9 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         if (f == AudioManager.AUDIOFOCUS_LOSS || f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stopAll();
     }
 
+    String nTitle, nText, nGo;
+    boolean ended;
+
     Notification build(String title, String text, String go) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
@@ -114,8 +118,9 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         int icon = getResources().getIdentifier("ic_stat", "drawable", getPackageName());
         PendingIntent stop = PendingIntent.getService(this, 90, new Intent(this, AdhanService.class).setAction("stop"), PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
         b.setSmallIcon(icon).setContentTitle(title).setContentText(text).setContentIntent(Alarm.openApp(this, go, 91))
-         .setDeleteIntent(stop).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
-         .addAction(new Notification.Action(android.R.drawable.ic_lock_silent_mode, "⏹ إيقاف الأذان", stop));
+         .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOnlyAlertOnce(true);
+        if (!ended) b.setDeleteIntent(stop).addAction(new Notification.Action(android.R.drawable.ic_lock_silent_mode, "⏹ إيقاف الأذان", stop));
+        else b.setAutoCancel(true);
         if (pk != null && !pk.isEmpty() && dk != null && !dk.isEmpty())
             b.addAction(new Notification.Action(android.R.drawable.checkbox_on_background, "✅ صليت", Alarm.doneIntent(this, pk, dk, 4343)));
         return b.build();
@@ -138,7 +143,9 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         try {
             if (Build.VERSION.SDK_INT >= 24) stopForeground(Service.STOP_FOREGROUND_DETACH); else stopForeground(false);
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            nm.cancel(4343);
+            // keep a silent copy with «✅ صليت» (without the stop button) so the prayer can still be logged
+            if (nTitle != null && pk != null && !pk.isEmpty() && !Alarm.isDone(this, pk, dk)) { ended = true; nm.notify(4343, build(nTitle, nText, nGo)); }
+            else nm.cancel(4343);
         } catch (Throwable ignored) {}
         inst = null;
         stopSelf();

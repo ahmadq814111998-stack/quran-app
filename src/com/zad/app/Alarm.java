@@ -68,11 +68,14 @@ public class Alarm extends BroadcastReceiver {
         try {
             SharedPreferences sp = p(c);
             JSONArray a = new JSONArray(sp.getString("done", "[]")), b = new JSONArray();
-            String v = pk + "|" + dk;
-            for (int k = Math.max(0, a.length() - 59); k < a.length(); k++) if (!v.equals(a.getString(k))) b.put(a.getString(k));
-            b.put(v);
+            for (int k = Math.max(0, a.length() - 59); k < a.length(); k++) b.put(a.getString(k));
+            b.put(pk + "|" + dk + "|" + System.currentTimeMillis()); // unique per tap, so a re-tick after un-ticking in the app is seen
             sp.edit().putString("done", b.toString()).apply();
         } catch (Throwable ignored) {}
+    }
+
+    static boolean isDone(Context c, String pk, String dk) {
+        try { return Widget.prayed(c, new JSONArray(p(c).getString("rem", "[]")), pk); } catch (Throwable t) { return false; }
     }
 
     static PendingIntent doneIntent(Context c, String pk, String dk, int nid) {

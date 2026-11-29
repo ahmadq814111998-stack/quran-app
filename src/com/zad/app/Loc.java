@@ -29,8 +29,8 @@ public class Loc {
     }
 
     static void send(Location l, boolean fin) {
-        if (l == null) { if (fin) AudioService.js("window.onLoc&&onLoc(0,0,-1,1)"); return; }
-        AudioService.js("window.onLoc&&onLoc(" + l.getLatitude() + "," + l.getLongitude() + "," + Math.round(l.hasAccuracy() ? l.getAccuracy() : 9999) + "," + (fin ? 1 : 0) + ")");
+        if (l == null) { if (fin) AudioService.js("window.onLoc&&onLoc(0,0," + (fine ? -1 : -3) + ",1)"); return; }
+        AudioService.js("window.onLoc&&onLoc(" + l.getLatitude() + "," + l.getLongitude() + "," + Math.round(l.hasAccuracy() ? l.getAccuracy() : 9999) + "," + (fin ? 1 : 0) + ",'" + ("gps".equals(l.getProvider()) ? "gps" : "net") + "'," + (fine ? 1 : 0) + ")");
     }
 
     static boolean better(Location l) {
@@ -47,8 +47,11 @@ public class Loc {
         if (report) send(best, true);
     }
 
+    static boolean fine = true;
+
     static void startLoc(final Context c) {
         stopLoc(c, false);
+        fine = c.checkCallingOrSelfPermission("android.permission.ACCESS_FINE_LOCATION") == 0;
         best = null;
         try {
             final LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
@@ -68,10 +71,10 @@ public class Loc {
                 public void onProviderDisabled(String p) {}
             };
             boolean any = false;
-            for (String p : new String[] { "gps", "network" }) {
+            for (String p : fine ? new String[] { "gps", "network" } : new String[] { "network" }) {
                 try { if (lm.isProviderEnabled(p)) { lm.requestLocationUpdates(p, 0, 0, ll, Looper.getMainLooper()); any = true; } } catch (Throwable ignored) {}
             }
-            if (!any) { AudioService.js("window.onLoc&&onLoc(0,0,-2,1)"); stopLoc(c, false); return; }
+            if (!any) { AudioService.js("window.onLoc&&onLoc(0,0," + (fine ? -2 : -3) + ",1)"); stopLoc(c, false); return; }
             stopper = new Runnable() { public void run() { stopLoc(c, true); } };
             H.postDelayed(stopper, 25000);
         } catch (Throwable t) { AudioService.js("window.onLoc&&onLoc(0,0,-1,1)"); }

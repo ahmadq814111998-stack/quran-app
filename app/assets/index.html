@@ -365,14 +365,14 @@ var DREM=[ // key, label, when-text, default, go
  ['imsak','🍽️ الإمساك (بشهر رمضان)','قبله بربع ساعة وعند وقته',1,'pray'],
  ['ghusl','🚿 غسل الجمعة','صباح الجمعة (وقته من الفجر للظهر)',1,'pray'],
  ['bid','🌕 صيام أيام البيض','ليلة ١٣ و١٤ و١٥ من كل شهر هجري',1,'cal']];
-var ADUA={f:['عند أذان الفجر','اللَّهُمَّ إِنِّي أَسْأَلُكَ بِإقْبالِ نَهارِكَ وَإِدْبارِ لَيْلِكَ وَحُضورِ صَلَواتِكَ وَأَصْواتِ دُعائِكَ وَتَسْبيحِ مَلائِكَتِكَ أَنْ تُصَلِّيَ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَتُوبَ عَليَّ إِنَّكَ أَنْتَ التَوّابُ الرَّحيمُ.'],
+var ADUA={f:['عند أذان الفجر','اللَّهُمَّ إِنِّي أَسْأَلُكَ بِإقْبالِ نَهارِكَ وَإِدْبارِ لَيْلِكَ وَحُضورِ صَلَواتِكَ وَأَصْواتِ دُعاتِكَ وَتَسْبيحِ مَلائِكَتِكَ أَنْ تُصَلِّيَ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَتُوبَ عَليَّ إِنَّكَ أَنْتَ التَوّابُ الرَّحيمُ.'],
  m:['بين أذان المغرب والإقامة','اللَّهُمَّ إِنِّي أَسْأَلُكَ بإقْبالِ لَيْلِكَ وَإدْبارِ نَهارِكَ وَحُضورِ صَلَواتِكَ وَأصْواتِ دُعاتِكَ وتَسْبيحِ مَلائِكَتِكَ أنْ تُصَلّي عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَأنْ تَتوبَ عَليّ إنَّكَ أنْتَ التَوابُ الرَّحيمُ.'],
  g:['بين الأذان والإقامة (بسجدة أو جلسة)','اللَّهُمَّ اجْعَلْ قَلْبي بارّاً وَعَيْشي قارّاً وَرِزْقي دارّاً، واجْعَلْ لي عِنْدَ قَبْرِ رَسولِكَ صلى الله عليه وآله مُسْتَقَرّاً وَقَراراً.'],
  q:['بعد الإقامة','اللَّهُمَّ إلَيْكَ تَوَجَّهْتُ وَمَرْضاتَكَ طَلَبْتُ وَثَوابَكَ ابْتَغَيتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ، اللَّهُمَّ صَلِّ عَلى مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَافْتَحْ مَسامِعَ قَلْبي لِذِكْرِكَ وَثَبِّتْنِي عَلى دِينِكَ وَلا تُزِغْ قَلْبي بَعْدَ إذْ هَدَيْتَني وَهَبْ لِي مِنْ لَدُنْكَ رَحْمَةً إنَّكَ أنْتَ الوَهّابُ.']};
 function aduaSheet(k){var parts=(k==='f'?['f']:k==='m'?['m']:[]).concat(['g','q']);
   sheet('<div style="font-weight:700;margin-bottom:6px">🤲 دعاء بعد الأذان'+(PNAME[k]?' — '+PNAME[k]:'')+'</div><div class="mu" style="margin-bottom:8px">«لا يُرد الدعاء بين الأذان والإقامة» — من مفاتيح الجنان</div>'+parts.map(function(x){return '<div class="card" style="margin:8px 0"><div class="mu" style="margin-bottom:6px">'+ADUA[x][0]+'</div><div style="font-size:20px;line-height:2.1">'+ADUA[x][1]+'</div></div>'}).join(''))}
 if(!S.pl)S.pl={};if(!S.qd)S.qd={f:0,d:0,a:0,m:0,i:0};if(S.fade===undefined)S.fade=1;
-function syncDone(){if(!NATIVE||!NATIVE.adhanInfo)return false;var d=adhanInfo().done||[],ch=false,seen=S.plSeen||(S.plSeen=[]);d.forEach(function(x){x=String(x);if(seen.indexOf(x)>=0)return;seen.push(x);var p=x.split('|');if(p.length<2)return;var o=S.pl[p[1]]||(S.pl[p[1]]={});if(!o[p[0]]){o[p[0]]=1}ch=true});if(seen.length>120)S.plSeen=seen.slice(-80);if(ch){save();try{schedule()}catch(e){}}return ch}
+function syncDone(){if(!NATIVE||!NATIVE.adhanInfo)return false;var d=adhanInfo().done||[],ch=false,seen=S.plSeen||(S.plSeen=[]);d.forEach(function(x){x=String(x);if(seen.indexOf(x)>=0)return;seen.push(x);var p=x.split('|'); /* pk|dk|tapTime */if(p.length<2)return;var o=S.pl[p[1]]||(S.pl[p[1]]={});if(!o[p[0]]){o[p[0]]=1}ch=true});if(seen.length>120)S.plSeen=seen.slice(-80);if(ch){save();try{schedule()}catch(e){}}return ch}
 if(!S.dr)S.dr={};DREM.forEach(function(d){if(S.dr[d[0]]===undefined)S.dr[d[0]]=(d[0]==='kumayl'&&S.kumayl===0)?0:d[3]});
 if(!S.drT)S.drT={ashura:'07:30',wird:'21:00'};if(!S.drT.qsleep)S.drT.qsleep='22:30';if(!S.drT.hifz)S.drT.hifz='17:00';
 function atTime(base,hhmm){var p=String(hhmm||'08:00').split(':'),d=new Date(base);d.setHours(+p[0]||0,+p[1]||0,0,0);return d.getTime()}
@@ -387,11 +387,11 @@ function schedule(){
       if(S.pre)add({id:2000+o*10+j,t:t-S.pre*60e3,kind:'note',title:'باقي '+S.pre+' دقيقة على صلاة '+PNAME[k],text:'وقت '+PNAME[k]+' '+hm(T[k]),go:'pray'})});
     if(o===0&&!window.QURAN&&!schedule.q){schedule.q=1;needQ().then(function(){schedule()})}
     var ax=aodFor(day),evs=evOn(h,day).map(function(e){return e[2]}).join(' · '),du=wd===4?'ليلة الجمعة: دعاء كميل':wd===2?'ليلة الأربعاء: دعاء التوسل':wd===5?'الجمعة: الندبة · السمات':'دعاء يوم '+WD[wd];
-    if(h.m===9)du='شهر رمضان: '+(o===0?'دعاء الافتتاح والسحر':'دعاء الافتتاح والسحر');
+    if(h.m===9)du='شهر رمضان: دعاء الافتتاح والسحر';
     list.push({id:7000+o,t:0,kind:'wd',dk:dkey(day),h:hStr(h),g:gStr(day),ev:evs,du:du,as:ax[0],aa:ax[1],at:window.QURAN?QURAN[ax[0]-1][2][ax[1]-1]:'',an:window.QURAN?QURAN[ax[0]-1][0]:''});
     var mid=new Date(day);mid.setDate(mid.getDate()+1);mid.setHours(0,0,30,0);add({id:7100+o,t:mid.getTime(),kind:'tick'});
     if(o===0)[0,1].forEach(function(z){var dd=new Date();dd.setDate(dd.getDate()-z);var pl=S.pl[dkey(dd)]||{};list.push({id:7200+z,t:0,kind:'pl',dk:dkey(dd),v:ks.filter(function(k){return pl[k]}).join(''),ns:(S.plSeen||[]).filter(function(x){return x.split('|')[1]===dkey(dd)}).join(',')})});
-    ks.forEach(function(k,j){if(T[k])add({id:6000+o*10+j,t:T[k].getTime(),kind:'time',pk:k,n:PNAME[k],hm:hm(T[k]),h:hStr(h),dk:dkey(day),city:S.city.n})});
+    ks.forEach(function(k,j){if(T[k])list.push({id:6000+o*10+j,t:T[k].getTime(),kind:'time',pk:k,n:PNAME[k],hm:hm(T[k]),h:hStr(h),dk:dkey(day),city:S.city.n})});
     var b=3000+o*20,dr=S.dr;
     if(dr.ahd&&T.f)add({id:b,t:T.f.getTime()+20*60e3,kind:'note',title:'🌅 دعاء العهد',text:'من قرأه أربعين صباحاً كان من أنصار القائم (عج)',go:'fav/دعاء العهد'});
     if(dr.day&&T.r)add({id:b+1,t:T.r.getTime()+15*60e3,kind:'note',title:'📖 دعاء يوم '+WD[wd],text:'من الصحيفة السجادية',go:'wk/'+wd});
@@ -481,7 +481,7 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
   if(t.id==='fadeT'){S.fade=S.fade?0:1;save();schedule();R.notif();return}
   if(t.id==='adStop'&&NATIVE&&NATIVE.adhanStop)NATIVE.adhanStop();
   if(t.id==='adClr'&&NATIVE&&NATIVE.adhanClear){NATIVE.adhanClear('n');NATIVE.adhanClear('f');R.notif()}
-  if(t.id==='ntRec'){S.notif.f=2;S.notif.d=2;S.notif.a=1;S.notif.m=2;S.notif.i=1;S.pre=10;DREM.forEach(function(d){S.dr[d[0]]=d[3]});save();if(NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();
+  if(t.id==='ntRec'){S.notif.f=2;S.notif.d=2;S.notif.a=1;S.notif.m=2;S.notif.i=1;S.pre=10;DREM.forEach(function(d){if(d[3])S.dr[d[0]]=1});save();if(NATIVE)try{NATIVE.askNotif()}catch(z){}schedule();
     var ai2=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};if(NATIVE&&NATIVE.adhanDownload&&!ai2.n&&!ai2.f){NATIVE.adhanDownload(ADHLIB[0][3],ADHLIB[0][0],'b');toast('✓ انضبط — جاري تنزيل الأذان الشيعي…')}else toast('✓ انضبط الإعداد المقترح');
     R.notif();if(NATIVE&&NATIVE.openBattery&&!adhanInfo().bat)setTimeout(function(){sheet('<div style="font-weight:700;margin-bottom:8px">🔋 آخر خطوة</div><div class="mu" style="line-height:1.8;margin-bottom:10px">عشان الأذان يطلع بوقته، خصوصاً الفجر: اضغط الزر واختار «السماح».</div><button class="btn" style="width:100%" id="batB2">🔋 اسمح لزاد يشتغل بالخلفية</button>');$('#batB2').onclick=function(){closeSheet();NATIVE.openBattery()}},600);return}
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
@@ -966,7 +966,7 @@ function rasm(w){return w.replace(/^ال/,'').replace(/[اويه]/g,'')}
 function insOnly(a,b){if(a.length>b.length){var t=a;a=b;b=t}var i=0;for(var j=0;j<b.length;j++){if(i<a.length&&a[i]===b[j])i++;else if('اويه'.indexOf(b[j])<0)return false}return i===a.length}
 function sim(a,b,plain){if(!a||!b)return 0;if(a===b)return 1;var a2=a.replace(/ا/g,''),b2=b.replace(/ا/g,'');if(a2===b2)return .95;
   var lv=S.q.strict||2;
-  if(lv<3&&!plain&&insOnly(a,b))return .9;
+  if(!plain&&insOnly(a,b))return .9; // spelling difference, not pronunciation — every level
   if(lv===1&&!plain){var r1=rasm(a),r2=rasm(b);if(r1&&r1===r2)return .9}
   var v=1-lev(a2,b2)/Math.max(a2.length,b2.length);
   if(lv===1&&!plain){var r3=rasm(a),r4=rasm(b);if(r3&&r4&&Math.max(r3.length,r4.length)>=3)v=Math.max(v,1-lev(r3,r4)/Math.max(r3.length,r4.length)-0.05)}return v}
@@ -1263,9 +1263,9 @@ R.qibla=function(){
   $('#v-qibla').innerHTML='<div class="card" style="text-align:center"><div style="font-size:40px;font-weight:700;color:var(--g2)">'+ar(q.toFixed(1))+'°</div><div class="mu">من الشمال باتجاه عقارب الساعة · '+esc(S.city.n)+' · '+ar(distKm(S.city.lat,S.city.lng))+' كم عن مكة</div>'+
   '<div class="dial"><div class="rose" id="rose"><b style="top:6px">ش</b><b style="bottom:6px">ج</b><b style="top:50%;right:8px;left:auto;transform:translateY(-50%)">شر</b><b style="top:50%;left:14px;transform:translateY(-50%)">غ</b></div><div class="needle" id="needle"></div></div>'+
   '<div class="qok" id="qok"></div><div class="mu" id="qcal" style="font-weight:700;color:#c62828;min-height:4px"></div><div class="mu" id="qhint">حط الجوال مسطّح على يدك وبعيد عن المعادن والمغناطيس (الكفر المغناطيسي يخرب البوصلة).</div></div>'+
-  '<div class="card"><div class="sw"><span>📍 '+esc(S.city.n)+'<div class="mu" id="locSt">'+(S.city.gps?('من الـGPS'+(S.city.acc?' — الدقة ±'+ar(Math.round(S.city.acc))+' م':'')+(S.city.t?' · '+agoStr(S.city.t):'')):'مدينة من القائمة — للدقة حدّث موقعك')+'</div></span></div><button class="btn" style="width:100%;margin-top:8px" id="qLoc">📍 حدّث موقعي بدقة (GPS)</button></div>';
+  '<div class="card"><div class="sw"><span>📍 '+esc(S.city.n)+'<div class="mu" id="locSt">'+(S.city.gps||S.city.net?((S.city.net?'موقع تقريبي من الشبكة':'من الـGPS')+(S.city.acc?' — الدقة ±'+ar(Math.round(S.city.acc))+' م':'')+(S.city.t?' · '+agoStr(S.city.t):'')):'مدينة من القائمة — للدقة حدّث موقعك')+'</div></span></div><button class="btn" style="width:100%;margin-top:8px" id="qLoc">📍 حدّث موقعي بدقة (GPS)</button></div>';
   $('#qLoc').onclick=locate;
-  if(S.city.gps&&(!S.city.t||Date.now()-S.city.t>6*3600e3)&&NATIVE&&NATIVE.locFresh&&!R.qibla.auto){R.qibla.auto=1;setTimeout(locate,300)}
+  if((S.city.gps||S.city.net)&&(!S.city.t||Date.now()-S.city.t>6*3600e3)&&NATIVE&&NATIVE.locFresh&&!R.qibla.auto){R.qibla.auto=1;setTimeout(locate,300)}
   startCompass(q);
 };
 var compH=null;
@@ -1336,15 +1336,17 @@ $('#v-set').addEventListener('click',function(e){var s=e.target.closest('[data-s
   var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs);R.set()}
   if(e.target.id==='gpsB')locate()});
 function nearestName(lat,lng){var best=null,bd=1e9;CITIES.forEach(function(c){var d=Math.hypot(c[1]-lat,(c[2]-lng)*Math.cos(lat*D2R));if(d<bd){bd=d;best=c}});return bd<0.35?best[0]:'موقعي'}
-function gotPos(lat,lng,acc,quiet){setCity({n:nearestName(lat,lng),lat:lat,lng:lng,acc:acc||0,t:Date.now(),gps:1},quiet)}
+function gotPos(lat,lng,acc,quiet,net){setCity({n:nearestName(lat,lng),lat:lat,lng:lng,acc:acc||0,t:Date.now(),gps:net?0:1,net:net?1:0},quiet)}
 var LOCB=null;
-window.onLoc=function(lat,lng,acc,fin){
-  if(acc>=0){if(!LOCB||acc<=LOCB[2])LOCB=[lat,lng,acc];}
+var LOCFINE=1;
+window.onLoc=function(lat,lng,acc,fin,prov,fine){if(fine===0)LOCFINE=0;else if(fine===1)LOCFINE=1;
+  if(acc>=0){if(!LOCB||acc<=LOCB[2])LOCB=[lat,lng,acc,prov==='net'];}
   var st=$('#locSt');
   if(!fin){if(st)st.textContent='📡 جاري تحديد موقعك… الدقة الحين ±'+ar(Math.round(LOCB?LOCB[2]:acc))+' م';return}
-  if(LOCB){var b=LOCB;LOCB=null;gotPos(b[0],b[1],b[2],true);toast('✅ تحدد موقعك — الدقة ±'+ar(Math.round(b[2]))+' م');return}
+  if(LOCB){var b=LOCB;LOCB=null;gotPos(b[0],b[1],b[2],true,b[3]);toast(LOCFINE?'✅ تحدد موقعك — الدقة ±'+ar(Math.round(b[2]))+' م':'⚠️ موقع تقريبي بس (±'+ar(Math.round(b[2]))+' م) — من إعدادات زاد ← الأذونات ← الموقع، شغّل «الموقع الدقيق»');return}
   LOCB=null;
-  if(acc===-2){toast('⚠️ الموقع (GPS) طافي — شغّله من أعلى الشاشة وجرّب مرة ثانية');if(st)st.textContent='⚠️ شغّل الموقع (GPS) من الجوال'}
+  if(acc===-3){toast('⚠️ سمحت بالموقع التقريبي بس — من إعدادات زاد ← الأذونات ← الموقع، شغّل «استخدام الموقع الدقيق»');if(st)st.textContent='⚠️ شغّل «الموقع الدقيق» من أذونات زاد'}
+  else if(acc===-2){toast('⚠️ الموقع (GPS) طافي — شغّله من أعلى الشاشة وجرّب مرة ثانية');if(st)st.textContent='⚠️ شغّل الموقع (GPS) من الجوال'}
   else{toast('ما قدرنا نحدد موقعك — اطلع مكان مفتوح أو اختر مدينتك');if(st)st.textContent='⚠️ ما قدرنا نحدد موقعك'}
 };
 function locate(){
@@ -1359,7 +1361,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=34,APP_VN='2.23',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=35,APP_VN='2.24',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
