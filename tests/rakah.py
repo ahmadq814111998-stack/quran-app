@@ -1,0 +1,43 @@
+# Rak'a/sajda counter (turba) — v2.25
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(timezone_id='Asia/Kuwait',viewport={'width':390,'height':800},has_touch=True)
+        await pg.add_init_script("window.__rk=[];window.ZadApp={setReminders:function(){},rakah:function(o){__rk.push(o)}}")
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html'); await pg.wait_for_timeout(400)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        await pg.evaluate("location.hash='rak'"); await pg.wait_for_timeout(300)
+        ok(await pg.locator('[data-rkp].on').count()==1,'default prayer chip selected')
+        await pg.click('[data-rkp="m"]'); await pg.click('#rkGo'); await pg.wait_for_timeout(200)
+        info=lambda: pg.inner_text('#rkInfo')
+        ok('١' in await info() and '٣' in await info(),'starts rak 1 of 3: '+(await info()).replace('\n',' '))
+        ok(await pg.evaluate("__rk[__rk.length-1]")==True,'native rakah(true)')
+        bx=await pg.locator('#rkT').bounding_box(); x,y=bx['x']+bx['width']/2,bx['y']+bx['height']/2
+        async def sajda(wait=1600):
+            await pg.mouse.move(x,y); await pg.mouse.down(); await pg.wait_for_timeout(100); await pg.mouse.up(); await pg.wait_for_timeout(wait)
+        await sajda(200); await sajda(1600)  # second within 1.5s -> ignored
+        s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==1,'debounce: s=%d'%s)
+        await pg.evaluate("onProx(1)"); await pg.wait_for_timeout(100)
+        await sajda(100)  # touch while prox near -> same sajda
+        await pg.evaluate("onProx(0)"); await pg.wait_for_timeout(1700)
+        s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==2,'prox counts, touch during prox no double: s=%d'%s)
+        ok('الثانية' in await pg.inner_text('#rkHint'),'hint: '+await pg.inner_text('#rkHint'))
+        for i in range(4): await sajda()
+        ok('✓' in await info(),'done after 6 sajdas'); ok('تقبّل' in await pg.inner_text('#rkHint'),'done hint')
+        await sajda(); s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==6,'ignored after done')
+        await pg.click('[data-rk="-"]'); s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==5,'minus')
+        await pg.reload(); await pg.wait_for_timeout(400)
+        ok(await pg.evaluate("zadTest.S.rak.run.s")==5,'survives reload')
+        await pg.click('[data-rk="0"]'); ok(await pg.evaluate("zadTest.S.rak.run.s")==0,'reset')
+        await pg.evaluate("location.hash='home'"); await pg.wait_for_timeout(200)
+        ok(await pg.evaluate("__rk[__rk.length-1]")==False,'native rakah(false) on leave')
+        await pg.evaluate("location.hash='rak'"); await pg.wait_for_timeout(200)
+        await pg.click('[data-rk="end"]'); ok(await pg.evaluate("zadTest.S.rak.run")==None,'end clears run')
+        await pg.evaluate("zadTest.S.rak.run={n:4,s:3,t0:1,ta:Date.now()-50*60000};location.hash='home';location.hash='rak'"); await pg.wait_for_timeout(300)
+        ok(await pg.locator('#rkGo').count()==1,'stale run expired')
+        ok(not errs,'no errors %s'%errs)
+        await b.close()
+asyncio.run(main())

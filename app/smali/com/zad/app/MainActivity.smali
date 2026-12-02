@@ -89,9 +89,17 @@
 .method protected onPause()V
     .registers 2
     invoke-super {p0}, Landroid/app/Activity;->onPause()V
+    invoke-static {p0}, Lcom/zad/app/Rak;->pause(Landroid/app/Activity;)V
     invoke-static {p0}, Lcom/zad/app/Native;->recStop(Lcom/zad/app/MainActivity;)V
     const-string v0, "window.onSpeechPause&&onSpeechPause()"
     invoke-virtual {p0, v0}, Lcom/zad/app/MainActivity;->js(Ljava/lang/String;)V
+    return-void
+.end method
+
+.method protected onResume()V
+    .registers 1
+    invoke-super {p0}, Landroid/app/Activity;->onResume()V
+    invoke-static {p0}, Lcom/zad/app/Rak;->resume(Landroid/app/Activity;)V
     return-void
 .end method
 

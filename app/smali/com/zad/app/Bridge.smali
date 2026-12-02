@@ -285,3 +285,12 @@
     invoke-static/range {p0 .. p5}, Lcom/zad/app/Loc;->compass(Landroid/content/Context;ZDD)V
     return-void
 .end method
+
+.method public rakah(Z)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Rak;->rakah(Landroid/content/Context;Z)V
+    return-void
+.end method
