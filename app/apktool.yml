@@ -1,4 +1,4 @@
-version: 2.30.0
+version: 2.31.0
 apkFileName: zad.apk
 isFrameworkApk: false
 usesFramework:
@@ -12,8 +12,8 @@ packageInfo:
   forcedPackageId: 127
   renameManifestPackage: null
 versionInfo:
-  versionCode: 41
-  versionName: "2.30"
+  versionCode: 42
+  versionName: "2.31"
 resourcesAreCompressed: false
 sharedLibrary: false
 sparseResources: false
