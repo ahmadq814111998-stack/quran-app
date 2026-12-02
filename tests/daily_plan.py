@@ -65,3 +65,23 @@ async def ts():
         await pg.click('[data-dp="hedit"]'); ok(await pg.locator('#dpTs').is_checked(),'edit keeps ts')
         ok(not errs,'no errors %s'%errs); await b.close()
 asyncio.run(ts())
+
+async def rng():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(timezone_id='Asia/Kuwait',viewport={'width':390,'height':900})
+        await pg.add_init_script("window.ZadApp={setReminders:function(){}}")
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#qt/plan'); await pg.wait_for_timeout(1500)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        await pg.click('[data-dph="a:5"]'); await pg.select_option('#dpHs','18'); await pg.fill('#dpHa','١'); await pg.fill('#dpHe','٥١')
+        await pg.click('[data-dp="hsave"]'); await pg.wait_for_timeout(300)
+        t=await pg.inner_text('#v-quran'); ok('الكهف ١–٥' in t and 'باقي ٥١ آية' in t,'range 1-51: '+[l for l in t.split('\n') if '🎯' in l][0])
+        for i in range(10): await pg.evaluate("zadTest.S.q.dp.h.log.push({d:'2001-1-%d',s:18,a:1,es:18,ea:5});zadTest.S.q.dp.h.a+=5"%(i+1))
+        await pg.evaluate("location.hash='qt/list';location.hash='qt/plan'"); await pg.wait_for_timeout(400)
+        t=await pg.inner_text('#v-quran'); ok('الكهف ٥١' in t and 'باقي ١ آية' in t,'last chunk clipped to 51')
+        await pg.click('[data-dp="hdone"]'); await pg.wait_for_timeout(200)
+        await pg.evaluate("zadTest.S.q.dp.h.log=[];location.hash='qt/list';location.hash='qt/plan'"); await pg.wait_for_timeout(400)
+        ok('خلصت حفظ المقطع' in await pg.inner_text('#v-quran'),'range finished')
+        ok(not errs,'no errors %s'%errs); await b.close()
+asyncio.run(rng())
