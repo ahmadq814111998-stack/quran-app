@@ -41,3 +41,22 @@ async def main():
         ok(not errs,'no errors %s'%errs)
         await b.close()
 asyncio.run(main())
+
+async def taps():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(viewport={'width':390,'height':800},has_touch=True)
+        await pg.add_init_script("window.ZadApp={setReminders:function(){},rakah:function(){}}")
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#rak'); await pg.wait_for_timeout(400)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        await pg.click('[data-rkp="x"]'); await pg.click('#rkGo'); await pg.wait_for_timeout(200)
+        bx=await pg.locator('#rkT').bounding_box(); x,y=bx['x']+bx['width']/2,bx['y']+bx['height']/2
+        await pg.evaluate("onProx(1)"); await pg.wait_for_timeout(50)   # sensor stuck near (dark room)
+        for i in range(4):
+            await pg.mouse.move(x,y); await pg.mouse.down(); await pg.wait_for_timeout(80); await pg.mouse.up(); await pg.wait_for_timeout(1600)
+        s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==4,'taps count even when sensor stuck near: s=%d'%s)
+        for i in range(3):
+            await pg.mouse.down(); await pg.wait_for_timeout(60); await pg.mouse.up(); await pg.wait_for_timeout(800)
+        s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==7,'taps 0.9 s apart count: s=%d'%s)
+        await b.close()
+asyncio.run(taps())
