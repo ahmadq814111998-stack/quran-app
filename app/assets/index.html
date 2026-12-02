@@ -428,6 +428,7 @@ function schedule(){
     if(dr.bid&&h.m!==9&&h.d>=13&&h.d<=15){var ev2=new Date(day);ev2.setDate(ev2.getDate()-1);add({id:c+9,t:atTime(ev2,'21:00'),kind:'note',title:'🌕 باجر '+ar(h.d)+' — من أيام البيض',text:'صيامها مستحب، لا تنسى تتسحّر وتنوي',go:'cal'})}
     if(S.q.dp){var dpd=S.q.dp;if(dpd.w){var wq=dpd.w.q+dpd.w.n*(dpd.w.d[dkey()]?o-1:o);if(dpd.w&&wq<240&&!(o===0&&dpd.w.d[dkey()])){var wt=dpAtTime(dpd.w.at,day,T);if(wt)add({id:7300+o*2,t:wt,kind:'note',title:'📖 وردك من الأحزاب',text:'ورد اليوم: الحزب '+ar(Math.floor(wq/4)+1)+' — اضغط وابدأ',go:'qt/plan'})}}
       if(dpd.h&&dpd.h.s<=114&&!(o===0&&dpd.h.log.some(function(x){return x.d===dkey()}))){var ht2=dpAtTime(dpd.h.at,day,T);if(ht2)add({id:7301+o*2,t:ht2,kind:'note',title:'🧠 وقت الحفظ',text:'حفظ اليوم ومراجعة الأسبوع — اضغط تبدأ',go:'qt/plan'})}}
+    if(S.q.dp&&S.q.dp.h&&S.q.dp.h.ts){var tsx=dpTsToday(S.q.dp.h,day);if(tsx){add({id:7320+o*2,t:tsx-60*60e3,kind:'note',title:'🎤 باقي ساعة على التسميع',text:'راجع حفظك الحين — اضغط تبدأ',go:'qt/plan'});add({id:7321+o*2,t:tsx-15*60e3,kind:'note',title:'🎤 باقي ربع ساعة على التسميع',text:'سمّع لنفسك مرة وحدة والآيات مخفية',go:'qt/plan'})}}
     if(dr.wird)add({id:b+11,t:atTime(day,S.drT.wird),kind:'note',title:'📖 وردك من القرآن',text:'ورد اليوم: '+S.q.goal+' صفحة',go:'quran'});
   }
   list.sort(function(a,b){return a.t-b.t});
@@ -851,8 +852,11 @@ function dpForm(k){var d=dpS(),x=d[k]||{},at=x.at||(k==='w'?'f':'m'),isT=/^\d/.t
   var hs=Math.min(114,x.s||(S.last.q?S.last.q.s:78)),ha=x.s>114?1:(x.a||1),uv=(x.u||'a')+':'+(x.v||5);
   return '<div class="mu" style="margin:6px 0">كم تحفظ باليوم؟</div><div class="chips">'+DPH.map(function(o){return '<button class="chip'+(uv===o[0]+':'+o[1]?' on':'')+'" data-dph="'+o[0]+':'+o[1]+'">'+o[2]+'</button>'}).join('')+'</div>'+
     '<div class="sw"><span>من سورة</span><select id="dpHs" style="width:auto">'+QURAN.map(function(s,i){return '<option value="'+(i+1)+'"'+(i+1===hs?' selected':'')+'>'+ar(i+1)+' '+esc(s[0])+'</option>'}).join('')+'</select></div>'+
-    '<div class="sw"><span>من آية</span><input type="text" inputmode="numeric" id="dpHa" value="'+ar(ha)+'" style="width:80px"></div>'+atSel+
+    '<div class="sw"><span>من آية</span><input type="text" inputmode="numeric" id="dpHa" value="'+ar(ha)+'" style="width:80px"></div>'+atSel+dpTsForm(x.ts)+
     '<button class="btn" data-dp="hsave" style="width:100%;margin-top:8px">حفظ الخطة</button>'}
+function dpTsForm(ts){var on=!!ts,wd=ts?ts.wd:[0,1,2,3,4,6];
+  return '<div class="sw"><span>🎤 عندي تسميع (حصة)</span><input type="checkbox" id="dpTs"'+(on?' checked':'')+'></div><div id="dpTsB" style="'+(on?'':'display:none')+'"><div class="sw"><span>ساعة التسميع</span><input type="time" id="dpTsT" value="'+(ts?ts.t:'16:00')+'" style="width:auto"></div><div class="chips">'+WD.map(function(n,i){return '<button class="chip'+(wd.indexOf(i)>=0?' on':'')+'" data-dptw="'+i+'">'+n+'</button>'}).join('')+'</div><div class="mu" style="margin-top:4px">يذكّرك قبلها بساعة تراجع، وقبلها بربع ساعة تسمّع لنفسك مخفي.</div></div>'}
+function dpTsToday(h,day){day=day||new Date();if(!h||!h.ts||h.ts.wd.indexOf(day.getDay())<0)return 0;return atTime(day,h.ts.t)}
 function dpHtml(){var d=dpS(),dk=dkey(),html='';
   // wird
   html+='<div class="card"><h2>📖 ورد الأحزاب</h2>';
@@ -874,6 +878,7 @@ function dpHtml(){var d=dpS(),dk=dkey(),html='';
     if(!c)html+='<div class="plan">خلصت حفظ القرآن كامل 🎉 ما شاء الله</div>';
     else html+='<div class="plan"><b>'+(lg?'✅ حفظت اليوم: ':'🆕 حفظ اليوم: ')+esc(dpRngLbl(c.s,c.a,c.es,c.ea))+'</b><div class="mu">صفحة '+ar(pageOf(c.s,c.a))+(lg?'':' · كرر كل آية لين تثبت، بعدين سمّعها مخفية')+'</div>'+
       '<div class="chips" style="margin-top:6px"><button class="chip" data-dp="hplay">🎧 استمع وردد</button><button class="chip" data-dp="hread">📖 اقرأ</button><button class="chip" data-dp="hhide">🙈 سمّع مخفي</button><button class="chip'+(lg?' on':'')+'" data-dp="hdone">'+(lg?'↩️ تراجع':'✅ حفظت')+'</button></div></div>';
+    var tsT=dpTsToday(h);if(tsT){var ml=Math.round((tsT-Date.now())/6e4);html+='<div class="plan" style="margin-top:8px"><b>🎤 التسميع اليوم '+esc(ar(hm12(h.ts.t)))+'</b><div class="mu">'+(ml>0?'باقي '+(ml>=60?({1:'ساعة',2:'ساعتين'}[Math.floor(ml/60)]||ar(Math.floor(ml/60))+' ساعات')+(ml%60?' و'+ar(ml%60)+' دقيقة':''):ar(ml)+' دقيقة')+(lg||!c?' — راجع وسمّع لنفسك مخفي':' — احفظ جديد اليوم أول ✋'):'خلص وقت التسميع اليوم — الله يوفقك')+'</div>'+(ml>0&&c?'<div class="chips" style="margin-top:6px"><button class="chip" data-dp="hhide">🙈 جرّب تسميع الحين</button><button class="chip" data-dp="hplay">🎧 استمع مرة</button></div>':'')+'</div>'}
     var t7=dayStart()-7*864e5,rv=h.log.filter(function(x){if(x.d===dk)return false;var p=x.d.split('-');return new Date(+p[0],p[1]-1,+p[2]).getTime()>=t7}).slice(-7).reverse();
     if(rv.length)html+='<div style="font-weight:700;margin:10px 0 4px">🔁 مراجعة آخر أسبوع:</div>'+rv.map(function(x,i){return '<div class="li"><div class="num">🔁</div><div class="t">'+esc(dpRngLbl(x.s,x.a,x.es,x.ea))+'<div class="chips" style="margin-top:4px"><button class="chip" data-dp="rplay:'+i+'">🎧 استمع</button><button class="chip" data-dp="rhide:'+i+'">🙈 سمّع مخفي</button></div></div></div>'}).join('');
     html+='<div class="mu" style="margin-top:6px">⏰ '+esc(dpAtLbl(h.at))+' · المحفوظ بالخطة: '+ar(h.log.length)+' يوم</div><div class="row" style="margin-top:8px"><button class="btn o" data-dp="hedit">✏️ تعديل</button><button class="btn o" data-dp="hoff">🗑️ إيقاف</button></div>'}
@@ -884,6 +889,8 @@ function dpSummary(){var d=dpS(),dk=dkey(),out=[];
   if(d.h){var lg=d.h.log.some(function(x){return x.d===dk});out.push((lg?'✅ ':'🧠 ')+'الحفظ: '+(lg?'خلصت حفظ اليوم':d.h.s>114?'خلصت الحفظ 🎉':(window.QURAN?'سورة '+QURAN[d.h.s-1][0]+' من آية '+ar(d.h.a):'حفظ اليوم')+' — '+dpAtLbl(d.h.at)))}
   return out}
 document.addEventListener('click',function(e){
+  var tw=e.target.closest('[data-dptw]');if(tw){tw.classList.toggle('on');return}
+  if(e.target.id==='dpTs'){$('#dpTsB').style.display=e.target.checked?'':'none';return}
   var n=e.target.closest('[data-dpn]'),hh=e.target.closest('[data-dph]');
   if(n||hh){var b=n||hh;$$(n?'[data-dpn]':'[data-dph]').forEach(function(x){x.classList.toggle('on',x===b)});return}
   var b=e.target.closest('[data-dp]');if(!b)return;var v=b.dataset.dp,d=dpS(),dk=dkey();
@@ -895,7 +902,7 @@ document.addEventListener('click',function(e){
   if(v==='wcancel'||v==='hcancel'){DP.ed[v[0]]=0;R.quran();return}
   if(v==='woff'||v==='hoff'){d[v[0]]=null;toast('انحذفت الخطة');done();return}
   if(v==='wsave'){var nb=$('[data-dpn].on'),q=(pInt($('#dpWq').value)-1)*4,old=d.w;var same=old&&Math.floor(old.q/4)*4===q;d.w={n:nb?+nb.dataset.dpn:4,q:same?old.q:q,at:at('w'),d:old?old.d:{}};if(!same&&d.w.d[dk])delete d.w.d[dk];DP.ed.w=0;toast('بسم الله — خطة الورد جاهزة');done();return}
-  if(v==='hsave'){var hb=$('[data-dph].on'),uv=(hb?hb.dataset.dph:'a:5').split(':'),s=pInt($('#dpHs').value)||1,a=Math.max(1,Math.min(QURAN[s-1][2].length,pInt($('#dpHa').value)||1));var same=d.h&&d.h.s===s&&d.h.a===a;d.h={u:uv[0],v:+uv[1],s:s,a:a,at:at('h'),log:d.h?(same?d.h.log:d.h.log.filter(function(x){return x.d!==dk})):[]};DP.ed.h=0;toast('بسم الله — خطة الحفظ جاهزة');done();return}
+  if(v==='hsave'){var hb=$('[data-dph].on'),uv=(hb?hb.dataset.dph:'a:5').split(':'),s=pInt($('#dpHs').value)||1,a=Math.max(1,Math.min(QURAN[s-1][2].length,pInt($('#dpHa').value)||1));var same=d.h&&d.h.s===s&&d.h.a===a,tsOn=$('#dpTs')&&$('#dpTs').checked,tsWd=$$('[data-dptw].on').map(function(x){return +x.dataset.dptw});d.h={u:uv[0],v:+uv[1],s:s,a:a,at:at('h'),ts:tsOn&&tsWd.length?{t:$('#dpTsT').value||'16:00',wd:tsWd}:null,log:d.h?(same?d.h.log:d.h.log.filter(function(x){return x.d!==dk})):[]};DP.ed.h=0;toast('بسم الله — خطة الحفظ جاهزة');done();return}
   if(v==='wre'){d.w.q=0;d.w.d={};done();return}
   if(d.w&&v[0]==='w'){var dn=d.w.d[dk];if(!dn&&d.w.q>=240)return;var r=dn?dpDnRange(dn):dpWRange(d.w);
     if(v==='wread'){readAt(r.s,r.a,false);return}
@@ -1539,7 +1546,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=37,APP_VN='2.26',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=38,APP_VN='2.27',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

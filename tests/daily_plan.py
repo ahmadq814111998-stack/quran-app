@@ -45,3 +45,23 @@ async def main():
         ok(not errs,'no errors %s'%errs)
         await b.close()
 asyncio.run(main())
+
+async def ts():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(timezone_id='Asia/Kuwait',viewport={'width':390,'height':900})
+        await pg.add_init_script("window.__r=[];window.ZadApp={setReminders:function(s){__r.push(JSON.parse(s))}}")
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html'); await pg.wait_for_timeout(300)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        await pg.evaluate("location.hash='qt/plan'"); await pg.wait_for_timeout(1500)
+        await pg.click('#dpTs'); await pg.fill('#dpTsT','23:59')
+        await pg.click('[data-dp="hsave"]'); await pg.wait_for_timeout(300)
+        h=await pg.evaluate("zadTest.S.q.dp.h.ts"); ok(h and h['t']=='23:59' and 5 not in h['wd'],'ts saved %s'%h)
+        t=await pg.inner_text('#v-quran'); wd=await pg.evaluate("new Date().getDay()")
+        ok(('التسميع اليوم' in t)==(wd!=5),'card line')
+        r=await pg.evaluate("__r[__r.length-1].filter(function(x){return x.id>=7320&&x.id<7340})")
+        ok(len(r)>=10,'tasmee reminders %d'%len(r))
+        await pg.click('[data-dp="hedit"]'); ok(await pg.locator('#dpTs').is_checked(),'edit keeps ts')
+        ok(not errs,'no errors %s'%errs); await b.close()
+asyncio.run(ts())
