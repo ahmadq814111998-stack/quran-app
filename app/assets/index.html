@@ -1076,7 +1076,7 @@ function sleepSheet(){sheet('<div style="font-weight:700;margin-bottom:10px">⏲
 
 /* ---- recitation check (تسميع) via Android speech recognition ---- */
 var RC={on:false,s:0,a:0,w:0,res:{},busy:false};
-function qn(w){return w.replace(/ٰ/g,'ا').replace(/[ؐ-ًؚ-ٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^ء-ي]/g,'')}
+function qn(w){return w.replace(/ﷲ/g,'الله').replace(/ٰ/g,'ا').replace(/[ؐ-ًؚ-ٟۖ-ۭـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'').replace(/[^ء-ي]/g,'')}
 function lev(a,b){if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var d=[];for(var j=0;j<=n;j++)d[j]=j;for(var i=1;i<=m;i++){var pr=d[0];d[0]=i;for(var j2=1;j2<=n;j2++){var t=d[j2];d[j2]=Math.min(d[j2]+1,d[j2-1]+1,pr+(a[i-1]===b[j2-1]?0:1));pr=t}}return d[n]}
 function rasm(w){return w.replace(/^ال/,'').replace(/[اويه]/g,'')}
 /* only extra/missing long-vowel letters (ا و ي ه) between the two = Uthmani vs normal spelling (الصلوة/الصلاة، يأيها/يا أيها) — a CHANGED letter (قال/قيل) is not */
@@ -1164,6 +1164,8 @@ window.onSpeech=function(txt){RC.busy=false;if(!RC.on){RC.pOk={};return}clearPar
   // متساهل only: a word the recogniser got right in any of its guesses counts as correct
   // متساهل + عادي: a word the recogniser got right in any of its guesses counts as correct (the recogniser is unsure, not the reader)
   if(best&&lv<=2)alls.forEach(function(r){if(r===best)return;for(var q=0;q<best.end;q++)if(best.st[q]===2&&r.st[q]===1){best.st[q]=1;best.ok++}});
+  // continuing after the mic restarted between chunks: the first 1-3 words are often lost in the restart gap → when the reading clearly continues (≥2 words matched right after), accept them (not in دقيق, not for the first chunk of a session)
+  if(best&&lv<=2&&RC.sess&&RC.sess.n>0){var f0=0;while(f0<best.end&&best.st[f0]===2&&!best.hw[f0])f0++;if(f0>0&&f0<=3&&best.st[f0]===1&&best.st[f0+1]===1){for(var z=0;z<f0;z++){best.st[z]=1;best.ok++}}}
   // a word already heard correctly while reading (live partial results) but dropped from the final text → correct
   if(best&&lv<=2)for(var q2=0;q2<best.end;q2++){var mq=tg.map[q2];if(best.st[q2]===2&&!best.hw[q2]&&pOk[mq[0]+':'+mq[1]+':'+mq[2]]){best.st[q2]=1;best.ok++}}
   if(!best||best.ok===0){RC.quiet++;recStat('🤔 ما طابق — اقرأ من '+recWhere());if(RC.quiet<=8&&!RC.dialog){setTimeout(listenNow,300)}else{toast('ما طابق القراءة — تأكد إنك تقرأ من الآية المحددة');stopRec(true)}return}
@@ -1558,7 +1560,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=40,APP_VN='2.29',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=41,APP_VN='2.30',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
