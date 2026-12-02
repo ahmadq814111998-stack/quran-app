@@ -309,6 +309,7 @@ R.home=function(){
   ev.forEach(function(e){html+='<div class="ev'+(e[3]===2?' mourn':'')+'">'+(e[3]===2?'🖤 ':'✨ ')+esc(e[2])+'</div>'});
   html+='</div>';
   html+='<div class="card"><h2>مواقيت اليوم</h2>'+timesRows(T,np)+'</div>';
+  if(S.q&&S.q.dp&&(S.q.dp.w||S.q.dp.h))html+='<div class="card" data-href="qt/plan" style="cursor:pointer"><h2>🗓️ خطتي اليوم</h2>'+dpSummary().map(function(x){return '<div class="mu" style="margin-top:4px">'+esc(x)+'</div>'}).join('')+'</div>';
   html+='<div class="card"><h2>🌟 آية اليوم</h2><div id="aod"><div class="mu">…</div></div></div>';
   html+='<div class="card"><h2>مستحبات الآن</h2><div class="chips">'+suggestions().map(function(s){return '<button class="chip" data-fav="'+esc(s[1].slice(4))+'">'+esc(s[0])+'</button>'}).join('')+'</div></div>';
   html+='<div class="card"><h2>دعاء اليوم — '+WD[d.getDay()]+'</h2><button class="btn" style="width:100%;margin-bottom:8px" data-dayall="1">📅 كل أدعية وأعمال اليوم</button><button class="btn o" style="width:100%" data-wk="'+d.getDay()+'">اقرأ دعاء يوم '+WD[d.getDay()]+' (الصحيفة السجادية)</button></div>';
@@ -425,6 +426,8 @@ function schedule(){
     if(dr.imsak&&h.m===9&&T.k){add({id:c+6,t:T.k.getTime()-15*60e3,kind:'note',title:'🍽️ باقي ربع ساعة على الإمساك',text:'الإمساك '+hm(T.k)+' · الفجر '+hm(T.f),go:'pray'});add({id:c+7,t:T.k.getTime(),kind:'note',title:'🌙 حان وقت الإمساك',text:'الفجر الساعة '+hm(T.f),go:'pray'})}
     if(dr.ghusl&&wd===5)add({id:c+8,t:Math.max(atTime(day,'07:30'),T.f?T.f.getTime()+5*60e3:0),kind:'note',title:'🚿 غسل الجمعة',text:'مستحب مؤكد — وقته من الفجر للظهر',go:'pray'});
     if(dr.bid&&h.m!==9&&h.d>=13&&h.d<=15){var ev2=new Date(day);ev2.setDate(ev2.getDate()-1);add({id:c+9,t:atTime(ev2,'21:00'),kind:'note',title:'🌕 باجر '+ar(h.d)+' — من أيام البيض',text:'صيامها مستحب، لا تنسى تتسحّر وتنوي',go:'cal'})}
+    if(S.q.dp){var dpd=S.q.dp;if(dpd.w){var wq=dpd.w.q+dpd.w.n*(dpd.w.d[dkey()]?o-1:o);if(dpd.w&&wq<240&&!(o===0&&dpd.w.d[dkey()])){var wt=dpAtTime(dpd.w.at,day,T);if(wt)add({id:7300+o*2,t:wt,kind:'note',title:'📖 وردك من الأحزاب',text:'ورد اليوم: الحزب '+ar(Math.floor(wq/4)+1)+' — اضغط وابدأ',go:'qt/plan'})}}
+      if(dpd.h&&dpd.h.s<=114&&!(o===0&&dpd.h.log.some(function(x){return x.d===dkey()}))){var ht2=dpAtTime(dpd.h.at,day,T);if(ht2)add({id:7301+o*2,t:ht2,kind:'note',title:'🧠 وقت الحفظ',text:'حفظ اليوم ومراجعة الأسبوع — اضغط تبدأ',go:'qt/plan'})}}
     if(dr.wird)add({id:b+11,t:atTime(day,S.drT.wird),kind:'note',title:'📖 وردك من القرآن',text:'ورد اليوم: '+S.q.goal+' صفحة',go:'quran'});
   }
   list.sort(function(a,b){return a.t-b.t});
@@ -531,8 +534,10 @@ R.quran=function(){
     if(S.last.q){var lp=pageOf(S.last.q.s,S.last.q.a);html+='<button class="btn" style="width:100%;margin-bottom:12px" data-href="p/'+lp+'/'+S.last.q.s+':'+S.last.q.a+'">📖 تابع: سورة '+esc(QURAN[S.last.q.s-1][0])+' — آية '+ar(S.last.q.a)+' (صفحة '+ar(lp)+')</button>'}
     else html+='<button class="btn" style="width:100%;margin-bottom:12px" data-href="p/1">📖 ابدأ القراءة من الفاتحة</button>';
     if(S.q.hp&&qTab!=='hifz'){var hd=hpBuild(S.q.hp),ht=hpToday(),hl=Math.round((dayStart(S.q.hp.cls)-dayStart())/864e5);if(hl>=0){var tk=ht>=0&&ht<hd.length?hd[ht]:[],dn=tk.filter(function(t,ti){return S.q.hp.done[ht+'_'+ti]}).length;html+='<div class="card" data-qt="hifz" style="cursor:pointer"><b>📘 خطة الحصة</b> — '+(hl===0?'الحصة اليوم':'باقي '+dys(hl))+'<div class="mu">'+(tk.length?'مهام اليوم: '+ar(dn)+' من '+ar(tk.length)+(dn>=tk.length?' ✅':' — اضغط تفتحها'):'سمّع الجديد قبل الحصة')+'</div></div>'}}
-    html+='<div class="tabs">'+[['list','السور'],['day','📅 سور اليوم'],['ihda','🤲 ختمة إهداء'],['juz','الأجزاء'],['bm','العلامات'],['hifz','الحفظ'],['search','🔎 بحث']].map(function(t){return '<button class="chip'+(qTab===t[0]?' on':'')+'" data-qt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+    if(qTab!=='plan'&&S.q.dp&&(S.q.dp.w||S.q.dp.h))html+='<div class="card" data-qt="plan" style="cursor:pointer"><b>🗓️ خطتي اليوم</b>'+dpSummary().map(function(x){return '<div class="mu">'+esc(x)+'</div>'}).join('')+'</div>';
+    html+='<div class="tabs">'+[['list','السور'],['plan','🗓️ خطتي'],['day','📅 سور اليوم'],['ihda','🤲 ختمة إهداء'],['juz','الأجزاء'],['bm','العلامات'],['hifz','الحفظ'],['search','🔎 بحث']].map(function(t){return '<button class="chip'+(qTab===t[0]?' on':'')+'" data-qt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
     if(qTab==='list')html+='<input type="search" id="qf" placeholder="ابحث باسم السورة أو رقمها"><div class="card" style="margin-top:10px" id="ql">'+surahList('')+'</div>';
+    else if(qTab==='plan')html+=dpHtml();
     else if(qTab==='day')html+=qdayHtml();
     else if(qTab==='ihda')html+=ihdaHtml();
     else if(qTab==='juz')html+='<div class="card">'+QMETA.j.map(function(j,i){var p=pageOf(j[0],j[1]);return '<div class="li" data-href="p/'+p+'"><div class="num">'+ar(i+1)+'</div><div class="t">الجزء '+ar(i+1)+'<div class="s">يبدأ من '+esc(QURAN[j[0]-1][0])+' '+ar(j[1])+' · صفحة '+ar(p)+'</div></div></div>'}).join('')+'</div>';
@@ -817,6 +822,93 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-hpa]
   if(x[0]==='done'){if(P.done[k])delete P.done[k];else P.done[k]=1;save();R.quran();return}
   if(x[0]==='play'){S.q.hide=0;save();go('p/'+pageOf(t.s,t.a1)+'/'+t.s+':'+t.a1);setTimeout(function(){startPlay(t.s,t.a1,t.t==='new'?{es:t.s,ea:t.a2,rep:3,rr:2,gap:5}:{es:t.s,ea:t.a2,rep:1,rr:1})},700);return}
   if(x[0]==='read'){S.q.hide=t.t==='new'?0:1;save();go('p/'+pageOf(t.s,t.a1)+'/'+t.s+':'+t.a1);if(S.q.hide)setTimeout(function(){toast('الآيات مخفية — اضغط 🎙️ سمّع وابدأ من آية '+ar(t.a1))},800)}});
+
+/* ---- 🗓️ خطتي: ورد الأحزاب + الحفظ اليومي (2.26) ---- */
+var DPA=[['f','بعد الفجر'],['d','بعد الظهر'],['a','بعد العصر'],['m','بعد المغرب'],['i','بعد العشاء'],['t','ساعة أحددها']];
+var DPW=[[1,'ربع حزب'],[2,'نص حزب'],[4,'حزب'],[8,'حزبين'],[16,'٤ أحزاب (جزئين)']];
+var DPH=[['a',3,'٣ آيات'],['a',5,'٥ آيات'],['a',10,'١٠ آيات'],['p',0.5,'نص صفحة'],['p',1,'صفحة']];
+var DP={ed:{}};
+function dpS(){if(!S.q.dp)S.q.dp={w:null,h:null};return S.q.dp}
+function dpAtTime(at,day,T){if(/^\d/.test(at||''))return atTime(day,at);T=T||todayTimes(Math.round((dayStart(day)-dayStart())/864e5));return T[at]?T[at].getTime()+20*60e3:0}
+function dpAtLbl(at){if(/^\d/.test(at||''))return 'الساعة '+ar(hm12(at));var x=DPA.filter(function(a){return a[0]===at})[0];var T=todayTimes();return (x?x[1]:'')+(T[at]?' ('+hm(T[at])+')':'')}
+function hm12(s){var p=s.split(':'),h=+p[0],m=p[1];return ((h%12)||12)+':'+m+(h<12?' ص':' م')}
+function prevA(s,a){a--;if(a<1){s--;if(s<1)return null;a=QURAN[s-1][2].length}return [s,a]}
+function dpWRange(w){var q0=w.q,q1=Math.min(240,w.q+w.n),st=QMETA.h[q0],en=q1<240?prevA(QMETA.h[q1][0],QMETA.h[q1][1]):[114,6];return {q0:q0,q1:q1,s:st[0],a:st[1],es:en[0],ea:en[1]}}
+function dpDnRange(dn){var st=QMETA.h[dn[0]],e1=dn[1]<240?prevA(QMETA.h[dn[1]][0],QMETA.h[dn[1]][1]):[114,6];return {q0:dn[0],q1:dn[1],s:st[0],a:st[1],es:e1[0],ea:e1[1]}}
+function dpRngLbl(s,a,es,ea){return 'سورة '+QURAN[s-1][0]+' '+ar(a)+(es!==s?' — '+QURAN[es-1][0]+' '+ar(ea):(ea>a?'–'+ar(ea):''))}
+var dpAvg=0;function dpPageChars(){if(!dpAvg){var t=0;QURAN.forEach(function(s){s[2].forEach(function(x){t+=x.length})});dpAvg=t/604}return dpAvg}
+function dpChunk(h){var s=h.s,a=h.a;if(s>114)return null;var es=s,ea=a;
+  if(h.u==='a'){ea=Math.min(QURAN[s-1][2].length,a+h.v-1)}
+  else{var lim=h.v*dpPageChars(),c=QURAN[s-1][2][a-1].length,cur=[s,a];while(c<lim){var n=nextA(cur[0],cur[1]);if(!n)break;var l=QURAN[n[0]-1][2][n[1]-1].length;if(c+l/2>lim)break;c+=l;cur=n}es=cur[0];ea=cur[1]}
+  return {s:s,a:a,es:es,ea:ea}}
+function dpForm(k){var d=dpS(),x=d[k]||{},at=x.at||(k==='w'?'f':'m'),isT=/^\d/.test(at);
+  var atSel='<div class="sw"><span>الوقت</span><select data-dpat="'+k+'" style="width:auto">'+DPA.map(function(a){return '<option value="'+a[0]+'"'+((isT?'t':at)===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+'</select></div>'+
+    '<div class="sw" id="dpT'+k+'" style="'+(isT?'':'display:none')+'"><span>الساعة</span><input type="time" id="dpTi'+k+'" value="'+(isT?at:(k==='w'?'06:00':'21:00'))+'" style="width:auto"></div>';
+  if(k==='w'){var cur=d.w?Math.floor(d.w.q/4)+1:(S.last.q?idxOf(QMETA.h,S.last.q.s,S.last.q.a)/4+1|0:1);
+    return '<div class="mu" style="margin:6px 0">كم تقرا باليوم؟</div><div class="chips">'+DPW.map(function(o){return '<button class="chip'+((x.n||4)===o[0]?' on':'')+'" data-dpn="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'+
+      '<div class="sw"><span>تبدأ من</span><select id="dpWq" style="width:auto">'+Array.apply(null,{length:60}).map(function(_,i){return '<option value="'+(i+1)+'"'+(i+1===cur?' selected':'')+'>الحزب '+ar(i+1)+' — '+esc(QURAN[QMETA.h[i*4][0]-1][0])+'</option>'}).join('')+'</select></div>'+atSel+
+      '<button class="btn" data-dp="wsave" style="width:100%;margin-top:8px">حفظ الخطة</button>'}
+  var hs=Math.min(114,x.s||(S.last.q?S.last.q.s:78)),ha=x.s>114?1:(x.a||1),uv=(x.u||'a')+':'+(x.v||5);
+  return '<div class="mu" style="margin:6px 0">كم تحفظ باليوم؟</div><div class="chips">'+DPH.map(function(o){return '<button class="chip'+(uv===o[0]+':'+o[1]?' on':'')+'" data-dph="'+o[0]+':'+o[1]+'">'+o[2]+'</button>'}).join('')+'</div>'+
+    '<div class="sw"><span>من سورة</span><select id="dpHs" style="width:auto">'+QURAN.map(function(s,i){return '<option value="'+(i+1)+'"'+(i+1===hs?' selected':'')+'>'+ar(i+1)+' '+esc(s[0])+'</option>'}).join('')+'</select></div>'+
+    '<div class="sw"><span>من آية</span><input type="text" inputmode="numeric" id="dpHa" value="'+ar(ha)+'" style="width:80px"></div>'+atSel+
+    '<button class="btn" data-dp="hsave" style="width:100%;margin-top:8px">حفظ الخطة</button>'}
+function dpHtml(){var d=dpS(),dk=dkey(),html='';
+  // wird
+  html+='<div class="card"><h2>📖 ورد الأحزاب</h2>';
+  if(!d.w||DP.ed.w){html+=(d.w?'':'<div class="mu">حدد كم حزب تقرا باليوم ومتى، ويذكّرك ويوصلك لمكانك على طول.</div>')+dpForm('w')+(d.w?'<button class="btn o" data-dp="wcancel" style="width:100%;margin-top:6px">إلغاء</button>':'')}
+  else{var w=d.w,dn=w.d[dk];
+    if(w.q>=240&&!dn)html+='<div class="plan">ختمت القرآن 🎉 تقبّل الله<div class="chips" style="margin-top:6px"><button class="chip" data-dp="wre">🔁 ختمة جديدة من الأول</button></div></div>';
+    else{var r=dn?dpDnRange(dn):dpWRange(w);
+      var hz=Math.floor(r.q0/4)+1,lbl=(r.q1-r.q0)>=4||Math.ceil(r.q1/4)>hz?'الحزب '+ar(hz)+(Math.ceil(r.q1/4)>hz?' إلى '+ar(Math.ceil(r.q1/4)):''):hizbLbl(r.s,r.a);
+      html+='<div class="plan"><b>'+(dn?'✅ ':'')+'ورد اليوم: '+lbl+'</b><div class="mu">'+esc(dpRngLbl(r.s,r.a,r.es,r.ea))+' · صفحة '+ar(pageOf(r.s,r.a))+'</div>'+
+        '<div class="chips" style="margin-top:6px"><button class="chip" data-dp="wread">📖 اقرأ</button><button class="chip" data-dp="wplay">🎧 استمع</button><button class="chip'+(dn?' on':'')+'" data-dp="wdone">'+(dn?'↩️ تراجع':'✅ خلصت')+'</button></div></div>';
+      var left=240-w.q,days=Math.ceil(left/w.n),end=new Date();end.setDate(end.getDate()+days-(dn?0:1));
+      html+='<div class="mu" style="margin-top:6px">⏰ '+esc(dpAtLbl(w.at))+' · باقي '+ar(Math.ceil(left/4))+' حزب'+(left>0?' — تختم '+esc(gStr(end)):'')+'</div>'}
+    html+='<div class="row" style="margin-top:8px"><button class="btn o" data-dp="wedit">✏️ تعديل</button><button class="btn o" data-dp="woff">🗑️ إيقاف</button></div>'}
+  html+='</div>';
+  // hifz
+  html+='<div class="card"><h2>🧠 الحفظ اليومي</h2>';
+  if(!d.h||DP.ed.h){html+=(d.h?'':'<div class="mu">حدد كم تحفظ باليوم ومن وين ومتى، وكل يوم يعطيك الجديد مع مراجعة اللي قبله.</div>')+dpForm('h')+(d.h?'<button class="btn o" data-dp="hcancel" style="width:100%;margin-top:6px">إلغاء</button>':'')}
+  else{var h=d.h,lg=h.log.filter(function(x){return x.d===dk})[0],c=lg||dpChunk(h);
+    if(!c)html+='<div class="plan">خلصت حفظ القرآن كامل 🎉 ما شاء الله</div>';
+    else html+='<div class="plan"><b>'+(lg?'✅ حفظت اليوم: ':'🆕 حفظ اليوم: ')+esc(dpRngLbl(c.s,c.a,c.es,c.ea))+'</b><div class="mu">صفحة '+ar(pageOf(c.s,c.a))+(lg?'':' · كرر كل آية لين تثبت، بعدين سمّعها مخفية')+'</div>'+
+      '<div class="chips" style="margin-top:6px"><button class="chip" data-dp="hplay">🎧 استمع وردد</button><button class="chip" data-dp="hread">📖 اقرأ</button><button class="chip" data-dp="hhide">🙈 سمّع مخفي</button><button class="chip'+(lg?' on':'')+'" data-dp="hdone">'+(lg?'↩️ تراجع':'✅ حفظت')+'</button></div></div>';
+    var t7=dayStart()-7*864e5,rv=h.log.filter(function(x){if(x.d===dk)return false;var p=x.d.split('-');return new Date(+p[0],p[1]-1,+p[2]).getTime()>=t7}).slice(-7).reverse();
+    if(rv.length)html+='<div style="font-weight:700;margin:10px 0 4px">🔁 مراجعة آخر أسبوع:</div>'+rv.map(function(x,i){return '<div class="li"><div class="num">🔁</div><div class="t">'+esc(dpRngLbl(x.s,x.a,x.es,x.ea))+'<div class="chips" style="margin-top:4px"><button class="chip" data-dp="rplay:'+i+'">🎧 استمع</button><button class="chip" data-dp="rhide:'+i+'">🙈 سمّع مخفي</button></div></div></div>'}).join('');
+    html+='<div class="mu" style="margin-top:6px">⏰ '+esc(dpAtLbl(h.at))+' · المحفوظ بالخطة: '+ar(h.log.length)+' يوم</div><div class="row" style="margin-top:8px"><button class="btn o" data-dp="hedit">✏️ تعديل</button><button class="btn o" data-dp="hoff">🗑️ إيقاف</button></div>'}
+  return html+'</div>'}
+function dpRv(i){var d=dpS(),dk=dkey(),t7=dayStart()-7*864e5;return d.h.log.filter(function(x){if(x.d===dk)return false;var p=x.d.split('-');return new Date(+p[0],p[1]-1,+p[2]).getTime()>=t7}).slice(-7).reverse()[i]}
+function dpSummary(){var d=dpS(),dk=dkey(),out=[];
+  if(d.w){var dn=d.w.d[dk];out.push((dn?'✅ ':'📖 ')+'الورد: '+(d.w.q>=240&&!dn?'ختمت 🎉':'الحزب '+ar(Math.floor((dn?dn[0]:d.w.q)/4)+1))+(dn||d.w.q>=240?'':' — '+dpAtLbl(d.w.at)))}
+  if(d.h){var lg=d.h.log.some(function(x){return x.d===dk});out.push((lg?'✅ ':'🧠 ')+'الحفظ: '+(lg?'خلصت حفظ اليوم':d.h.s>114?'خلصت الحفظ 🎉':(window.QURAN?'سورة '+QURAN[d.h.s-1][0]+' من آية '+ar(d.h.a):'حفظ اليوم')+' — '+dpAtLbl(d.h.at)))}
+  return out}
+document.addEventListener('click',function(e){
+  var n=e.target.closest('[data-dpn]'),hh=e.target.closest('[data-dph]');
+  if(n||hh){var b=n||hh;$$(n?'[data-dpn]':'[data-dph]').forEach(function(x){x.classList.toggle('on',x===b)});return}
+  var b=e.target.closest('[data-dp]');if(!b)return;var v=b.dataset.dp,d=dpS(),dk=dkey();
+  function readAt(s,a,hide){S.q.hide=hide?1:0;save();go('p/'+pageOf(s,a)+'/'+s+':'+a);if(hide)setTimeout(function(){toast('الآيات مخفية — اضغط 🎙️ سمّع وابدأ من آية '+ar(a))},800)}
+  function play(c,rep,rr,gap){S.q.hide=0;save();go('p/'+pageOf(c.s,c.a)+'/'+c.s+':'+c.a);setTimeout(function(){startPlay(c.s,c.a,{es:c.es,ea:c.ea,rep:rep,rr:rr,gap:gap})},700)}
+  function at(k){var s=$('[data-dpat="'+k+'"]').value;return s==='t'?($('#dpTi'+k).value||'21:00'):s}
+  function done(){save();schedule();R.quran()}
+  if(v==='wedit'||v==='hedit'){DP.ed[v[0]]=1;R.quran();return}
+  if(v==='wcancel'||v==='hcancel'){DP.ed[v[0]]=0;R.quran();return}
+  if(v==='woff'||v==='hoff'){d[v[0]]=null;toast('انحذفت الخطة');done();return}
+  if(v==='wsave'){var nb=$('[data-dpn].on'),q=(pInt($('#dpWq').value)-1)*4,old=d.w;var same=old&&Math.floor(old.q/4)*4===q;d.w={n:nb?+nb.dataset.dpn:4,q:same?old.q:q,at:at('w'),d:old?old.d:{}};if(!same&&d.w.d[dk])delete d.w.d[dk];DP.ed.w=0;toast('بسم الله — خطة الورد جاهزة');done();return}
+  if(v==='hsave'){var hb=$('[data-dph].on'),uv=(hb?hb.dataset.dph:'a:5').split(':'),s=pInt($('#dpHs').value)||1,a=Math.max(1,Math.min(QURAN[s-1][2].length,pInt($('#dpHa').value)||1));var same=d.h&&d.h.s===s&&d.h.a===a;d.h={u:uv[0],v:+uv[1],s:s,a:a,at:at('h'),log:d.h?(same?d.h.log:d.h.log.filter(function(x){return x.d!==dk})):[]};DP.ed.h=0;toast('بسم الله — خطة الحفظ جاهزة');done();return}
+  if(v==='wre'){d.w.q=0;d.w.d={};done();return}
+  if(d.w&&v[0]==='w'){var dn=d.w.d[dk];if(!dn&&d.w.q>=240)return;var r=dn?dpDnRange(dn):dpWRange(d.w);
+    if(v==='wread'){readAt(r.s,r.a,false);return}
+    if(v==='wplay'){play(r,1,1,0);return}
+    if(v==='wdone'){if(dn){d.w.q=dn[0];delete d.w.d[dk]}else{d.w.d[dk]=[r.q0,r.q1];d.w.q=r.q1;toast('تقبّل الله ✅')}done();return}}
+  if(d.h&&v[0]==='h'){var lg=d.h.log.filter(function(x){return x.d===dk})[0],c=lg||dpChunk(d.h);if(!c)return;
+    if(v==='hplay'){play(c,3,2,5);return}if(v==='hread'){readAt(c.s,c.a,false);return}if(v==='hhide'){readAt(c.s,c.a,true);return}
+    if(v==='hdone'){if(lg){d.h.log=d.h.log.filter(function(x){return x!==lg});d.h.s=lg.s;d.h.a=lg.a}
+      else{var cur=[c.s,c.a];while(cur){S.q.hz[cur[0]+':'+cur[1]]=1;if(cur[0]===c.es&&cur[1]===c.ea)break;cur=nextA(cur[0],cur[1])}d.h.log.push({d:dk,s:c.s,a:c.a,es:c.es,ea:c.ea});var nx=nextA(c.es,c.ea);d.h.s=nx?nx[0]:115;d.h.a=nx?nx[1]:1;if(d.h.log.length>400)d.h.log=d.h.log.slice(-400);toast('ما شاء الله ✅')}
+      done();return}}
+  if(d.h&&/^r(play|hide):/.test(v)){var x=dpRv(+v.split(':')[1]);if(!x)return;if(v[1]==='p')play(x,1,1,0);else readAt(x.s,x.a,true)}
+});
+document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.dpat){var w=$('#dpT'+t.dataset.dpat);if(w)w.style.display=t.value==='t'?'':'none'}});
 
 /* ---- page reader ---- */
 var PG={p:1,sel:null,t:null};
@@ -1447,7 +1539,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=36,APP_VN='2.25',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=37,APP_VN='2.26',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

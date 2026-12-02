@@ -1,0 +1,47 @@
+# 🗓️ خطتي: hizb wird + daily hifz — v2.26
+import asyncio,json
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(timezone_id='Asia/Kuwait',viewport={'width':390,'height':800})
+        await pg.add_init_script("window.__r=[];window.ZadApp={setReminders:function(s){__r.push(JSON.parse(s))}}")
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html'); await pg.wait_for_timeout(400)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        await pg.evaluate("location.hash='qt/plan'"); await pg.wait_for_timeout(1500)
+        ok(await pg.locator('[data-dp="wsave"]').count()==1,'wird form shown')
+        await pg.click('[data-dpn="4"]'); await pg.select_option('#dpWq','3'); await pg.select_option('[data-dpat="w"]','f')
+        await pg.click('[data-dp="wsave"]'); await pg.wait_for_timeout(300)
+        t=await pg.inner_text('#v-quran'); ok('ورد اليوم: الحزب ٣' in t,'today hizb 3')
+        S=lambda: pg.evaluate("JSON.stringify(zadTest.S.q.dp)")
+        r=await pg.evaluate("__r[__r.length-1].filter(function(x){return x.id>=7300&&x.id<7320})")
+        ok(len(r)>=9,'wird reminders %d: %s'%(len(r),r[0]['text'] if r else ''))
+        await pg.click('[data-dp="wdone"]'); await pg.wait_for_timeout(300)
+        d=json.loads(await S()); ok(d['w']['q']==12,'advanced to quarter 12')
+        ok('✅ ورد اليوم: الحزب ٣' in await pg.inner_text('#v-quran'),'done shows same hizb')
+        r=await pg.evaluate("__r[__r.length-1].filter(function(x){return x.id===7300||x.id===7302})")
+        ok(all(x['id']!=7300 for x in r) and r and 'الحزب ٤' in r[0]['text'],'today reminder skipped, tomorrow hizb 4: %s'%r[:1])
+        await pg.click('[data-dp="wdone"]'); d=json.loads(await S()); ok(d['w']['q']==8,'undo')
+        # hifz
+        await pg.click('[data-dph="a:5"]'); await pg.select_option('#dpHs','78'); await pg.fill('#dpHa','٣')
+        await pg.select_option('[data-dpat="h"]','t'); await pg.fill('#dpTih','21:30')
+        await pg.click('[data-dp="hsave"]'); await pg.wait_for_timeout(300)
+        t=await pg.inner_text('#v-quran'); ok('النبإ ٣–٧' in t or 'النبأ ٣–٧' in t,'hifz chunk 78:3-7')
+        ok('٩:٣٠' in t,'time label')
+        await pg.click('[data-dp="hdone"]'); d=json.loads(await S())
+        ok(d['h']['a']==8 and len(d['h']['log'])==1,'hifz advanced')
+        ok(await pg.evaluate("!!zadTest.S.q.hz['78:7']"),'marked memorised')
+        # page unit crosses surahs
+        await pg.evaluate("zadTest.S.q.dp.h.log=[{d:'2000-1-1',s:1,a:1,es:1,ea:7}];zadTest.S.q.dp.h.u='p';zadTest.S.q.dp.h.v=1;zadTest.S.q.dp.h.s=112;zadTest.S.q.dp.h.a=1;location.hash='qt/list';location.hash='qt/plan'"); await pg.wait_for_timeout(500)
+        t=await pg.inner_text('#v-quran'); ok('الإخلاص' in t and '—' in t,'page chunk crosses surahs: '+[l for l in t.split('\n') if 'حفظ اليوم' in l][0])
+        # review list: yesterday
+        await pg.evaluate("var y=new Date();y.setDate(y.getDate()-1);zadTest.S.q.dp.h.log=[{d:y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),s:78,a:1,es:78,ea:5}];location.hash='qt/list';location.hash='qt/plan'"); await pg.wait_for_timeout(500)
+        ok('مراجعة آخر أسبوع' in await pg.inner_text('#v-quran'),'review list')
+        await pg.evaluate("location.hash='home'"); await pg.wait_for_timeout(300)
+        ok('خطتي اليوم' in await pg.inner_text('#v-home'),'home card')
+        await pg.reload(); await pg.wait_for_timeout(500)
+        ok('خطتي اليوم' in await pg.inner_text('#v-home'),'home card on cold start (no quran.js)')
+        ok(not errs,'no errors %s'%errs)
+        await b.close()
+asyncio.run(main())
