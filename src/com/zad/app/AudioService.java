@@ -88,8 +88,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         inst = this;
         String act = i == null ? null : i.getAction();
         if ("play".equals(act)) {
+            foreground();   // must be first after startForegroundService(), even if the request is bad
             try { load(new JSONObject(i.getStringExtra("j"))); } catch (Exception e) { stopAll(); return START_NOT_STICKY; }
-            foreground();
             startAyah();
         } else if (act != null) {
             if (mp == null) { stopSelf(); return START_NOT_STICKY; }
@@ -155,7 +155,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     }
 
     void startAyah() {
-        h.removeCallbacks(nextR);
+        h.removeCallbacks(nextR); h.removeCallbacks(repR);
         try {
             if (mp == null) {
                 mp = new MediaPlayer();
@@ -193,7 +193,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         if (bas) { bas = false; startAyah(); return; }
         if (rep == 0 || repLeft > 1) {               // repeat this ayah
             if (repLeft > 1) repLeft--;
-            h.postDelayed(new Runnable() { public void run() { if (mp != null && !paused) { mp.seekTo(0); mp.start(); } } }, 250);
+            h.postDelayed(repR, 250);
             return;
         }
         repLeft = rep;
@@ -220,11 +220,13 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         return true;
     }
 
+    final Runnable repR = new Runnable() { public void run() { if (mp != null && !paused) { mp.seekTo(0); mp.start(); } } };
+
     void skip(int d) {
         if (single != null) { try { if (mp != null && prepared) mp.seekTo(Math.max(0, mp.getCurrentPosition() + d * 15000)); } catch (Exception ignored) {} return; }
         bas = false; repLeft = rep;
-        if (d > 0) { a++; if (a > counts[s - 1]) { s++; a = 1; } if (s > 114) { stopAll(); return; } }
-        else { a--; if (a < 1) { s--; if (s < 1) { s = 1; a = 1; } else a = counts[s - 1]; } }
+        if (d > 0) { a++; if (s >= 1 && s <= counts.length && a > counts[s - 1]) { s++; a = 1; } if (s > 114) { stopAll(); return; } }
+        else { a--; if (a < 1) { s--; if (s < 1) { s = 1; a = 1; } else a = s <= counts.length ? counts[s - 1] : 1; } }
         paused = false;
         startAyah();
     }

@@ -12,7 +12,10 @@ public class InstallReceiver extends BroadcastReceiver {
         int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-            if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(confirm); }
+            if (confirm != null) {
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { c.startActivity(confirm); } catch (Throwable t) { Updater.state = "error"; Updater.err = "افتح التطبيق واضغط حدّث مرة ثانية"; }
+            }
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
             Updater.state = "error";
             Updater.err = String.valueOf(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));

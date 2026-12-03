@@ -64,6 +64,7 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         pk = i == null ? "" : i.getStringExtra("pk"); dk = i == null ? "" : i.getStringExtra("dk");
         fade = i != null && i.getBooleanExtra("fade", false);
         nTitle = title; nText = text; nGo = go;
+        h.removeCallbacksAndMessages(null); fellBack = false;   // a 2nd adhan must not inherit the 1st one's cut-off/fade
         foreground(build(title, text, go));
         play(Adhan.soundUri(this, fajr));
         return START_NOT_STICKY;

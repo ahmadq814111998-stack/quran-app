@@ -117,6 +117,7 @@ public class Updater {
             sp.setAppPackageName(c.getPackageName());
             int id = pi.createSession(sp);
             PackageInstaller.Session s = pi.openSession(id);
+            try {
             InputStream fin = new FileInputStream(f);
             OutputStream sout = s.openWrite("zad.apk", 0, f.length());
             while ((n = fin.read(buf)) > 0) sout.write(buf, 0, n);
@@ -126,6 +127,7 @@ public class Updater {
             PendingIntent pend = PendingIntent.getBroadcast(c, 7, new Intent(c, InstallReceiver.class), flags);
             s.commit(pend.getIntentSender());
             s.close();
+            } catch (Exception ex) { try { s.abandon(); } catch (Exception ignored) {} throw ex; }
         } catch (Exception e) {
             state = "error"; err = String.valueOf(e.getMessage());
         }
