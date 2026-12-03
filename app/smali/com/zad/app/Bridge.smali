@@ -294,3 +294,20 @@
     invoke-static {v0, p1}, Lcom/zad/app/Rak;->rakah(Landroid/content/Context;Z)V
     return-void
 .end method
+
+.method public recStart2(I)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Rec;->start(Landroid/content/Context;I)V
+    return-void
+.end method
+
+.method public recStop2()V
+    .registers 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {}, Lcom/zad/app/Rec;->stop()V
+    return-void
+.end method

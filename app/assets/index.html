@@ -1532,39 +1532,44 @@ $('#v-rak').addEventListener('contextmenu',function(e){if(e.target.closest('#rkT
 document.addEventListener('visibilitychange',function(){var onRak=$('#v-rak').classList.contains('on')&&rkSt().run;if(document.hidden)rkOff();else if(onRak)rkNative(true)});
 
 /* ========== 🎙️ اختبار المايك (2.34) — shows exactly what the recogniser hears, timings and errors; log can be shared ========== */
-var MT={on:false,log:[],t0:0,tEnd:0,old:null,n:0,last:''};
+var MT={on:false,log:[],t0:0,tEnd:0,old:null,n:0,last:'',mode:0};
+var MTM=[[0,'العادي (الحالي)'],[2,'سكوت أطول (٥ ث)'],[3,'جلسة متواصلة'],[4,'متواصلة بدون نت']];
 var MTERR={1:'انقطع الاتصال (شبكة)',2:'مشكلة بالنت',3:'مشكلة بالصوت/المايك',4:'مشكلة بسيرفر Google',5:'خطأ بالتطبيق',6:'ما سمع كلام (سكوت)',7:'ما فهم الكلام',8:'المايك مشغول',9:'ما فيه إذن للمايك'};
 function mtT(){return ((Date.now()-MT.t0)/1000).toFixed(1)+'s'}
 function mtAdd(cls,txt){MT.log.push('['+mtT()+'] '+txt);var box=$('#mtLog');if(box){var d=document.createElement('div');d.className='mtl '+cls;d.textContent=txt;d.dataset.t=mtT();box.appendChild(d);box.scrollTop=box.scrollHeight}}
-function mtListen(){if(!MT.on)return;MT.n++;MT.tReq=Date.now();try{NATIVE.recStart()}catch(e){mtAdd('er','✗ ما قدر يشغّل المايك: '+e);mtStop()}}
+function mtListen(){if(!MT.on)return;MT.n++;MT.tReq=Date.now();try{if(MT.mode&&NATIVE.recStart2)NATIVE.recStart2(MT.mode);else NATIVE.recStart()}catch(e){mtAdd('er','✗ ما قدر يشغّل المايك: '+e);mtStop()}}
 function mtStart(){
   if(!(NATIVE&&NATIVE.recStart)){toast('اختبار المايك يشتغل داخل تطبيق زاد بس');return}
-  if(RC.on)stopRec();stopPlay();
-  MT.old={r:window.onSpeechReady,e:window.onSpeechEnd,p:window.onSpeechPart,x:window.onSpeechErr,s:window.onSpeech,z:window.onSpeechPause};
+  if(RC.on)stopRec();stopPlay();try{NATIVE.recStop&&NATIVE.recStop();NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}
+  if(MT.mode&&!NATIVE.recStart2){toast('حدّث التطبيق أول');return}
+  MT.old={r:window.onSpeechReady,e:window.onSpeechEnd,p:window.onSpeechPart,x:window.onSpeechErr,s:window.onSpeech,z:window.onSpeechPause,g:window.onSpeechSeg,ge:window.onSpeechSegEnd};
   MT.on=true;MT.log=[];MT.t0=Date.now();MT.n=0;MT.tEnd=0;MT.last='';$('#mtLog').innerHTML='';
-  MT.log.push('Zad '+APP_VN+' · '+navigator.userAgent.replace(/.*Android/,'Android').slice(0,60)+' · دقة التسميع '+(S.q.strict||2));
+  MT.log.push('Zad '+APP_VN+' · وضع: '+MTM.filter(function(m){return m[0]===MT.mode})[0][1]+' · '+navigator.userAgent.replace(/.*Android/,'Android').slice(0,60)+' · دقة التسميع '+(S.q.strict||2));
   window.onSpeechReady=function(){var gap=MT.tEnd?Date.now()-MT.tEnd:Date.now()-MT.tReq;mtAdd('rd','🟢 المايك جاهز — '+(MT.tEnd?'رجع يشتغل بعد ':'اشتغل بعد ')+gap+' ms'+(MT.tEnd&&gap>800?' ⚠️ (الكلام بهالوقت يضيع)':''));$('#mtSt').innerHTML='<span class="dot"></span> يسمعك… اقرأ'};
   window.onSpeechEnd=function(){$('#mtSt').textContent='⏳ وقف يسمع…'};
   window.onSpeechPart=function(t){var a=String(t||'').split('\u0001')[0];if(!a||a===MT.last)return;MT.last=a;var p=$('#mtPart');if(p)p.textContent='… '+a};
-  window.onSpeechErr=function(c){c=+c;MT.tEnd=Date.now();if(c===6||c===7){mtAdd('mu','· '+(MTERR[c]||'خطأ '+c)+' (code '+c+')');setTimeout(mtListen,150);return}mtAdd('er','✗ '+(MTERR[c]||'خطأ')+' (code '+c+')');if(c===9||c===3||c===5){mtStop();return}setTimeout(mtListen,600)};
+  window.onSpeechSeg=function(t){MT.last='';var p=$('#mtPart');if(p)p.textContent='';var al=String(t||'').split('\u0001').filter(Boolean);if(al.length){mtAdd('ok','✓ '+al[0]);al.slice(1,3).forEach(function(x,i){mtAdd('al','   احتمال '+(i+2)+': '+x)})}};
+  window.onSpeechSegEnd=function(){MT.tEnd=Date.now();mtAdd('mu','· انتهت الجلسة — يرجع يشغّل');setTimeout(mtListen,120)};
+  window.onSpeechErr=function(c,msg){c=+c;MT.tEnd=Date.now();if(c===-3){mtAdd('er','✗ هالوضع ما يشتغل على تلفونك');mtStop();return}if(c===-2&&msg){mtAdd('er','✗ '+msg);mtStop();return}if(c===6||c===7){mtAdd('mu','· '+(MTERR[c]||'خطأ '+c)+' (code '+c+')');setTimeout(mtListen,150);return}mtAdd('er','✗ '+(MTERR[c]||'خطأ')+' (code '+c+')');if(c===9||c===3||c===5){mtStop();return}setTimeout(mtListen,600)};
   window.onSpeech=function(t){MT.tEnd=Date.now();MT.last='';var p=$('#mtPart');if(p)p.textContent='';var al=String(t||'').split('\u0001').filter(Boolean);
     if(!al.length||al[0]==='ERR')mtAdd('mu','· ما رجع نص');else{mtAdd('ok','✓ '+al[0]);al.slice(1,3).forEach(function(x,i){mtAdd('al','   احتمال '+(i+2)+': '+x)})}
     setTimeout(mtListen,120)};
   window.onSpeechPause=function(){mtStop()};
   mtAdd('mu','▶️ بدأ الاختبار — اقرأ آيات عادي، ووقّف بين الآيات مثل التسميع');mtListen();R.mic();
 }
-function mtStop(){if(!MT.on)return;MT.on=false;try{NATIVE&&NATIVE.recStop&&NATIVE.recStop()}catch(e){}
-  if(MT.old){window.onSpeechReady=MT.old.r;window.onSpeechEnd=MT.old.e;window.onSpeechPart=MT.old.p;window.onSpeechErr=MT.old.x;window.onSpeech=MT.old.s;window.onSpeechPause=MT.old.z;MT.old=null}
+function mtStop(){if(!MT.on)return;MT.on=false;try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}
+  if(MT.old){window.onSpeechReady=MT.old.r;window.onSpeechEnd=MT.old.e;window.onSpeechPart=MT.old.p;window.onSpeechErr=MT.old.x;window.onSpeech=MT.old.s;window.onSpeechPause=MT.old.z;window.onSpeechSeg=MT.old.g;window.onSpeechSegEnd=MT.old.ge;MT.old=null}
   mtAdd('mu','⏹ وقف الاختبار ('+MT.n+' مرة شغّل المايك)');if($('#v-mic').classList.contains('on'))R.mic(true)}
 R.mic=function(keep){
   var html='<div class="card"><h2>🎙️ اختبار المايك</h2><div class="mu">اضغط ابدأ واقرأ كم آية بصوتك العادي. يطلع لك بالضبط شنو Google سمع، وكم ياخذ المايك لين يرجع يشتغل بين الآيات. بعدين اضغط «📤 أرسل النتيجة» وأرسلها لي.</div>'+
+    '<div class="mu" style="margin-top:8px">طريقة الاستماع:</div><div class="chips">'+MTM.map(function(m){return '<button class="chip'+(MT.mode===m[0]?' on':'')+'" data-mtm="'+m[0]+'"'+(MT.on?' disabled':'')+'>'+m[1]+'</button>'}).join('')+'</div>'+
     '<div id="mtSt" class="plan" style="margin-top:10px;text-align:center">'+(MT.on?'<span class="dot"></span> يسمعك… اقرأ':'⏸ واقف')+'</div>'+
     '<div id="mtPart" class="mu" style="min-height:22px;margin:6px 0;font-size:17px"></div>'+
     '<div class="row" style="gap:8px">'+(MT.on?'<button class="btn" id="mtStop" style="flex:1">⏹ وقّف</button>':'<button class="btn" id="mtGo" style="flex:1">▶️ ابدأ</button>')+'<button class="btn o" id="mtShare" style="flex:1"'+(MT.log.length?'':' disabled')+'>📤 أرسل النتيجة</button></div></div>'+
     '<div class="card"><b>اللي سمعه</b><div id="mtLog" class="mtlog"></div></div>';
   var old=$('#mtLog')?$('#mtLog').innerHTML:'';$('#v-mic').innerHTML=html;if(keep||MT.on)$('#mtLog').innerHTML=old;
 };
-$('#v-mic').addEventListener('click',function(e){var id=e.target.id;if(id==='mtGo')mtStart();else if(id==='mtStop')mtStop();else if(id==='mtShare'&&MT.log.length)shareTxt('🎙️ اختبار المايك — زاد\n'+MT.log.join('\n'))});
+$('#v-mic').addEventListener('click',function(e){var mm=e.target.closest('[data-mtm]');if(mm&&!MT.on){MT.mode=+mm.dataset.mtm;R.mic(true);return}var id=e.target.id;if(id==='mtGo')mtStart();else if(id==='mtStop')mtStop();else if(id==='mtShare'&&MT.log.length)shareTxt('🎙️ اختبار المايك — زاد\n'+MT.log.join('\n'))});
 
 /* ========== Settings & location ========== */
 var CITIES=[['الكويت العاصمة',29.3759,47.9774],['حولي',29.3328,48.0286],['الفروانية',29.2775,47.9586],['الجهراء',29.3375,47.6581],['الأحمدي',29.0769,48.0838],['مبارك الكبير',29.1900,48.0600],['النجف الأشرف',31.9960,44.3146],['كربلاء المقدسة',32.6160,44.0322],['الكاظمية — بغداد',33.3800,44.3383],['سامراء',34.1983,43.8742],['البصرة',30.5085,47.7804],['مشهد المقدسة',36.2880,59.6158],['قم المقدسة',34.6416,50.8746],['طهران',35.6892,51.3890],['المنامة — البحرين',26.2285,50.5860],['القطيف',26.5196,50.0115],['الأحساء',25.3833,49.5864],['الدمام',26.4207,50.0888],['الرياض',24.7136,46.6753],['المدينة المنورة',24.4672,39.6111],['مكة المكرمة',21.4225,39.8262],['الدوحة',25.2854,51.5310],['دبي',25.2048,55.2708],['مسقط',23.5880,58.3829],['بيروت',33.8938,35.5018],['دمشق — السيدة زينب',33.4440,36.3410],['لندن',51.5072,-0.1276]];
@@ -1612,7 +1617,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=45,APP_VN='2.34',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=46,APP_VN='2.35',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
