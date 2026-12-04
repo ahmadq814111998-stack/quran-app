@@ -1016,11 +1016,12 @@ function qSettings(){
    '<div class="sw"><span>سرعة التلاوة</span><select id="qsSpd" style="width:auto">'+[0.75,1,1.25,1.5].map(function(n){return '<option value="'+n+'"'+(S.q.spd==n?' selected':'')+'>'+ar(n)+'×</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>حجم الخط</span><span><button class="small" data-fs="-1">ـأ</button> <button class="small" data-fs="1">أ+</button></span></div>'+
    '<div class="sw"><span>🎙️ دقة تصحيح التسميع</span><select id="qsStr" style="width:auto">'+[[1,'متساهل'],[2,'عادي — أي كلمة تطوفها غلط'],[3,'دقيق — لازم نطق الكلمة بالضبط']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.strict||2)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="sw"><span>🎧 طريقة الاستماع بالتسميع</span><select id="qsMode" style="width:auto">'+[[2,'سكوت أطول — ما يضيّع كلام عند الوقف'],[0,'العادي (القديم)']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.recMode==null?2:S.q.recMode)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>🎨 ألوان التجويد</span><button class="tg'+(S.q.tj?' on':'')+'" id="qsTj"></button></div>'+
    '<div class="sw"><span>التسميع المتواصل (يكمل يسمعك بعد كل مقطع)</span><button class="tg'+(S.q.auto?' on':'')+'" id="qsAuto"></button></div>'+
    '<button class="btn o" style="width:100%;margin-top:10px" id="qsDl">⬇️ تحميل التلاوة للاستماع بدون نت</button><button class="btn o" style="width:100%;margin-top:8px" id="qsKh">بدء ختمة جديدة</button><button class="btn" style="width:100%;margin-top:8px" data-sheet-close="1">تم</button>');
   var sh=$('#sheet');
-  sh.addEventListener('change',function(e){var t=e.target;if(t.id==='qsRec'){S.q.rec=t.value;PL.rk=null}if(t.id==='qsRep')S.q.rep=+t.value;if(t.id==='qsStr'){S.q.strict=+t.value;SIM=SIMS[S.q.strict]||0.75}if(t.id==='qsSpd'){S.q.spd=+t.value;$('#aud').playbackRate=S.q.spd;if(NAUD&&PL.on)try{NATIVE.qCtl('spd:'+S.q.spd)}catch(x){}}save()});
+  sh.addEventListener('change',function(e){var t=e.target;if(t.id==='qsRec'){S.q.rec=t.value;PL.rk=null}if(t.id==='qsRep')S.q.rep=+t.value;if(t.id==='qsStr'){S.q.strict=+t.value;SIM=SIMS[S.q.strict]||0.75}if(t.id==='qsMode'){S.q.recMode=+t.value}if(t.id==='qsSpd'){S.q.spd=+t.value;$('#aud').playbackRate=S.q.spd;if(NAUD&&PL.on)try{NATIVE.qCtl('spd:'+S.q.spd)}catch(x){}}save()});
   sh.addEventListener('click',function(e){var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs)}
     if(e.target.id==='qsDl'){closeSheet();dlSheet();return}
     if(e.target.id==='qsTj'){S.q.tj=S.q.tj?0:1;save();e.target.classList.toggle('on');if($('#v-page').classList.contains('on'))renderPage();return}
@@ -1123,7 +1124,7 @@ function align(T,Rw){var n=T.length,m=Rw.length,D=[],B=[],i,j;
 window.__zadAlign=function(T,R){return align(T.map(qn),R.map(qn))};window.__zadSim=function(a,b){return sim(qn(a),qn(b))};
 function targetFrom(s,a,w){var T=[],map=[],cur=[s,a],first=true,cnt=0;while(cur&&cnt<12){var ws=wordsOf(QURAN[cur[0]-1][2][cur[1]-1]);for(var i=first?w:0;i<ws.length;i++){var q=qn(ws[i]);if(!q)continue;T.push(q);map.push([cur[0],cur[1],i])}first=false;cnt++;cur=nextA(cur[0],cur[1])}return {T:T,map:map}}
 function startRec(s,a){stopPlay();RC.res={};RC.pOk={};if($('#v-page').classList.contains('on'))renderPage();RC.sess={from:[s,a],t:Date.now(),ok:0,e:{},n:0};RC.on=true;RC.s=s;RC.a=a;RC.w=0;RC.quiet=0;RC.fails=0;paintBar();recStat('⏳ جاري تشغيل المايك…');listenNow()}
-function stopRec(show){var was=RC.on;RC.on=false;RC.busy=false;RC.pOk={};clearPart();if(NATIVE&&NATIVE.recStop){try{NATIVE.recStop()}catch(e){}}recStat('');paintBar();if(show&&was)recSummary()}
+function stopRec(show){var was=RC.on;RC.on=false;RC.busy=false;RC.pOk={};clearPart();recStopAll();recStat('');paintBar();if(show&&was)recSummary()}
 /* end of a تسميع session: clear the green/red marks and show what was wrong (kept in S.q.recLog) */
 function recSummary(){var ss=RC.sess;RC.sess=null;RC.res={};if($('#v-page').classList.contains('on'))renderPage();if(!ss||!ss.n){return}
   var E=Object.keys(ss.e).map(function(k){return ss.e[k]}).sort(function(x,y){return x.s-y.s||x.a-y.a||x.w-y.w}),bad=E.filter(function(x){return !x.fx});
@@ -1147,8 +1148,10 @@ function recStat(t){var el=$('#recStat');if(!el){el=document.createElement('div'
 function recWhere(){return 'سورة '+esc(QURAN[RC.s-1][0])+' — آية '+ar(RC.a)}
 function markCur(){var pg=pageOf(RC.s,RC.a);if($('#v-page').classList.contains('on')&&pg!==PG.p){PG.p=pg;history.replaceState(null,'','#p/'+pg);renderPage();markRead(pg)}
   $$('#mus .a.cur').forEach(function(x){x.classList.remove('cur')});var el=$('#mus [data-k="'+RC.s+':'+RC.a+'"]');if(el){el.classList.add('cur');var r=el.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight-170)el.scrollIntoView({block:'center',behavior:'smooth'})}}
+function recMode(){var m=S.q.recMode==null?2:S.q.recMode;return NATIVE&&NATIVE.recStart2?m:0}
+function recStopAll(){try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}}
 function listenNow(){if(!RC.on)return;RC.busy=true;markCur();
-  if(NATIVE&&NATIVE.recStart&&!RC.dialog){try{NATIVE.recStart()}catch(e){window.onSpeechErr(-2)}return}
+  if(NATIVE&&NATIVE.recStart&&!RC.dialog){try{var m=recMode();if(m)NATIVE.recStart2(m);else NATIVE.recStart()}catch(e){window.onSpeechErr(-2)}return}
   if(NATIVE&&NATIVE.listen){try{NATIVE.listen('سمّع: سورة '+QURAN[RC.s-1][0]+' — من آية '+RC.a)}catch(e){window.onSpeech('ERR')}return}
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){var r=new SR();r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=true;r.onstart=function(){window.onSpeechReady()};r.onresult=function(ev){var res=ev.results[ev.results.length-1],alts=[];for(var i=0;i<res.length;i++)alts.push(res[i].transcript);if(res.isFinal)window.onSpeech(alts.join('\u0001'));else window.onSpeechPart(alts[0])};r.onerror=function(ev){window.onSpeechErr(ev.error==='no-speech'?6:5)};r.start();return}
@@ -1166,7 +1169,8 @@ window.onSpeechErr=function(code){RC.busy=false;if(!RC.on)return;code=+code;
   if(code===-1){RC.dialog=true;toast('خدمة الصوت المباشرة مو متوفرة — بنستخدم شباك قوقل');listenNow();return}
   if(code===9){toast('اسمح للتطبيق باستخدام المايك من الإعدادات');stopRec();return}
   if(code===6||code===7){RC.quiet++;if(RC.quiet<=8){setTimeout(listenNow,150);return}toast('وقّفت التسميع لأني ما سمعت قراءة');stopRec(true);return}
-  if(code===8||code===5||code===-2||code===11){RC.fails++;if(RC.fails<=4){if(NATIVE&&NATIVE.recStop)try{NATIVE.recStop()}catch(e){}setTimeout(listenNow,500);return}}
+  if(code===8||code===5||code===-2||code===11){RC.fails++;if(RC.fails<=4){recStopAll();setTimeout(listenNow,500);return}}
+  if(code===-3&&S.q.recMode){S.q.recMode=2;save();toast('هالطريقة ما تشتغل على تلفونك — رجعت لـ«سكوت أطول»');setTimeout(listenNow,300);return}
   if(code===2||code===4){toast('التسميع يحتاج إنترنت');stopRec();return}
   if(code===13||code===12){toast('اللغة العربية مو متوفرة بخدمة الصوت — نزّلها من إعدادات قوقل');stopRec();return}
   toast('صار خطأ بالتسميع ('+code+')');stopRec()};
@@ -1183,7 +1187,7 @@ window.onSpeech=function(txt){RC.busy=false;if(!RC.on){RC.pOk={};return}clearPar
   if(best&&lv<=2&&RC.sess&&RC.sess.n>0){var f0=0;while(f0<best.end&&best.st[f0]===2&&!best.hw[f0])f0++;if(f0>0&&f0<=3&&best.st[f0]===1&&best.st[f0+1]===1){for(var z=0;z<f0;z++){best.st[z]=1;best.ok++}}}
   // a word already heard correctly while reading (live partial results) but dropped from the final text → correct
   if(best&&lv<=2)for(var q2=0;q2<best.end;q2++){var mq=tg.map[q2];if(best.st[q2]===2&&!best.hw[q2]&&pOk[mq[0]+':'+mq[1]+':'+mq[2]]){best.st[q2]=1;best.ok++}}
-  if(!best||best.ok===0){RC.quiet++;recStat('🤔 ما طابق — اقرأ من '+recWhere());if(RC.quiet<=8&&!RC.dialog){setTimeout(listenNow,300)}else{toast('ما طابق القراءة — تأكد إنك تقرأ من الآية المحددة');stopRec(true)}return}
+  if(!best||best.ok===0){RC.quiet++;recStat('🤔 ما طابق — اقرأ من '+recWhere());if(RC.quiet<=8&&!RC.dialog){if(!RC.seg)setTimeout(listenNow,300)}else{toast('ما طابق القراءة — تأكد إنك تقرأ من الآية المحددة');stopRec(true)}return}
   RC.quiet=0;RC.fails=0;
   var errs=0,touched={};
   for(var i=0;i<best.end;i++){var mp=tg.map[i],k=mp[0]+':'+mp[1],arr=RC.res[k]||(RC.res[k]=[]);if(best.st[i]){arr[mp[2]]=best.st[i];if(best.st[i]===2)errs++;
@@ -1193,7 +1197,10 @@ window.onSpeech=function(txt){RC.busy=false;if(!RC.on){RC.pOk={};return}clearPar
   else{var mp2=tg.map[endIdx];RC.s=mp2[0];RC.a=mp2[1];RC.w=mp2[2]}
   if($('#v-page').classList.contains('on'))renderPage();
   toast('✓ '+ar(best.ok)+' كلمة صح'+(errs?' · ✗ '+ar(errs)+' غلط':' — ممتاز!'));
-  if(RC.on&&(S.q.auto||!RC.dialog))setTimeout(listenNow,RC.dialog?700:120);else stopRec(true)};
+  if(RC.seg){if(!RC.on)stopRec(true)}else if(RC.on&&(S.q.auto||!RC.dialog))setTimeout(listenNow,RC.dialog?700:120);else stopRec(true)};
+// segmented session (طريقة «جلسة متواصلة»): each pause gives a result without closing the mic
+window.onSpeechSeg=function(t){if(!RC.on)return;RC.seg=1;try{window.onSpeech(t)}finally{RC.seg=0;if(RC.on)RC.busy=true}};
+window.onSpeechSegEnd=function(){RC.busy=false;if(RC.on)setTimeout(listenNow,120)};
 
 
 function fontStep(d){S.fs=Math.max(.7,Math.min(1.9,Math.round((S.fs+d*.1)*10)/10));save();applyTheme()}
@@ -1617,7 +1624,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=46,APP_VN='2.35',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=47,APP_VN='2.36',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
