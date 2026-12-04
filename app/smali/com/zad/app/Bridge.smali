@@ -320,3 +320,49 @@
     invoke-static {v0, p1, p2}, Lcom/zad/app/Rec;->start(Landroid/content/Context;ILjava/lang/String;)V
     return-void
 .end method
+
+.method public tqDownload()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Tq;->download(Landroid/content/Context;)V
+    return-void
+.end method
+
+.method public tqCancel()V
+    .registers 1
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {}, Lcom/zad/app/Tq;->cancel()V
+    return-void
+.end method
+
+.method public tqDelete()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Tq;->delete(Landroid/content/Context;)V
+    return-void
+.end method
+
+.method public tqReady()Z
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Tq;->ready(Landroid/content/Context;)Z
+    move-result v0
+    return v0
+.end method
+
+.method public tqMic()Z
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Tq;->mic(Landroid/content/Context;)Z
+    move-result v0
+    return v0
+.end method

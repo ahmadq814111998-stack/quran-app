@@ -33,3 +33,15 @@
     const/4 v0, 0x1
     return v0
 .end method
+
+.method public shouldInterceptRequest(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Landroid/webkit/WebResourceResponse;
+    .registers 5
+    invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->getUrl()Landroid/net/Uri;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/net/Uri;->toString()Ljava/lang/String;
+    move-result-object v0
+    iget-object v1, p0, Lcom/zad/app/Client;->act:Landroid/app/Activity;
+    invoke-static {v1, v0}, Lcom/zad/app/Tq;->serve(Landroid/content/Context;Ljava/lang/String;)Landroid/webkit/WebResourceResponse;
+    move-result-object v0
+    return-object v0
+.end method

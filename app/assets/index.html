@@ -1016,12 +1016,12 @@ function qSettings(){
    '<div class="sw"><span>سرعة التلاوة</span><select id="qsSpd" style="width:auto">'+[0.75,1,1.25,1.5].map(function(n){return '<option value="'+n+'"'+(S.q.spd==n?' selected':'')+'>'+ar(n)+'×</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>حجم الخط</span><span><button class="small" data-fs="-1">ـأ</button> <button class="small" data-fs="1">أ+</button></span></div>'+
    '<div class="sw"><span>🎙️ دقة تصحيح التسميع</span><select id="qsStr" style="width:auto">'+[[1,'متساهل'],[2,'عادي — أي كلمة تطوفها غلط'],[3,'دقيق — لازم نطق الكلمة بالضبط']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.strict||2)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
-   '<div class="sw"><span>🎧 طريقة الاستماع بالتسميع</span><select id="qsMode" style="width:auto">'+[[2,'سكوت أطول — ما يضيّع كلام عند الوقف'],[0,'العادي (القديم)']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.recMode==null?2:S.q.recMode)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
+   '<div class="sw"><span>🎧 طريقة الاستماع بالتسميع</span><select id="qsMode" style="width:auto">'+[[2,'Google — سكوت أطول'],[0,'Google — العادي (القديم)'],[9,'🧠 مايك ترتيل (أدق للقرآن، بدون نت)']].map(function(x){return '<option value="'+x[0]+'"'+((S.q.recMode==null?2:S.q.recMode)==x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'+
    '<div class="sw"><span>🎨 ألوان التجويد</span><button class="tg'+(S.q.tj?' on':'')+'" id="qsTj"></button></div>'+
    '<div class="sw"><span>التسميع المتواصل (يكمل يسمعك بعد كل مقطع)</span><button class="tg'+(S.q.auto?' on':'')+'" id="qsAuto"></button></div>'+
    '<button class="btn o" style="width:100%;margin-top:10px" id="qsDl">⬇️ تحميل التلاوة للاستماع بدون نت</button><button class="btn o" style="width:100%;margin-top:8px" id="qsKh">بدء ختمة جديدة</button><button class="btn" style="width:100%;margin-top:8px" data-sheet-close="1">تم</button>');
   var sh=$('#sheet');
-  sh.addEventListener('change',function(e){var t=e.target;if(t.id==='qsRec'){S.q.rec=t.value;PL.rk=null}if(t.id==='qsRep')S.q.rep=+t.value;if(t.id==='qsStr'){S.q.strict=+t.value;SIM=SIMS[S.q.strict]||0.75}if(t.id==='qsMode'){S.q.recMode=+t.value}if(t.id==='qsSpd'){S.q.spd=+t.value;$('#aud').playbackRate=S.q.spd;if(NAUD&&PL.on)try{NATIVE.qCtl('spd:'+S.q.spd)}catch(x){}}save()});
+  sh.addEventListener('change',function(e){var t=e.target;if(t.id==='qsRec'){S.q.rec=t.value;PL.rk=null}if(t.id==='qsRep')S.q.rep=+t.value;if(t.id==='qsStr'){S.q.strict=+t.value;SIM=SIMS[S.q.strict]||0.75}if(t.id==='qsMode'){var nm=+t.value;if(nm===9&&!tqReady()){t.value=String(S.q.recMode==null?2:S.q.recMode);tqSheet();return}S.q.recMode=nm}if(t.id==='qsSpd'){S.q.spd=+t.value;$('#aud').playbackRate=S.q.spd;if(NAUD&&PL.on)try{NATIVE.qCtl('spd:'+S.q.spd)}catch(x){}}save()});
   sh.addEventListener('click',function(e){var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs)}
     if(e.target.id==='qsDl'){closeSheet();dlSheet();return}
     if(e.target.id==='qsTj'){S.q.tj=S.q.tj?0:1;save();e.target.classList.toggle('on');if($('#v-page').classList.contains('on'))renderPage();return}
@@ -1123,7 +1123,7 @@ function align(T,Rw){var n=T.length,m=Rw.length,D=[],B=[],i,j;
   return {st:st,hw:hw,end:bj,ok:ok,score:bv}}
 window.__zadAlign=function(T,R){return align(T.map(qn),R.map(qn))};window.__zadSim=function(a,b){return sim(qn(a),qn(b))};
 function targetFrom(s,a,w){var T=[],map=[],cur=[s,a],first=true,cnt=0;while(cur&&cnt<12){var ws=wordsOf(QURAN[cur[0]-1][2][cur[1]-1]);for(var i=first?w:0;i<ws.length;i++){var q=qn(ws[i]);if(!q)continue;T.push(q);map.push([cur[0],cur[1],i])}first=false;cnt++;cur=nextA(cur[0],cur[1])}return {T:T,map:map}}
-function startRec(s,a){stopPlay();RC.res={};RC.pOk={};if($('#v-page').classList.contains('on'))renderPage();RC.sess={from:[s,a],t:Date.now(),ok:0,e:{},n:0};RC.on=true;RC.s=s;RC.a=a;RC.w=0;RC.quiet=0;RC.fails=0;paintBar();recStat('⏳ جاري تشغيل المايك…');listenNow()}
+function startRec(s,a){stopPlay();RC.res={};RC.pOk={};if($('#v-page').classList.contains('on'))renderPage();RC.sess={from:[s,a],t:Date.now(),ok:0,e:{},n:0};RC.tqOff=0;RC.on=true;RC.s=s;RC.a=a;RC.w=0;RC.quiet=0;RC.fails=0;paintBar();recStat('⏳ جاري تشغيل المايك…');listenNow()}
 function stopRec(show){var was=RC.on;RC.on=false;RC.busy=false;RC.pOk={};clearPart();recStopAll();recStat('');paintBar();if(show&&was)recSummary()}
 /* end of a تسميع session: clear the green/red marks and show what was wrong (kept in S.q.recLog) */
 function recSummary(){var ss=RC.sess;RC.sess=null;RC.res={};if($('#v-page').classList.contains('on'))renderPage();if(!ss||!ss.n){return}
@@ -1148,7 +1148,7 @@ function recStat(t){var el=$('#recStat');if(!el){el=document.createElement('div'
 function recWhere(){return 'سورة '+esc(QURAN[RC.s-1][0])+' — آية '+ar(RC.a)}
 function markCur(){var pg=pageOf(RC.s,RC.a);if($('#v-page').classList.contains('on')&&pg!==PG.p){PG.p=pg;history.replaceState(null,'','#p/'+pg);renderPage();markRead(pg)}
   $$('#mus .a.cur').forEach(function(x){x.classList.remove('cur')});var el=$('#mus [data-k="'+RC.s+':'+RC.a+'"]');if(el){el.classList.add('cur');var r=el.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight-170)el.scrollIntoView({block:'center',behavior:'smooth'})}}
-function recMode(){var m=S.q.recMode==null?2:S.q.recMode;return NATIVE&&NATIVE.recStart2?m:0}
+function recMode(){var m=S.q.recMode==null?2:S.q.recMode;if(m===9&&(RC.tqOff||!tqReady()))m=2;return NATIVE&&NATIVE.recStart2?m:0}
 /* the ayat about to be recited, so the recogniser expects «التوراة» instead of «الرجل»: each ayah as a phrase + its rarer words */
 function recHints(){try{var out=[],seen={},cur=[RC.s,RC.a];
   function cl(w,da){return w.replace(/ٱ/g,'ا').replace(/ى([ً-ْ]*)ٰ/g,'ا$1').replace(/ى(?=[ً-ِْ]*ّ)/g,'ي').replace(/ٰ/g,da).replace(/[ؐ-ًؚ-ٟۖ-ۭـ]/g,'')}
@@ -1158,8 +1158,9 @@ function recHints(){try{var out=[],seen={},cur=[RC.s,RC.a];
     add(ws.map(function(w){return cl(w,'')}).join(' '));    // and dropped (الرحمن، إله، ذلك)
     ws.forEach(function(w){var a=cl(w,'ا'),b=cl(w,'');if(a.length>3)add(a);if(b.length>3)add(b)});cur=nextA(cur[0],cur[1])}
   return out.slice(0,60).join('\n')}catch(e){return ''}}
-function recStopAll(){try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}}
+function recStopAll(){try{tqStop()}catch(e){}try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}}
 function listenNow(){if(!RC.on)return;RC.busy=true;markCur();
+  if(NATIVE&&NATIVE.recStart&&!RC.dialog&&recMode()===9){tqListen();return}
   if(NATIVE&&NATIVE.recStart&&!RC.dialog){try{var m=recMode();if(m&&NATIVE.recStart3)NATIVE.recStart3(m,recHints());else if(m)NATIVE.recStart2(m);else NATIVE.recStart()}catch(e){window.onSpeechErr(-2)}return}
   if(NATIVE&&NATIVE.listen){try{NATIVE.listen('سمّع: سورة '+QURAN[RC.s-1][0]+' — من آية '+RC.a)}catch(e){window.onSpeech('ERR')}return}
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1549,11 +1550,17 @@ document.addEventListener('visibilitychange',function(){var onRak=$('#v-rak').cl
 
 /* ========== 🎙️ اختبار المايك (2.34) — shows exactly what the recogniser hears, timings and errors; log can be shared ========== */
 var MT={on:false,log:[],t0:0,tEnd:0,old:null,n:0,last:'',mode:0};
-var MTM=[[0,'العادي (الحالي)'],[2,'سكوت أطول (٥ ث)'],[3,'جلسة متواصلة'],[4,'متواصلة بدون نت']];
+var MTM=[[0,'العادي'],[2,'سكوت أطول (٥ ث)'],[3,'جلسة متواصلة'],[4,'متواصلة بدون نت'],[9,'🧠 ترتيل']];
 var MTERR={1:'انقطع الاتصال (شبكة)',2:'مشكلة بالنت',3:'مشكلة بالصوت/المايك',4:'مشكلة بسيرفر Google',5:'خطأ بالتطبيق',6:'ما سمع كلام (سكوت)',7:'ما فهم الكلام',8:'المايك مشغول',9:'ما فيه إذن للمايك'};
 function mtT(){return ((Date.now()-MT.t0)/1000).toFixed(1)+'s'}
 function mtAdd(cls,txt){MT.log.push('['+mtT()+'] '+txt);var box=$('#mtLog');if(box){var d=document.createElement('div');d.className='mtl '+cls;d.textContent=txt;d.dataset.t=mtT();box.appendChild(d);box.scrollTop=box.scrollHeight}}
-function mtListen(){if(!MT.on)return;MT.n++;MT.tReq=Date.now();try{if(MT.mode&&NATIVE.recStart2)NATIVE.recStart2(MT.mode);else NATIVE.recStart()}catch(e){mtAdd('er','✗ ما قدر يشغّل المايك: '+e);mtStop()}}
+function mtListen(){if(!MT.on)return;MT.n++;MT.tReq=Date.now();
+  if(MT.mode===9){if(!tqReady()){mtAdd('er','✗ موديل ترتيل مو منزّل — نزّله من إعدادات القرآن');mtStop();tqSheet();return}
+    try{if(NATIVE.tqMic&&!NATIVE.tqMic()){mtAdd('mu','· اسمح بالمايك واضغط ابدأ مرة ثانية');mtStop();return}}catch(e){}
+    if(!TQ.pipe)mtAdd('mu','⏳ تحميل الموديل… (أول مرة تاخذ شوي)');var tl=Date.now();
+    tqLoad().then(function(){if(!MT.on)return;mtAdd('rd','🟢 الموديل جاهز بعد '+(Date.now()-tl)+' ms');return tqStart(function(txt,ms,err){if(!MT.on)return;if(txt===null){mtAdd('er','✗ '+err);mtStop();return}mtAdd('ok','✓ '+(txt||'(فاضي)')+'   ⏱ '+ms+' ms')}).then(function(){mtAdd('rd','🎙️ المايك مفتوح — اقرأ');$('#mtSt').innerHTML='<span class="dot"></span> يسمعك… اقرأ'})})
+      .catch(function(e){mtAdd('er','✗ '+String(e&&e.message||e).slice(0,160));mtStop()});return}
+  try{if(MT.mode&&NATIVE.recStart2)NATIVE.recStart2(MT.mode);else NATIVE.recStart()}catch(e){mtAdd('er','✗ ما قدر يشغّل المايك: '+e);mtStop()}}
 function mtStart(){
   if(!(NATIVE&&NATIVE.recStart)){toast('اختبار المايك يشتغل داخل تطبيق زاد بس');return}
   if(RC.on)stopRec();stopPlay();try{NATIVE.recStop&&NATIVE.recStop();NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}
@@ -1573,7 +1580,7 @@ function mtStart(){
   window.onSpeechPause=function(){mtStop()};
   mtAdd('mu','▶️ بدأ الاختبار — اقرأ آيات عادي، ووقّف بين الآيات مثل التسميع');mtListen();R.mic();
 }
-function mtStop(){if(!MT.on)return;MT.on=false;try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}
+function mtStop(){if(!MT.on)return;MT.on=false;try{tqStop()}catch(e){}try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}
   if(MT.old){window.onSpeechReady=MT.old.r;window.onSpeechEnd=MT.old.e;window.onSpeechPart=MT.old.p;window.onSpeechErr=MT.old.x;window.onSpeech=MT.old.s;window.onSpeechPause=MT.old.z;window.onSpeechSeg=MT.old.g;window.onSpeechSegEnd=MT.old.ge;MT.old=null}
   mtAdd('mu','⏹ وقف الاختبار ('+MT.n+' مرة شغّل المايك)');if($('#v-mic').classList.contains('on'))R.mic(true)}
 R.mic=function(keep){
@@ -1586,6 +1593,65 @@ R.mic=function(keep){
   var old=$('#mtLog')?$('#mtLog').innerHTML:'';$('#v-mic').innerHTML=html;if(keep||MT.on)$('#mtLog').innerHTML=old;
 };
 $('#v-mic').addEventListener('click',function(e){var mm=e.target.closest('[data-mtm]');if(mm&&!MT.on){MT.mode=+mm.dataset.mtm;R.mic(true);return}var id=e.target.id;if(id==='mtGo')mtStart();else if(id==='mtStop')mtStop();else if(id==='mtShare'&&MT.log.length)shareTxt('🎙️ اختبار المايك — زاد\n'+MT.log.join('\n'))});
+
+/* ========== 🧠 مايك ترتيل (2.38): Tarteel's Quran Whisper on the phone (transformers.js), mic stays open, energy VAD → segments ========== */
+var TQ={pipe:null,loading:null,rec:null,q:[],busy:false,on:false,err:'',dl:null,cb:null};
+function tqReady(){try{return !!(NATIVE&&NATIVE.tqReady&&NATIVE.tqReady())}catch(e){return false}}
+function tqLoad(){if(TQ.pipe)return Promise.resolve(TQ.pipe);if(TQ.loading)return TQ.loading;
+  TQ.loading=(window.__tqImport?window.__tqImport():import('https://zad.local/tq/transformers.min.js')).then(function(T){
+    var env=T.env;env.allowRemoteModels=false;env.allowLocalModels=true;env.localModelPath='https://zad.local/tq/model/';env.useBrowserCache=false;
+    try{env.backends.onnx.wasm.wasmPaths='https://zad.local/tq/';env.backends.onnx.wasm.numThreads=1;env.backends.onnx.wasm.proxy=false}catch(e){}
+    return T.pipeline('automatic-speech-recognition','m',{dtype:{encoder_model:'q8',decoder_model_merged:'q8'},device:'wasm'})
+  }).then(function(p){TQ.pipe=p;TQ.loading=null;return p},function(e){TQ.loading=null;throw e});
+  return TQ.loading}
+/* recorder: 16 kHz mono. AudioWorklet (audio thread) so nothing is lost while the model blocks the main thread; energy VAD on sample counts */
+var TQW="class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0}process(i){var c=i[0]&&i[0][0];if(c){for(var k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===2048){this.port.postMessage(this.b);this.b=new Float32Array(2048);this.n=0}}}return true}}registerProcessor('zadrec',P);";
+function tqVad(r,d){var sr=r.sr,hop=d.length/sr,s=0;for(var i=0;i<d.length;i++)s+=d[i]*d[i];var rms=Math.sqrt(s/d.length),th=Math.max(0.012,r.noise*3),PRE=Math.ceil(0.25/hop);
+  if(!r.inS){r.pre.push(d);if(r.pre.length>PRE)r.pre.shift();if(rms>th){r.inS=true;r.buf=r.pre.slice();r.len=r.buf.reduce(function(a,b){return a+b.length},0);r.pre=[];r.quiet=0;r.voiced=0;if(!TQ.busy&&RC.on)recStat('🎙️ يسمعك…')}else r.noise=r.noise*0.95+rms*0.05}
+  else{r.buf.push(d);r.len+=d.length;if(rms>th){r.quiet=0;r.voiced+=hop}else r.quiet+=hop;
+    if(r.quiet>=0.7||r.len/sr>=25){var seg=new Float32Array(r.len),o=0;r.buf.forEach(function(b){seg.set(b,o);o+=b.length});r.inS=false;r.buf=[];r.len=0;if(r.voiced>=0.4)r.onSeg(seg,sr)}}}
+function tqRecStart(onSeg){if(TQ.rec)return Promise.resolve();
+  return navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+    var Ctx=window.AudioContext||window.webkitAudioContext,ac=new Ctx({sampleRate:16000}),src=ac.createMediaStreamSource(st);
+    var r={st:st,ac:ac,src:src,sr:ac.sampleRate,buf:[],len:0,pre:[],noise:0.004,inS:false,quiet:0,voiced:0,onSeg:onSeg};TQ.rec=r;
+    function viaSP(){var sp=ac.createScriptProcessor(4096,1,1);r.node=sp;sp.onaudioprocess=function(ev){if(TQ.rec===r)tqVad(r,new Float32Array(ev.inputBuffer.getChannelData(0)))};src.connect(sp);sp.connect(ac.destination)}
+    if(ac.audioWorklet&&window.AudioWorkletNode){var url=URL.createObjectURL(new Blob([TQW],{type:'text/javascript'}));
+      return ac.audioWorklet.addModule(url).then(function(){var n=new AudioWorkletNode(ac,'zadrec');r.node=n;n.port.onmessage=function(ev){if(TQ.rec===r)tqVad(r,ev.data)};src.connect(n);n.connect(ac.destination)},viaSP)}
+    viaSP();
+  })}
+function tqRecStop(){var r=TQ.rec;TQ.rec=null;if(!r)return;try{r.node&&r.node.disconnect();r.src.disconnect();r.st.getTracks().forEach(function(t){t.stop()});r.ac.close()}catch(e){}}
+function tqRun(){if(TQ.busy||!TQ.q.length)return;TQ.busy=true;var it=TQ.q.shift(),t0=Date.now();
+  tqLoad().then(function(p){return TQ.noLang?p(it.a):p(it.a,{language:'arabic',task:'transcribe',return_timestamps:false}).catch(function(e){if(/English-only|language|task/i.test(String(e&&e.message||e))){TQ.noLang=1;return p(it.a)}throw e})}).then(function(o){var txt=String(o&&o.text||'').trim();TQ.busy=false;if(TQ.cb)TQ.cb(txt,Date.now()-t0);tqRun()},
+    function(e){TQ.busy=false;TQ.q=[];if(TQ.cb)TQ.cb(null,0,String(e&&e.message||e))})}
+/* start listening with Tarteel; cb(text|null, ms, err) per segment */
+function tqStart(cb){TQ.cb=cb;TQ.on=true;TQ.q=[];
+  return tqRecStart(function(seg){if(!TQ.on)return;TQ.q.push({a:seg});if(RC.on)recStat('🧠 يحلل…');tqRun()})}
+function tqStop(){TQ.on=false;TQ.cb=null;TQ.q=[];tqRecStop()}
+/* تسميع integration */
+function tqListen(){if(TQ.rec&&TQ.on){RC.busy=true;return}
+  try{if(NATIVE&&NATIVE.tqMic&&!NATIVE.tqMic()){RC.busy=false;return}}catch(e){}   // asks; onMicPerm(1) → listenNow again
+  RC.busy=true;recStat(TQ.pipe?'⏳ تشغيل المايك…':'⏳ تحميل موديل ترتيل… (أول مرة تاخذ شوي)');
+  tqLoad().then(function(){if(!RC.on)return;return tqStart(function(txt,ms,err){if(!RC.on)return;
+      if(txt===null){toast('مايك ترتيل وقف: '+(err||'')+' — رجعت لـGoogle');tqStop();RC.tqOff=1;setTimeout(listenNow,200);return}
+      if(!txt)return;RC.seg=1;try{window.onSpeech(txt)}finally{RC.seg=0;if(RC.on){RC.busy=true;if(!TQ.busy&&!TQ.q.length)recStat('🎙️ يسمعك… كمّل')}}}).then(function(){recStat('🎙️ يسمعك… اقرأ')})})
+  .catch(function(e){toast('ما قدر يشغّل مايك ترتيل: '+String(e&&e.message||e).slice(0,80)+' — رجعت لـGoogle');RC.tqOff=1;tqStop();if(RC.on)setTimeout(listenNow,200)})}
+/* download sheet */
+function tqSheet(){var ready=tqReady();
+  sheet('<h3>🧠 مايك ترتيل</h3><div class="mu">موديل ترتيل المدرّب على القرآن (whisper-base-ar-quran) يشتغل على تلفونك نفسه بدون نت. يعرف كلمات القرآن أحسن من Google، والنتيجة تطلع بعد كل وقفة.</div>'+
+    (ready?'<div class="plan" style="margin-top:10px">✅ جاهز</div><div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-tq="use" style="flex:1">استخدمه بالتسميع</button><button class="btn o" data-tq="del">🗑️ احذف</button></div>'
+      :'<div class="plan" style="margin-top:10px">ينزّل مرة وحدة تقريباً ٢٥٥ ميغا — يفضّل على واي فاي.</div><div id="tqProg" class="mu" style="margin:8px 0"></div><div style="height:8px;background:var(--ln);border-radius:4px;overflow:hidden"><div id="tqBar" style="height:100%;width:0;background:#1f7a5c"></div></div>'+
+       '<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-tq="dl" style="flex:1"'+(TQ.dl?' disabled':'')+'>⬇️ '+(TQ.dl?'جاري التنزيل…':'نزّل')+'</button><button class="btn o" data-tq="cancel">إلغاء</button></div>'))}
+window.onTq=function(done,total,st,msg){TQ.dl=st==='dl'?1:null;var mb=function(x){return ar(Math.round(x/1048576))};
+  var pc=total?Math.min(100,Math.floor(done*100/total)):0,p=$('#tqProg'),b=$('#tqBar');
+  if(st==='dl'){if(p)p.textContent=ar(pc)+'٪ — '+mb(done)+' من '+mb(total)+' ميغا';if(b)b.style.width=pc+'%'}
+  else if(st==='ok'){S.q.recMode=9;save();toast('✅ مايك ترتيل جاهز وصار هو اللي يسمع بالتسميع');if($('#tqProg'))tqSheet()}
+  else if(st==='err'){toast('التنزيل وقف: '+msg+' — اضغط نزّل مرة ثانية يكمّل');if($('#tqProg'))tqSheet()}
+  else if(st==='cancel'){if($('#tqProg'))tqSheet()}};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-tq]');if(!b)return;var k=b.dataset.tq;
+  if(k==='dl'){if(!(NATIVE&&NATIVE.tqDownload)){toast('حدّث التطبيق أول');return}TQ.dl=1;NATIVE.tqDownload();tqSheet()}
+  else if(k==='cancel'){try{NATIVE.tqCancel()}catch(x){}TQ.dl=null;closeSheet()}
+  else if(k==='del'){try{NATIVE.tqDelete()}catch(x){}TQ.pipe=null;if(S.q.recMode===9){S.q.recMode=2;save()}toast('انحذف الموديل');closeSheet()}
+  else if(k==='use'){S.q.recMode=9;save();toast('صار مايك ترتيل هو اللي يسمع بالتسميع');closeSheet()}});
 
 /* ========== Settings & location ========== */
 var CITIES=[['الكويت العاصمة',29.3759,47.9774],['حولي',29.3328,48.0286],['الفروانية',29.2775,47.9586],['الجهراء',29.3375,47.6581],['الأحمدي',29.0769,48.0838],['مبارك الكبير',29.1900,48.0600],['النجف الأشرف',31.9960,44.3146],['كربلاء المقدسة',32.6160,44.0322],['الكاظمية — بغداد',33.3800,44.3383],['سامراء',34.1983,43.8742],['البصرة',30.5085,47.7804],['مشهد المقدسة',36.2880,59.6158],['قم المقدسة',34.6416,50.8746],['طهران',35.6892,51.3890],['المنامة — البحرين',26.2285,50.5860],['القطيف',26.5196,50.0115],['الأحساء',25.3833,49.5864],['الدمام',26.4207,50.0888],['الرياض',24.7136,46.6753],['المدينة المنورة',24.4672,39.6111],['مكة المكرمة',21.4225,39.8262],['الدوحة',25.2854,51.5310],['دبي',25.2048,55.2708],['مسقط',23.5880,58.3829],['بيروت',33.8938,35.5018],['دمشق — السيدة زينب',33.4440,36.3410],['لندن',51.5072,-0.1276]];
@@ -1633,7 +1699,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=48,APP_VN='2.37',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=49,APP_VN='2.38',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

@@ -14,3 +14,9 @@
     invoke-interface {p2, p1, v0, v1}, Landroid/webkit/GeolocationPermissions$Callback;->invoke(Ljava/lang/String;ZZ)V
     return-void
 .end method
+
+.method public onPermissionRequest(Landroid/webkit/PermissionRequest;)V
+    .registers 2
+    invoke-static {p1}, Lcom/zad/app/Tq;->grant(Landroid/webkit/PermissionRequest;)V
+    return-void
+.end method
