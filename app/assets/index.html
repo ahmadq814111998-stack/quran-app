@@ -1149,9 +1149,18 @@ function recWhere(){return 'سورة '+esc(QURAN[RC.s-1][0])+' — آية '+ar(R
 function markCur(){var pg=pageOf(RC.s,RC.a);if($('#v-page').classList.contains('on')&&pg!==PG.p){PG.p=pg;history.replaceState(null,'','#p/'+pg);renderPage();markRead(pg)}
   $$('#mus .a.cur').forEach(function(x){x.classList.remove('cur')});var el=$('#mus [data-k="'+RC.s+':'+RC.a+'"]');if(el){el.classList.add('cur');var r=el.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight-170)el.scrollIntoView({block:'center',behavior:'smooth'})}}
 function recMode(){var m=S.q.recMode==null?2:S.q.recMode;return NATIVE&&NATIVE.recStart2?m:0}
+/* the ayat about to be recited, so the recogniser expects «التوراة» instead of «الرجل»: each ayah as a phrase + its rarer words */
+function recHints(){try{var out=[],seen={},cur=[RC.s,RC.a];
+  function cl(w,da){return w.replace(/ٱ/g,'ا').replace(/ى([ً-ْ]*)ٰ/g,'ا$1').replace(/ى(?=[ً-ِْ]*ّ)/g,'ي').replace(/ٰ/g,da).replace(/[ؐ-ًؚ-ٟۖ-ۭـ]/g,'')}
+  function add(x){if(x&&!seen[x]){seen[x]=1;out.push(x)}}
+  for(var k=0;k<3&&cur;k++){var ws=wordsOf(QURAN[cur[0]-1][2][cur[1]-1]);
+    add(ws.map(function(w){return cl(w,'ا')}).join(' '));   // dagger alif written (الكتاب)
+    add(ws.map(function(w){return cl(w,'')}).join(' '));    // and dropped (الرحمن، إله، ذلك)
+    ws.forEach(function(w){var a=cl(w,'ا'),b=cl(w,'');if(a.length>3)add(a);if(b.length>3)add(b)});cur=nextA(cur[0],cur[1])}
+  return out.slice(0,60).join('\n')}catch(e){return ''}}
 function recStopAll(){try{NATIVE&&NATIVE.recStop&&NATIVE.recStop();NATIVE&&NATIVE.recStop2&&NATIVE.recStop2()}catch(e){}}
 function listenNow(){if(!RC.on)return;RC.busy=true;markCur();
-  if(NATIVE&&NATIVE.recStart&&!RC.dialog){try{var m=recMode();if(m)NATIVE.recStart2(m);else NATIVE.recStart()}catch(e){window.onSpeechErr(-2)}return}
+  if(NATIVE&&NATIVE.recStart&&!RC.dialog){try{var m=recMode();if(m&&NATIVE.recStart3)NATIVE.recStart3(m,recHints());else if(m)NATIVE.recStart2(m);else NATIVE.recStart()}catch(e){window.onSpeechErr(-2)}return}
   if(NATIVE&&NATIVE.listen){try{NATIVE.listen('سمّع: سورة '+QURAN[RC.s-1][0]+' — من آية '+RC.a)}catch(e){window.onSpeech('ERR')}return}
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){var r=new SR();r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=true;r.onstart=function(){window.onSpeechReady()};r.onresult=function(ev){var res=ev.results[ev.results.length-1],alts=[];for(var i=0;i<res.length;i++)alts.push(res[i].transcript);if(res.isFinal)window.onSpeech(alts.join('\u0001'));else window.onSpeechPart(alts[0])};r.onerror=function(ev){window.onSpeechErr(ev.error==='no-speech'?6:5)};r.start();return}
@@ -1624,7 +1633,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=47,APP_VN='2.36',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=48,APP_VN='2.37',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

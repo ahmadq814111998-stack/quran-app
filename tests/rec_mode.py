@@ -26,3 +26,23 @@ async def main():
     r,errs,pg,b=await run(3,base+"""recStart2:function(m){__m.push(m);setTimeout(function(){if(m===3)onSpeechErr(-3);else{onSpeechReady()}},50)}}""")
     ok(r[1][:2]==[3,2],'unsupported mode falls back to 2: %s'%r[1]); ok(not errs,'no errors %s'%errs); await b.close()
 asyncio.run(main())
+
+async def hints():
+    ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(viewport={'width':400,'height':860})
+        await pg.add_init_script("window.__h=[];window.ZadApp={setReminders:function(){},recStop:function(){},recStop2:function(){},recStart:function(){},recStart2:function(){},recStart3:function(m,h){__h.push([m,h])}}")
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.route('**/version.json*',lambda r:r.fulfill(status=404,body=''))
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#p/50'); await pg.wait_for_timeout(1500)
+        await pg.evaluate("zadTest.startRec?zadTest.startRec(3,3):0")
+        await pg.wait_for_timeout(300)
+        h=await pg.evaluate("__h")
+        if not h:
+            await pg.click('[data-qb=rec]'); await pg.wait_for_timeout(400); h=await pg.evaluate("__h")
+        txt=h[0][1] if h else ''
+        ok(h and h[0][0]==2,'recStart3 with mode 2')
+        ok('التوراة' in txt.replace('ى','ا').replace('يا','ا') or 'التورىاة' in txt or 'التوراة' in txt,'hints contain التوراة: '+txt.split('\n')[0][:80])
+        ok(not errs,'no errors %s'%errs); await b.close()
+asyncio.run(hints())

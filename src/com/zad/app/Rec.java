@@ -39,8 +39,17 @@ public class Rec {
         return sb.toString();
     }
 
-    public static void start(final Context c, final int mode) {
-        H.post(new Runnable() { public void run() { startNow(c, mode); } });
+    static ArrayList<String> hints;
+
+    public static void start(final Context c, final int mode) { start(c, mode, null); }
+
+    /** hints = phrases separated by \n (the ayat about to be recited) → EXTRA_BIASING_STRINGS (Android 13+; ignored where unsupported) */
+    public static void start(final Context c, final int mode, final String h) {
+        H.post(new Runnable() { public void run() {
+            hints = null;
+            if (h != null && h.length() > 0) { hints = new ArrayList<String>(); for (String x : h.split("\n")) { x = x.trim(); if (x.length() > 0 && hints.size() < 60) hints.add(x); } }
+            startNow(c, mode);
+        } });
     }
 
     static void startNow(Context c, int mode) {
@@ -68,6 +77,7 @@ public class Rec {
             long sil = mode == 2 ? 5000L : seg ? 60000L : 2500L;
             in.putExtra("android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", sil);
             in.putExtra("android.speech.extras.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", sil);
+            if (hints != null && !hints.isEmpty()) in.putStringArrayListExtra("android.speech.extra.BIASING_STRINGS", hints);
             if (seg) in.putExtra("android.speech.extra.SEGMENTED_SESSION", "android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS");
             sr.startListening(in);
         } catch (Throwable t) {

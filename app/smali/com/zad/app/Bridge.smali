@@ -311,3 +311,12 @@
     invoke-static {}, Lcom/zad/app/Rec;->stop()V
     return-void
 .end method
+
+.method public recStart3(ILjava/lang/String;)V
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1, p2}, Lcom/zad/app/Rec;->start(Landroid/content/Context;ILjava/lang/String;)V
+    return-void
+.end method
