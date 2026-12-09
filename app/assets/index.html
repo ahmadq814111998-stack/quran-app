@@ -1316,6 +1316,7 @@ R.text=function(a){
 var DAB='https://mp3.duas.org/';
 function IA(p,i){return 'https://media.imamali.net/voice_download.php?p='+p+'&id='+i}
 var AQ='عبد الحي آل قمبر',AH='أباذر الحلواجي';
+var RDAYS=[[IA(13367,867),'اليوم 1 · هاني الموسوي'],[IA(13368,869),'اليوم 2 · هاني الموسوي'],[IA(13369,871),'اليوم 3 · هاني الموسوي'],[IA(13370,873),'اليوم 4 · هاني الموسوي'],[IA(13371,874),'اليوم 5 · هاني الموسوي'],[IA(13372,877),'اليوم 6 · هاني الموسوي'],[IA(13373,879),'اليوم 7 · هاني الموسوي'],[IA(13374,881),'اليوم 8 · هاني الموسوي'],[IA(13375,883),'اليوم 9 · هاني الموسوي'],[IA(13376,885),'اليوم 10 · هاني الموسوي'],[IA(13377,887),'اليوم 11 · هاني الموسوي'],[IA(13378,889),'اليوم 12 · هاني الموسوي'],[IA(13379,891),'اليوم 13 · هاني الموسوي'],[IA(13380,893),'اليوم 14 · هاني الموسوي'],[IA(13381,895),'اليوم 15 · هاني الموسوي'],[IA(13382,897),'اليوم 16 · هاني الموسوي'],[IA(13383,922),'اليوم 17 · هاني الموسوي'],[IA(13384,924),'اليوم 18 · هاني الموسوي'],[IA(13385,926),'اليوم 19 · هاني الموسوي'],[IA(13386,905),'اليوم 20 · هاني الموسوي'],[IA(13387,907),'اليوم 21 · هاني الموسوي'],[IA(13388,909),'اليوم 22 · هاني الموسوي'],[IA(13389,911),'اليوم 23 · هاني الموسوي'],[IA(13390,913),'اليوم 24 · هاني الموسوي'],[IA(13391,915),'اليوم 25 · هاني الموسوي'],[IA(13392,917),'اليوم 26 · هاني الموسوي'],[IA(13393,899),'اليوم 27 · هاني الموسوي'],[IA(13394,901),'اليوم 28 · هاني الموسوي'],[IA(13395,903),'اليوم 29 · هاني الموسوي'],[IA(13396,920),'اليوم 30 · هاني الموسوي']];
 var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — all verified on mp3.duas.org
  ['دعاء يوم الاحد',[['Day_of_week/Sunday Dua - AbdulHayy Al Qambar.mp3',AQ]]],['دعاء يوم الاثنين',[['Day_of_week/Monday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
  ['دعاء يوم الثلاثاء',[['Day_of_week/Tuesday Dua - AbdulHayy Al Qambar.mp3',AQ]]],['دعاء يوم الاربعاء',[['Day_of_week/Wednesday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
@@ -1410,6 +1411,8 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['زياره ابراهيم ابن رسول الله',[['https://static.rafed.net/MP3Files/al-retha/halwaji/1430/ziarat3/ziyarat-ebrahim-eban-alnabi.mp3',AH]]],
  ['زياره ليالي القدر',[['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/laila-qadr/abathar-alhalwaji.mp3',AH],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/laila-qadr/aal-qambar.mp3',AQ]]],
  ['وداع شهر رمضان',[[IA(14754,1146),'ميثم كاظم']]],
+ // v2.45: the 30 Ramadan day duas (imamali, Hani al-Musawi) — parts, not alternative reciters (3rd field 1)
+ ['=دعوات الايام',RDAYS,1],['=ادعيه ايام شهر رمضان',RDAYS,1],
  ['التعقيبات العامه',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/05-doua-baed-kol-salat.mp3','وليد المزيدي']]],
  ['دعاء الليله الثانيه والعشرين',[['Ramdhan Special/Ram22night.mp3','']]],
  ['دعاء الليله الرابعه والعشرين',[['Ramdhan Special/Ram24night.mp3','']]],
@@ -1419,6 +1422,7 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['دعاء الليله الثامنه والعشرين',[['Ramdhan Special/Ram28night.mp3','']]],
  ['دعاء الليله التاسعه والعشرين',[['Ramdhan Special/Ram29night.mp3','']]],
  ['دعاء الليله الثلاثين',[['Ramdhan Special/Ram30night.mp3','']]]];
+DAUD.forEach(function(d){if(d[2])d[1].parts=1});
 var DAUD_N=DAUD.map(function(d){var ex=d[0].charAt(0)==='=';return [normAr(d[0].replace(/^=/,'').replace(/\(.*?\)/g,' ')),d[1],ex]});
 function duaKey(name){return normAr(duaQuery(name))}
 function duaAudio(name){var my=(S.myAud||{})[duaKey(name)];var base=null;var n=normAr(String(name||'').replace(/ﷺ/g,' ').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'');for(var i=0;i<DAUD_N.length;i++)if(DAUD_N[i][2]?n===DAUD_N[i][0]:n.indexOf(DAUD_N[i][0])>=0){base=DAUD_N[i][1];break}if(my)return [[my.u,'تسجيلك: '+my.n,1]].concat(base||[]);return base}
@@ -1464,9 +1468,9 @@ var DDG=[['week','أدعية الأسبوع والمشهورة',function(k){retu
 var DDR=[['first','أول قارئ متوفر'],[AQ,AQ],[AH,AH],['all','كل التسجيلات']];
 function ddlItems(fn){var mode=S.dRec||'first',out=[],seen={};
   DAUD.forEach(function(d){var k=d[0].replace(/^=/,'');if(fn&&!fn(k))return;var tr=d[1];
-    if(mode!=='all'){var pick=tr[0];if(mode!=='first')tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}
+    if(mode!=='all'&&!d[2]){var pick=tr[0];if(mode!=='first')tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}
     tr.forEach(function(t){var f=dFile(t[0]);if(seen[f])return;seen[f]=1;out.push({f:f,p:t[0],u:daNet(t[0]),n:daName(d),r:t[1]||''})})});return out}
-function daPickIdx(tr){var key=duaKey(curT&&curT.n),P=S.daPick||{};if(P[key]!=null&&tr[P[key]])return P[key];if(tr[0]&&tr[0][2])return 0;var m=S.dRec;for(var i=0;i<tr.length;i++)if(m&&tr[i][1]===m)return i;return 0}
+function daPickIdx(tr){var key=duaKey(curT&&curT.n),P=S.daPick||{};if(tr.parts||(tr[1]&&tr[tr.length-1]===RDAYS[29])){try{var h=hijri(new Date());if(h.m===9)return Math.min(tr.length-1,h.d-1+(tr[0][2]?1:0))}catch(e){}}if(P[key]!=null&&tr[P[key]])return P[key];if(tr[0]&&tr[0][2])return 0;var m=S.dRec;for(var i=0;i<tr.length;i++)if(m&&tr[i][1]===m)return i;return 0}
 document.addEventListener('change',function(e){if(e.target.id!=='daSel'||!curT)return;S.daPick=S.daPick||{};S.daPick[duaKey(curT.n)]=+e.target.value;save();daPaint()});
 function daDlTracks(tr){tr=(tr||[]).filter(function(t){return !t[2]});var mode=S.dRec||'first';if(mode!=='all'&&tr.length){var pick=tr[0];tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}return tr.filter(function(t){return !ddlHas(t[0])})}
 function ddlBatWarn(){try{return NATIVE.adhanInfo&&JSON.parse(NATIVE.adhanInfo()).bat===false}catch(e){return false}}
@@ -1810,7 +1814,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=55,APP_VN='2.44',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=56,APP_VN='2.45',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

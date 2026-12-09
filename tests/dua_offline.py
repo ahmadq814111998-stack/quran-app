@@ -73,6 +73,8 @@ async def main():
         k = await pg.evaluate("zadTest.duaAudio('المناجاة الأولى: مناجاة التائبين')[0][0]"); chk('13416' in k, 'munajat tائبين mapped')
         k = await pg.evaluate("zadTest.duaAudio('زيارة السجاد والباقر والصادق (ع)')[0][0]"); chk('13407' in k, 'Tuesday ziyara mapped')
         k = await pg.evaluate("zadTest.duaAudio('دعاء الجوشن الصغير')[0][0]"); chk('rafed' in k, 'jawshan saghir mapped')
+        k = await pg.evaluate("zadTest.duaAudio('دعوات الأيام').length"); chk(k == 30, 'Ramadan day duas 30 parts')
+        k = await pg.evaluate("zadTest.ddlItems(function(k){return k==='ادعيه ايام شهر رمضان'}).length"); chk(k == 30, 'download all 30 days in first mode')
         chk(not errs, 'no page errors ' + str(errs))
         await b.close()
     print('ALL OK' if ok else 'FAILED')
