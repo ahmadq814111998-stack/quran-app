@@ -17,6 +17,12 @@ public class InstallReceiver extends BroadcastReceiver {
                 try { c.startActivity(confirm); } catch (Throwable t) { Updater.state = "error"; Updater.err = "افتح التطبيق واضغط حدّث مرة ثانية"; }
             }
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
+            // self-update blocked (e.g. Android 17 «Self update is blocked by unknown source package») → system installer from now on
+            String m = String.valueOf(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)).toLowerCase();
+            if (st == PackageInstaller.STATUS_FAILURE_BLOCKED || m.contains("self update") || m.contains("unknown source")) {
+                c.getSharedPreferences("zad", 0).edit().putBoolean("viewInstall", true).apply();
+                if (Updater.viewInstall(c)) return;
+            }
             Updater.state = "error";
             Updater.err = String.valueOf(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
             Toast.makeText(c, "ما تم التحديث: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE), Toast.LENGTH_LONG).show();

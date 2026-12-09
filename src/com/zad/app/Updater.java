@@ -112,6 +112,7 @@ public class Updater {
             }
             if (!ok) throw new IOException("ما وصل الملف الجديد للحين — جرّب بعد دقايق");
             state = "installing";
+            if (p(c).getBoolean("viewInstall", false) && viewInstall(c)) return;   // this phone blocks session self-updates
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             sp.setAppPackageName(c.getPackageName());
@@ -131,6 +132,20 @@ public class Updater {
         } catch (Exception e) {
             state = "error"; err = String.valueOf(e.getMessage());
         }
+    }
+
+    /** Fallback: open the downloaded APK in the system installer (Android 17 can block PackageInstaller self-updates). */
+    static boolean viewInstall(Context c) {
+        try {
+            File f = new File(c.getCacheDir(), "update.apk");
+            if (!f.exists()) return false;
+            Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse("content://com.zad.app.img/update.apk"), "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true).putExtra(Intent.EXTRA_RETURN_RESULT, false);
+            c.startActivity(i);
+            state = "available"; err = "";
+            return true;
+        } catch (Throwable t) { return false; }
     }
 
     // ---------- called from the JS bridge (Bridge.smali) ----------

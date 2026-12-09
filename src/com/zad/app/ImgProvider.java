@@ -14,10 +14,11 @@ public class ImgProvider extends ContentProvider {
     File file(Uri u) {
         String n = u.getLastPathSegment();
         if (n == null || n.contains("/") || n.contains("..")) return null;
+        if ("update.apk".equals(n)) return new File(getContext().getCacheDir(), "update.apk");   // updater fallback (system installer)
         return new File(new File(getContext().getCacheDir(), "share"), n);
     }
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri u) { return "image/png"; }
+    @Override public String getType(Uri u) { return "update.apk".equals(u.getLastPathSegment()) ? "application/vnd.android.package-archive" : "image/png"; }
     @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws java.io.FileNotFoundException {
         File f = file(u); if (f == null || !f.exists()) throw new java.io.FileNotFoundException();
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
