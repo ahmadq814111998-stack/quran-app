@@ -1314,6 +1314,7 @@ R.text=function(a){
 
 /* ---- dua audio inside the app (streams the free recordings published by duas.org; reciter shown when known) ---- */
 var DAB='https://mp3.duas.org/';
+function IA(p,i){return 'https://media.imamali.net/voice_download.php?p='+p+'&id='+i}
 var AQ='عبد الحي آل قمبر',AH='أباذر الحلواجي';
 var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — all verified on mp3.duas.org
  ['دعاء يوم الاحد',[['Day_of_week/Sunday Dua - AbdulHayy Al Qambar.mp3',AQ]]],['دعاء يوم الاثنين',[['Day_of_week/Monday Dua - AbdulHayy Al Qambar.mp3',AQ]]],
@@ -1329,50 +1330,80 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['دعاء الليله 29 من رمضان',[['Ramdhan Special/Ram29night.mp3','']]],
  ['دعاء الليله 30 من رمضان',[['Ramdhan Special/Ram30night.mp3','']]],
  ['زياره الحسين يوم عرفه',[['arafah-ziyarah-imam-hussain.mp3','']]],
- ['دعاء كميل',[['kumayl_abdulhay.mp3',AQ],['Misc Duas/1_Kumayl.mp3','']]],
- ['دعاء التوسل',[['Misc Duas/Tawassul_abather.mp3',AH],['Misc Duas/2_Tawassul.mp3','']]],
- ['دعاء الندبه',[['Nudba_AbdulHayyQambar.mp3',AQ],['Imam Mehdi/Nudba.mp3','']]],
- ['دعاء ابي حمزه',[['thumali.abdulhay.mp3',AQ]]],
- ['دعاء الافتتاح',[['Ramdhan Special/Iftitah.mp3','']]],
+ ['دعاء كميل',[['kumayl_abdulhay.mp3',AQ],['Misc Duas/1_Kumayl.mp3',''],[IA(13343,839),'الشيخ شبّر معلّة'],[IA(13343,974),'هاني الموسوي'],[IA(13343,973),'حسين الحكيم'],[IA(13343,838),'قاسم الجبوري'],[IA(13343,990),'الشيخ باقر المقدسي']]],
+ ['دعاء التوسل',[['Misc Duas/Tawassul_abather.mp3',AH],['Misc Duas/2_Tawassul.mp3',''],[IA(13344,844),'الشيخ شبّر معلّة'],[IA(13344,969),'هاني الموسوي'],[IA(13344,968),'حسين الحكيم'],[IA(13344,840),'قاسم الجبوري']]],
+ ['دعاء الندبه',[['Nudba_AbdulHayyQambar.mp3',AQ],['Imam Mehdi/Nudba.mp3',''],[IA(13356,858),'الشيخ شبّر معلّة'],[IA(13356,856),'هاني الموسوي'],[IA(13356,857),'حسين الحكيم'],[IA(13356,963),'أمير الكعبي'],[IA(13356,983),'جعفر البديري']]],
+ ['دعاء ابي حمزه',[['thumali.abdulhay.mp3',AQ],[IA(13349,849),'قاسم الجبوري']]],
+ ['دعاء الافتتاح',[['Ramdhan Special/Iftitah.mp3',''],[IA(13350,850),'الشيخ شبّر معلّة']]],
  ['الجوشن الكبير',[['Ramdhan Special/dua-jawshan-kabeer-halwachi.mp3',AH]]],
- ['دعاء المجير',[['Ramdhan Special/mujeer-buhamed.mp3','بوحمد']]],
- ['دعاء الصباح',[['Misc Duas/3_Sabah.mp3','']]],
- ['دعاء العهد',[['dua_ahad_ali_fani.mp3','علي فاني'],['Daily Ahad Fajr.mp3','']]],
+ ['دعاء المجير',[['Ramdhan Special/mujeer-buhamed.mp3','بوحمد'],[IA(13436,988),'حسين الحكيم']]],
+ ['دعاء الصباح',[['Misc Duas/3_Sabah.mp3',''],[IA(13345,843),'الشيخ شبّر معلّة'],[IA(13345,842),'أمير الكعبي'],[IA(13345,841),'قاسم الجبوري']]],
+ ['دعاء العهد',[['dua_ahad_ali_fani.mp3','علي فاني'],['Daily Ahad Fajr.mp3',''],[IA(13346,846),'الشيخ شبّر معلّة'],[IA(13346,962),'أمير الكعبي'],[IA(13346,845),'قاسم الجبوري']]],
  ['دعاء الفرج',[['Imam Mehdi/Azumal_Bala.mp3','']]],
- ['دعاء السمات',[['Misc Duas/simaatabather.mp3',AH],['Misc Duas/simaat.mp3','']]],
- ['دعاء يستشير',[['Misc Duas/5_yastashir.mp3','']]],
+ ['دعاء السمات',[['Misc Duas/simaatabather.mp3',AH],['Misc Duas/simaat.mp3',''],[IA(13347,970),'حسين الحكيم'],[IA(13347,847),'قاسم الجبوري']]],
+ ['المعروف ب يستشير',[['Misc Duas/5_yastashir.mp3','']]],['دعاء يستشير',[['Misc Duas/5_yastashir.mp3','']]],
  ['دعاء العديله',[['Misc Duas/Adeela.mp3','']]],
  ['دعاء العشرات',[['Misc Duas/asharaat55.mp3','']]],
- ['دعاء مكارم الاخلاق',[['Misc Duas/MakarimAkhlaq_a.mp3','']]],
+ ['دعاء مكارم الاخلاق',[['Misc Duas/MakarimAkhlaq_a.mp3',''],[IA(13432,961),'الشيخ شبّر معلّة'],[IA(13432,972),'قاسم الجبوري'],[IA(13432,960),'جعفر البديري']]],
  ['حديث الكساء',[['Misc Duas/H_Kisa.mp3','']]],
  ['زمن الغيبه',[['Misc Duas/allhuma-arifni-nafask.mp3','']]],
  ['دعاء يوم عرفه',[['Arafah Dua Imam Hussain AbdulHayy.mp3',AQ],['Misc Duas/Dua Imam Al-Hussain of Arafat .mp3','']]],
  ['المباهله',[['Misc Duas/Mubahiladua.mp3','']]],
  ['الغدير',[['Misc Duas/Ghadirdua.mp3','']]],
  ['دعاء المشلول',[['Misc Duas/Dua Mashlool Abdulhai Qambar (1).mp3',AQ]]],
- ['مناجاه امير المومنين',[['Misc Duas/Imam_ali_munajat.mp3','']]],
+ ['مناجاه امير المومنين',[['Misc Duas/Imam_ali_munajat.mp3',''],[IA(13414,943),'أباذر الحلواجي'],[IA(13414,944),'جعفر البديري'],[IA(13414,982),'أمير الكعبي']]],
  ['يا عدتي',[['Ramdhan Special/Sahar-3Ya uddate.mp3','']]],
- ['المناجاه الشعبانيه',[['shabaniya.mp3','']]],
+ ['المناجاه الشعبانيه',[['shabaniya.mp3',''],[IA(13413,942),'علي حمادي']]],
  ['الصلوات الشعبانيه',[['Shaban_amal/shabansalwat.mp3','']]],
  ['زياره عاشوراء',[['Ziyarat-Ashura-AbdulHai.mp3',AQ]]],
- ['الجامعه الكبيره',[['ziyarah jamia - hojarat.mp3','']]],
+ ['الجامعه الكبيره',[['ziyarah jamia - hojarat.mp3',''],[IA(13402,985),'حسين الحكيم'],[IA(13402,933),'قاسم الجبوري']]],
  ['زياره وارث',[['ziyarat/ziarat-warisa.mp3','']]],
  ['زياره ال يس',[['Ziyarat-Ale-Yasin.mp3','']]],
  ['زياره امين الله',[['Ziyarat-Ameenullah.mp3','']]],
  ['زياره الاربعين',[["67-Ziyarat_Arba'een.mp3",'']]],
  ['زياره الناحيه',[['73-Ziyarate_Nahiya.mp3','']]],
  ['=زياره السيده الزهراء',[['ziyarat/Ziarat_BiBi_Fatima_al_Zahrasa.mp3',''],['sunday-ziyarat-ladyfatima-sa-2ndversion.mp3','']]],
- ['ائمه البقيع',[['Ziyarat Imams Al-Baqee.mp3','']]],
- ['=زياره الامام صاحب الزمان',[['friday-ziyarat-imammahdi-as.mp3','']]],
+ ['ائمه البقيع',[['Ziyarat Imams Al-Baqee.mp3',''],[IA(14706,1093),'أباذر الحلواجي'],[IA(14706,1092),'الشيخ شبّر معلّة']]],
+ ['=زياره الامام صاحب الزمان',[['friday-ziyarat-imammahdi-as.mp3',''],[IA(13410,940),'الشيخ موسى الأسدي']]],
  ['زياره النبي (ص) من بعيد',[['ziyarat/Ziyarat_of_the_Prophet_Muhammad_saw.mp3','']]],
- ['=زياره النبي',[['saturday-ziyarat-holyprophet-saws.mp3','']]],
- ['=زياره امير المومنين',[['sunday-ziyarat-imamali-as.mp3','']]],
- ['=زياره الامام الحسن',[['monday-ziyarat.mp3','']]],['=زياره الامام الحسين',[['monday-ziyarat.mp3','']]]];
+ ['=زياره النبي',[['saturday-ziyarat-holyprophet-saws.mp3',''],[IA(13404,934),'الشيخ موسى الأسدي']]],
+ ['=زياره امير المومنين',[['sunday-ziyarat-imamali-as.mp3',''],[IA(13405,935),'']]],
+ ['=زياره الامام الحسن',[['monday-ziyarat.mp3',''],[IA(13406,936),'الشيخ موسى الأسدي']]],['=زياره الامام الحسين',[['monday-ziyarat.mp3',''],[IA(13406,936),'الشيخ موسى الأسدي']]],
+ // v2.42: recordings from the Imam Ali Holy Shrine media library (media.imamali.net item pages with download links, checked) + archive.org
+ ['=زياره السجاد والباقر والصادق',[[IA(13407,937),'']]],['=زياره الكاظم والرضا والجواد والهادي',[[IA(13408,938),'الشيخ موسى الأسدي']]],
+ ['زياره الامام العسكري',[[IA(13409,939),'الشيخ موسى الأسدي'],[IA(14696,1068),'الشيخ شبّر معلّة']]],['زياره الامام الحسن العسكري',[[IA(14696,1068),'الشيخ شبّر معلّة'],[IA(13409,939),'الشيخ موسى الأسدي']]],
+ ['زياره الامام علي الهادي',[[IA(14695,1067),'ميثم كاظم']]],
+ ['زياره العباس',[[IA(14704,1089),'باسم الكربلائي'],[IA(14704,1094),'الشيخ شبّر معلّة'],[IA(14704,1086),'علي الكعبي'],[IA(14704,1084),'وليد المزيدي'],[IA(14704,1085),'إلياس المرزوق'],[IA(14704,1088),'عدنان جلوخان']]],
+ ['مناجاه التايبين',[[IA(13416,945),'ميثم كاظم']]],
+ ['مناجاه الشاكين',[[IA(13417,946),'ميثم كاظم']]],
+ ['مناجاه الخايفين',[[IA(13418,947),'ميثم كاظم']]],
+ ['مناجاه الراجين',[[IA(13419,948),'ميثم كاظم']]],
+ ['مناجاه الراغبين',[[IA(13420,949),'ميثم كاظم']]],
+ ['مناجاه الشاكرين',[[IA(13421,950),'ميثم كاظم']]],
+ ['مناجاه المطيعين',[[IA(13422,951),'ميثم كاظم']]],
+ ['مناجاه المريدين',[[IA(13423,952),'ميثم كاظم']]],
+ ['مناجاه المحبين',[[IA(13424,953),'ميثم كاظم']]],
+ ['مناجاه المتوسلين',[[IA(13425,954),'ميثم كاظم']]],
+ ['مناجاه المفتقرين',[[IA(13427,955),'ميثم كاظم']]],
+ ['مناجاه العارفين',[[IA(13428,956),'ميثم كاظم']]],
+ ['مناجاه الذاكرين',[[IA(13429,957),'ميثم كاظم']]],
+ ['مناجاه المعتصمين',[[IA(13430,958),'ميثم كاظم']]],
+ ['مناجاه الزاهدين',[[IA(13431,959),'ميثم كاظم']]],
+ ['المناجاه المنظومه',[[IA(13412,941),'ميثم كاظم']]],
+ ['الجوشن الصغير',[['https://archive.org/download/dua_aljawshans/dua_aljawshans.mp4','علي حمادي']]],
+ ['دعاء الليله الثانيه والعشرين',[['Ramdhan Special/Ram22night.mp3','']]],
+ ['دعاء الليله الرابعه والعشرين',[['Ramdhan Special/Ram24night.mp3','']]],
+ ['دعاء الليله الخامسه والعشرين',[['Ramdhan Special/Ram25night.mp3','']]],
+ ['دعاء الليله السادسه والعشرين',[['Ramdhan Special/Ram26night.mp3','']]],
+ ['دعاء الليله السابعه والعشرين',[['Ramdhan Special/Ram27night.mp3','']]],
+ ['دعاء الليله الثامنه والعشرين',[['Ramdhan Special/Ram28night.mp3','']]],
+ ['دعاء الليله التاسعه والعشرين',[['Ramdhan Special/Ram29night.mp3','']]],
+ ['دعاء الليله الثلاثين',[['Ramdhan Special/Ram30night.mp3','']]]];
 var DAUD_N=DAUD.map(function(d){var ex=d[0].charAt(0)==='=';return [normAr(d[0].replace(/^=/,'').replace(/\(.*?\)/g,' ')),d[1],ex]});
 function duaKey(name){return normAr(duaQuery(name))}
 function duaAudio(name){var my=(S.myAud||{})[duaKey(name)];var base=null;var n=normAr(String(name||'').replace(/ﷺ/g,' ').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'');for(var i=0;i<DAUD_N.length;i++)if(DAUD_N[i][2]?n===DAUD_N[i][0]:n.indexOf(DAUD_N[i][0])>=0){base=DAUD_N[i][1];break}if(my)return [[my.u,'تسجيلك: '+my.n,1]].concat(base||[]);return base}
 var DA={on:false,paused:false,url:'',t:null};
-function daNet(p){return DAB+p.split('/').map(encodeURIComponent).join('/')}
+function daNet(p){if(/^https?:/.test(p))return p;return DAB+p.split('/').map(encodeURIComponent).join('/')}
 function daUrl(p){if(/^(content|file):/.test(p))return p;var f=ddlHas(p);if(f)return 'file://'+DDL.dir+'/'+f;return daNet(p)}
 function daPlay(track,title){stopPlay();DA.on=true;DA.paused=false;DA.url=daUrl(track[0]);var art=track[1]||'duas.org';S.duaRec=track[1]||'';save();
   if(NAUD){if(!S.q.notifAsked){S.q.notifAsked=1;save();try{NATIVE.askNotif()}catch(e){}}try{NATIVE.qPlay(JSON.stringify({url:DA.url,title:title,artist:art,spd:1}))}catch(e){toast('تعذر التشغيل')}}
@@ -1389,13 +1420,13 @@ function daTick(){clearTimeout(DA.t);var el=$('#daBar');if(!el||!DA.on)return;va
 function daPaint(){var el=$('#daBar');if(!el)return;var tr=duaAudio(curT&&curT.n);el.style.display='block';
   if(!tr){el.innerHTML='<div class="row" style="align-items:center"><span class="mu" style="flex:1">ما فيه تسجيل لهذا الدعاء</span><button class="small" data-da="add">📂 أضف تسجيل من جوالك</button></div>';return}
   el.innerHTML='<div class="row" style="align-items:center;gap:6px">'+(DA.on?'<button class="small" data-da="back">⏪ ١٥</button><button class="btn" data-da="tog" style="flex:none;padding:8px 14px">'+(DA.paused?'▶︎':'⏸')+'</button><button class="small" data-da="fwd">١٥ ⏩</button><button class="small" data-da="stop">⏹</button><span class="mu" id="daTime" style="flex:1;text-align:left"></span>':
-   tr.map(function(t,i){var loc=!t[2]&&ddlHas(t[0]);return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+(loc?' ✅':'')+'</button>'}).join('')+(NATIVE&&NATIVE.dDl&&daDlTracks(tr).length?'<button class="small" data-da="dl" title="تحميل للاستماع بدون نت">⬇️</button>':'')+'<button class="small" data-da="'+(tr[0][2]?'rm':'add')+'" title="تسجيلك">'+(tr[0][2]?'🗑️':'📂')+'</button>')+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
+   (tr.length>2?(function(){var k=daPickIdx(tr);return '<button class="btn" data-da="p'+k+'" style="flex:1">▶︎ استمع'+(!tr[k][2]&&ddlHas(tr[k][0])?' ✅':'')+'</button><select id="daSel" aria-label="القارئ" style="flex:1;min-width:0">'+tr.map(function(t,i){return '<option value="'+i+'"'+(i===k?' selected':'')+'>🎙️ '+esc(t[1]||'قارئ '+ar(i+1))+(!t[2]&&ddlHas(t[0])?' ✅':'')+'</option>'}).join('')+'</select>'})():tr.map(function(t,i){var loc=!t[2]&&ddlHas(t[0]);return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+(loc?' ✅':'')+'</button>'}).join(''))+(NATIVE&&NATIVE.dDl&&(tr.length>2?!tr[daPickIdx(tr)][2]&&!ddlHas(tr[daPickIdx(tr)][0]):daDlTracks(tr).length)?'<button class="small" data-da="dl" title="تحميل للاستماع بدون نت">⬇️</button>':'')+'<button class="small" data-da="'+(tr[0][2]?'rm':'add')+'" title="تسجيلك">'+(tr[0][2]?'🗑️':'📂')+'</button>')+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
   if(DA.on)daTick()}
 window.onQState=(function(prev){return function(st){if(DA.on){DA.on=st!=='stop';DA.paused=st==='pause';daPaint();if(!DA.on)return}prev(st)}})(window.onQState);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-da]');if(!b)return;var k=b.dataset.da;
   if(k==='tog')daToggle();else if(k==='stop')daStop();else if(k==='back')daSeek(-1);else if(k==='fwd')daSeek(1);
   else if(k==='add'){if(NATIVE&&NATIVE.pickDua){NATIVE.pickDua(duaKey(curT.n))}else toast('يشتغل داخل تطبيق الأندرويد')}
-  else if(k==='dl'){var nm=duaQuery(curT.n);ddlStart(daDlTracks(duaAudio(curT.n)||[]).map(function(t){return {f:dFile(t[0]),u:daNet(t[0]),n:nm}}))}
+  else if(k==='dl'){var nm=duaQuery(curT.n),TR=duaAudio(curT.n)||[];ddlStart((TR.length>2&&!TR[daPickIdx(TR)][2]?[TR[daPickIdx(TR)]].filter(function(t){return !ddlHas(t[0])}):daDlTracks(TR)).map(function(t){return {f:dFile(t[0]),u:daNet(t[0]),n:nm}}))}
   else if(k==='rm'){if(S.myAud)delete S.myAud[duaKey(curT.n)];save();daPaint();toast('انشال تسجيلك')}
   else if(k.charAt(0)==='p'){var tr=duaAudio(curT.n);if(tr)daPlay(tr[+k.slice(1)],duaQuery(curT.n))}});
 window.onDuaPicked=function(key,name,uri){if(!uri)return;S.myAud=S.myAud||{};S.myAud[key]={u:uri,n:name||'ملف صوتي'};save();toast('✓ انحفظ: '+(name||''));daPaint()};
@@ -1415,6 +1446,8 @@ function ddlItems(fn){var mode=S.dRec||'first',out=[],seen={};
   DAUD.forEach(function(d){var k=d[0].replace(/^=/,'');if(fn&&!fn(k))return;var tr=d[1];
     if(mode!=='all'){var pick=tr[0];if(mode!=='first')tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}
     tr.forEach(function(t){var f=dFile(t[0]);if(seen[f])return;seen[f]=1;out.push({f:f,p:t[0],u:daNet(t[0]),n:daName(d),r:t[1]||''})})});return out}
+function daPickIdx(tr){var key=duaKey(curT&&curT.n),P=S.daPick||{};if(P[key]!=null&&tr[P[key]])return P[key];if(tr[0]&&tr[0][2])return 0;var m=S.dRec;for(var i=0;i<tr.length;i++)if(m&&tr[i][1]===m)return i;return 0}
+document.addEventListener('change',function(e){if(e.target.id!=='daSel'||!curT)return;S.daPick=S.daPick||{};S.daPick[duaKey(curT.n)]=+e.target.value;save();daPaint()});
 function daDlTracks(tr){tr=(tr||[]).filter(function(t){return !t[2]});var mode=S.dRec||'first';if(mode!=='all'&&tr.length){var pick=tr[0];tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}return tr.filter(function(t){return !ddlHas(t[0])})}
 function ddlBatWarn(){try{return NATIVE.adhanInfo&&JSON.parse(NATIVE.adhanInfo()).bat===false}catch(e){return false}}
 function ddlByF(){var m={};DAUD.forEach(function(d){d[1].forEach(function(t){var f=dFile(t[0]);if(!m[f])m[f]={f:f,p:t[0],n:daName(d),r:t[1]||''}})});return m}
@@ -1757,7 +1790,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=52,APP_VN='2.41',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=53,APP_VN='2.42',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
