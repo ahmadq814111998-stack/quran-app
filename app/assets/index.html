@@ -1224,6 +1224,7 @@ R.duas=function(){
   var el=$('#v-duas');el.innerHTML='<div class="empty">جاري التحميل…</div>';
   needMaf().then(function(){
     var html='<div class="tabs">'+[['day','📅 حسب اليوم'],['all','كل الأدعية'],['fav','المختارة'],['mine','محفوظاتي'],['book','الكتاب كامل'],['search','🔎 بحث']].map(function(t){return '<button class="chip'+(dTab===t[0]?' on':'')+'" data-dt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+    if(NATIVE&&NATIVE.dDl)html+='<button class="btn o" id="ddlB" style="width:100%;margin:2px 0 10px">⬇️ الأدعية الصوتية بدون نت</button>';
     if(dTab==='day')html+=dayHtml();
     else if(dTab==='all')html+='<input type="search" id="daf" placeholder="فلتر: اكتب اسم الدعاء…" value="'+esc(dAllF)+'"><div id="dal" style="margin-top:10px">'+allHtml(dAllF)+'</div>';
     else if(dTab==='fav'){
@@ -1243,7 +1244,7 @@ R.duas=function(){
     el.innerHTML=html;
   });
 };
-$('#v-duas').addEventListener('click',function(e){var t=e.target.closest('[data-dt]');if(t){dTab=t.dataset.dt;R.duas();return}
+$('#v-duas').addEventListener('click',function(e){if(e.target.id==='ddlB'){ddlSheet();return}var t=e.target.closest('[data-dt]');if(t){dTab=t.dataset.dt;R.duas();return}
   var ds=e.target.closest('[data-dsel]');if(ds){dSel=+ds.dataset.dsel;R.duas();return}
   var f=e.target.closest('[data-fi]');if(f){var F=MAF.f[+f.dataset.fi];go('t/'+F[2]+'/'+F[3]+'/'+encodeURIComponent(F[0]))}
   var w=e.target.closest('[data-wk]');if(w)openWeekday(+w.dataset.wk)});
@@ -1371,7 +1372,8 @@ var DAUD_N=DAUD.map(function(d){var ex=d[0].charAt(0)==='=';return [normAr(d[0].
 function duaKey(name){return normAr(duaQuery(name))}
 function duaAudio(name){var my=(S.myAud||{})[duaKey(name)];var base=null;var n=normAr(String(name||'').replace(/ﷺ/g,' ').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'');for(var i=0;i<DAUD_N.length;i++)if(DAUD_N[i][2]?n===DAUD_N[i][0]:n.indexOf(DAUD_N[i][0])>=0){base=DAUD_N[i][1];break}if(my)return [[my.u,'تسجيلك: '+my.n,1]].concat(base||[]);return base}
 var DA={on:false,paused:false,url:'',t:null};
-function daUrl(p){if(/^(content|file):/.test(p))return p;return DAB+p.split('/').map(encodeURIComponent).join('/')}
+function daNet(p){return DAB+p.split('/').map(encodeURIComponent).join('/')}
+function daUrl(p){if(/^(content|file):/.test(p))return p;var f=ddlHas(p);if(f)return 'file://'+DDL.dir+'/'+f;return daNet(p)}
 function daPlay(track,title){stopPlay();DA.on=true;DA.paused=false;DA.url=daUrl(track[0]);var art=track[1]||'duas.org';S.duaRec=track[1]||'';save();
   if(NAUD){if(!S.q.notifAsked){S.q.notifAsked=1;save();try{NATIVE.askNotif()}catch(e){}}try{NATIVE.qPlay(JSON.stringify({url:DA.url,title:title,artist:art,spd:1}))}catch(e){toast('تعذر التشغيل')}}
   else{var au=$('#aud');au.src=DA.url;au.play().catch(function(){toast('تعذر التشغيل — تأكد من الإنترنت');daStop()})}
@@ -1387,16 +1389,70 @@ function daTick(){clearTimeout(DA.t);var el=$('#daBar');if(!el||!DA.on)return;va
 function daPaint(){var el=$('#daBar');if(!el)return;var tr=duaAudio(curT&&curT.n);el.style.display='block';
   if(!tr){el.innerHTML='<div class="row" style="align-items:center"><span class="mu" style="flex:1">ما فيه تسجيل لهذا الدعاء</span><button class="small" data-da="add">📂 أضف تسجيل من جوالك</button></div>';return}
   el.innerHTML='<div class="row" style="align-items:center;gap:6px">'+(DA.on?'<button class="small" data-da="back">⏪ ١٥</button><button class="btn" data-da="tog" style="flex:none;padding:8px 14px">'+(DA.paused?'▶︎':'⏸')+'</button><button class="small" data-da="fwd">١٥ ⏩</button><button class="small" data-da="stop">⏹</button><span class="mu" id="daTime" style="flex:1;text-align:left"></span>':
-   tr.map(function(t,i){return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+'</button>'}).join('')+'<button class="small" data-da="'+(tr[0][2]?'rm':'add')+'" title="تسجيلك">'+(tr[0][2]?'🗑️':'📂')+'</button>')+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
+   tr.map(function(t,i){var loc=!t[2]&&ddlHas(t[0]);return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+(loc?' ✅':'')+'</button>'}).join('')+(NATIVE&&NATIVE.dDl&&daDlTracks(tr).length?'<button class="small" data-da="dl" title="تحميل للاستماع بدون نت">⬇️</button>':'')+'<button class="small" data-da="'+(tr[0][2]?'rm':'add')+'" title="تسجيلك">'+(tr[0][2]?'🗑️':'📂')+'</button>')+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
   if(DA.on)daTick()}
 window.onQState=(function(prev){return function(st){if(DA.on){DA.on=st!=='stop';DA.paused=st==='pause';daPaint();if(!DA.on)return}prev(st)}})(window.onQState);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-da]');if(!b)return;var k=b.dataset.da;
   if(k==='tog')daToggle();else if(k==='stop')daStop();else if(k==='back')daSeek(-1);else if(k==='fwd')daSeek(1);
   else if(k==='add'){if(NATIVE&&NATIVE.pickDua){NATIVE.pickDua(duaKey(curT.n))}else toast('يشتغل داخل تطبيق الأندرويد')}
+  else if(k==='dl'){var nm=duaQuery(curT.n);ddlStart(daDlTracks(duaAudio(curT.n)||[]).map(function(t){return {f:dFile(t[0]),u:daNet(t[0]),n:nm}}))}
   else if(k==='rm'){if(S.myAud)delete S.myAud[duaKey(curT.n)];save();daPaint();toast('انشال تسجيلك')}
   else if(k.charAt(0)==='p'){var tr=duaAudio(curT.n);if(tr)daPlay(tr[+k.slice(1)],duaQuery(curT.n))}});
 window.onDuaPicked=function(key,name,uri){if(!uri)return;S.myAud=S.myAud||{};S.myAud[key]={u:uri,n:name||'ملف صوتي'};save();toast('✓ انحفظ: '+(name||''));daPaint()};
 $('#aud').addEventListener('ended',function(){if(DA.on&&!NAUD){DA.on=false;daPaint()}});
+/* ---- v2.41: dua recordings offline (spec docs/specs/dua-offline.md) — DDl.java downloads into filesDir/d/<dFile(path)> ---- */
+var DDL={files:{},dir:'',busy:false,ld:0},DSZ={on:0};
+function dFile(p){var h=5381;for(var i=0;i<p.length;i++)h=((h*33)^p.charCodeAt(i))>>>0;return 'd'+('0000000'+h.toString(16)).slice(-8)+'.mp3'}
+function ddlLoad(){if(!NATIVE||!NATIVE.dDlList)return DDL;try{var j=JSON.parse(NATIVE.dDlList()||'{}');j.files=j.files||{};j.ld=1;DDL=j}catch(e){}return DDL}
+function ddlHas(p){if(!DDL.ld)ddlLoad();var f=dFile(p);return DDL.files&&DDL.files[f]?f:null}
+var DAW={'زياره':'زيارة','الجمعه':'الجمعة','الليله':'الليلة','الندبه':'الندبة','حمزه':'حمزة','عرفه':'عرفة','العديله':'العديلة','الشعبانيه':'الشعبانية','الكبيره':'الكبيرة','الغيبه':'الغيبة','المباهله':'المباهلة','مناجاه':'مناجاة','ائمه':'أئمة','الناحيه':'الناحية','السيده':'السيدة','الجامعه':'الجامعة','الاحد':'الأحد','الاثنين':'الإثنين','الاربعاء':'الأربعاء','ابي':'أبي','المومنين':'المؤمنين','الامام':'الإمام','امير':'أمير','امين':'أمين','الاربعين':'الأربعين','الاخلاق':'الأخلاق','عدتي':'عُدّتي','ال':'آل'};
+function daName(d){var n=d[0].replace(/^=/,'').split(' ').map(function(w){return DAW[w]||w}).join(' ');return n.replace(/^دعاء الليلة (\d+) من رمضان$/,function(m,x){return 'دعاء الليلة '+ar(x)+' من رمضان'})}
+var DDG=[['week','أدعية الأسبوع والمشهورة',function(k){return /دعاء يوم ال(احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه|سبت)$/.test(k)||['دعاء كميل','دعاء التوسل','دعاء الندبه','دعاء السمات','دعاء العهد','زياره عاشوراء','زياره وارث','الجامعه الكبيره','دعاء الفرج','دعاء الصباح','حديث الكساء','زياره ال يس'].indexOf(k)>=0}],
+ ['ram','أدعية وأعمال رمضان',function(k){return /رمضان|الافتتاح|ابي حمزه|الجوشن|المجير|يا عدتي/.test(k)}],
+ ['all','كل الأدعية الصوتية',function(){return true}]];
+var DDR=[['first','أول قارئ متوفر'],[AQ,AQ],[AH,AH],['all','كل التسجيلات']];
+function ddlItems(fn){var mode=S.dRec||'first',out=[],seen={};
+  DAUD.forEach(function(d){var k=d[0].replace(/^=/,'');if(fn&&!fn(k))return;var tr=d[1];
+    if(mode!=='all'){var pick=tr[0];if(mode!=='first')tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}
+    tr.forEach(function(t){var f=dFile(t[0]);if(seen[f])return;seen[f]=1;out.push({f:f,p:t[0],u:daNet(t[0]),n:daName(d),r:t[1]||''})})});return out}
+function daDlTracks(tr){tr=(tr||[]).filter(function(t){return !t[2]});var mode=S.dRec||'first';if(mode!=='all'&&tr.length){var pick=tr[0];tr.forEach(function(t){if(t[1]===mode&&pick[1]!==mode)pick=t});tr=[pick]}return tr.filter(function(t){return !ddlHas(t[0])})}
+function ddlBatWarn(){try{return NATIVE.adhanInfo&&JSON.parse(NATIVE.adhanInfo()).bat===false}catch(e){return false}}
+function ddlByF(){var m={};DAUD.forEach(function(d){d[1].forEach(function(t){var f=dFile(t[0]);if(!m[f])m[f]={f:f,p:t[0],n:daName(d),r:t[1]||''}})});return m}
+function ddlStart(items){if(!NATIVE||!NATIVE.dDl){toast('التحميل يشتغل داخل تطبيق الأندرويد');return}
+  var need=items.filter(function(x){return !DDL.files[x.f]});if(!need.length){toast('كلها محمّلة ✅');return}
+  var M=S.dSz||{},tot=0;need.forEach(function(x){tot+=M[x.f]||15*1048576});try{NATIVE.dDl(JSON.stringify(need.map(function(x){return [x.f,x.u,x.n,M[x.f]||0]})));if(tot>300*1048576)setTimeout(function(){toast('📶 الحجم كبير ('+mb(tot)+') — الأفضل على واي فاي')},2500);DDL.busy=true;toast('بدأ التحميل ⬇️ تقدر تسكّر هالصفحة')}catch(e){toast('تعذر التحميل')}}
+function ddlSize(items){var M=S.dSz||{},est=0,unk=0;items.forEach(function(x){if(DDL.files[x.f])return;if(M[x.f])est+=M[x.f];else{unk++;est+=15*1048576}});return {b:est,unk:unk}}
+function ddlSheet(){if(!NATIVE||!NATIVE.dDl){toast('التحميل يشتغل داخل تطبيق الأندرويد');return}
+  ddlLoad();var F=DDL.files,M=S.dSz||{},BY=ddlByF();
+  var all=ddlItems(null),miss=all.filter(function(x){return !F[x.f]&&!M[x.f]});
+  if(miss.length&&!DSZ.on&&NATIVE.dDlSize){DSZ.on=1;try{NATIVE.dDlSize(JSON.stringify(Object.keys(BY).filter(function(f){return !M[f]&&!F[f]}).map(function(f){return [f,daNet(BY[f].p)]})))}catch(e){DSZ.on=0}}
+  var have=Object.keys(F);
+  var st=DDL.busy?ddlStText(DDL.i,DDL.n,DDL.done,DDL.total,DDL.cur):'';
+  sheet('<div style="font-weight:700;margin-bottom:4px">⬇️ الأدعية الصوتية بدون نت</div><div class="mu" style="margin-bottom:8px">محمّل: '+ar(have.length)+' تسجيل · '+mb(DDL.bytes||0)+'</div>'+
+   '<div class="mu" style="margin-bottom:4px">🎙️ القارئ</div><div class="chips" style="margin-bottom:8px">'+DDR.map(function(r){return '<button class="chip'+((S.dRec||'first')===r[0]?' on':'')+'" data-ddr="'+esc(r[0])+'">'+esc(r[1])+'</button>'}).join('')+'</div>'+
+   DDG.map(function(g){var it=ddlItems(g[2]),need=it.filter(function(x){return !F[x.f]}),sz=ddlSize(it);
+     return '<div class="sw"><span>'+g[1]+' <span class="mu">('+ar(it.length)+')</span><div class="mu">'+(need.length?(sz.unk&&DSZ.on?'جاري حساب الحجم… ':'')+(sz.unk?'تقريباً ':'')+mb(sz.b)+' · باقي '+ar(need.length):'محمّلة ✅')+'</div></span>'+(need.length?'<button class="small" data-ddg="'+g[0]+'">تحميل</button>':'')+'</div>'}).join('')+
+   '<div id="ddlSt" class="mu" style="margin:8px 0;min-height:20px">'+st+'</div>'+(DDL.busy?'<div class="bar" style="height:10px;margin-bottom:8px"><i id="ddlBar" style="width:'+(DDL.total?Math.min(100,DDL.done/DDL.total*100):0)+'%"></i></div><button class="btn o" style="width:100%" id="ddlStop">⏹ وقف التحميل</button>':'')+
+   (ddlBatWarn()?'<div class="sw" style="margin-top:6px"><span class="mu">⚠️ توفير البطارية ممكن يوقف التحميل إذا طفت الشاشة</span><button class="small" id="ddlBat">اسمح</button></div>':'')+
+   (have.length?'<details style="margin-top:8px"><summary class="mu">التسجيلات المحمّلة ('+ar(have.length)+')</summary>'+have.map(function(f){var x=BY[f];return '<div class="sw"><span>'+esc(x?x.n:f)+'<div class="mu">'+(x&&x.r?esc(x.r)+' · ':'')+mb(F[f])+'</div></span><button class="small" data-ddd="'+f+'">✕</button></div>'}).join('')+'<button class="btn o" style="width:100%;margin-top:6px" id="ddlDelAll">🗑️ احذف الكل</button></details>':'')+
+   '<div class="mu" style="margin-top:8px;line-height:1.7">بعد التحميل الأدعية تشتغل بدون إنترنت. الأفضل تخلّي التطبيق مفتوح والجوال على واي فاي لين يخلص التحميل، وإذا انقطع اضغط «تحميل» مرة ثانية ويكمّل من نفس المكان. التسجيلات من موقع duas.org.</div>');
+  $('#sheet').addEventListener('click',function(e){var r=e.target.closest('[data-ddr]');if(r){S.dRec=r.dataset.ddr;save();ddlSheet();return}
+    var g=e.target.closest('[data-ddg]');if(g){var G=DDG.filter(function(x){return x[0]===g.dataset.ddg})[0];ddlStart(ddlItems(G[2]));setTimeout(ddlSheet,150);return}
+    var d=e.target.closest('[data-ddd]');if(d){try{NATIVE.dDlDel(d.dataset.ddd)}catch(x){}ddlSheet();daPaint();return}
+    if(e.target.id==='ddlDelAll'){if(e.target.dataset.ok){try{NATIVE.dDlDel('*')}catch(x){}ddlSheet();daPaint()}else{e.target.dataset.ok=1;e.target.textContent='⚠️ متأكد؟ اضغط مرة ثانية للحذف'}return}
+    if(e.target.id==='ddlBat'){try{NATIVE.openBattery()}catch(x){}return}
+    if(e.target.id==='ddlStop'){try{NATIVE.dDlCancel()}catch(x){}toast('وقف التحميل')}})}
+function ddlStText(i,n,dn,tot,f){var x=ddlByF()[f];return '⬇️ '+(tot?ar(Math.min(100,Math.floor(dn/tot*100)))+'٪ — ':'')+(x?esc(x.n):'')+' ('+ar((i||0)+1)+'/'+ar(n||0)+')'+(tot?' · '+mb(dn)+' من '+mb(tot):'')}
+window.onDDl=function(st,i,n,dn,tot,f){var el=$('#ddlSt'),bb=$('#ddlBar');
+  if(st===1){DDL.busy=true;DDL.i=i;DDL.n=n;DDL.done=dn;DDL.total=tot;DDL.cur=f;if(el)el.innerHTML=ddlStText(i,n,dn,tot,f);if(bb&&tot)bb.style.width=Math.min(100,dn/tot*100)+'%';else if(el&&!bb)ddlSheet();return}
+  if(st===2){DDL.files[f]=1;ddlLoad();if(curT)daPaint();return}
+  if(st===-1){var x=ddlByF()[f];toast('⚠️ ما تحمل: '+(x?x.n:f));return}
+  if(st===-5){toast('⏳ في تحميل شغّال — انتظره يخلص أو اضغط «وقف التحميل»');return}
+  if(st===-6){DDL.err='⚠️ ما في مساحة كافية بالجوال — تحتاج تقريباً '+mb(tot)+' فاضية';toast(DDL.err);return}
+  if(st===-4){toast('⏹ توقف التحميل');return}
+  if(st===-3){DDL.busy=false;ddlLoad();if(curT)daPaint();var msg=DDL.err||(i?'⚠️ '+ar(i)+' تسجيل ما تحمل — تأكد من الإنترنت وجرّب مرة ثانية':'✅ خلص تحميل الأدعية');DDL.err='';if($('#ddlSt')){ddlSheet();$('#ddlSt').textContent=msg}else toast(msg)}};
+window.onDDlSz=function(j){DSZ.on=0;try{var o=JSON.parse(j||'{}');S.dSz=S.dSz||{};Object.keys(o).forEach(function(k){S.dSz[k]=o[k]});save()}catch(e){}if($('#ddlSt'))ddlSheet()};
+
 function duaQuery(n){return String(n||'').replace(/\(.*?\)/g,'').replace(/[«»]/g,'').replace(/—.*$/,'').trim()}
 function highlight(box,q){$$('span,.note',box).forEach(function(s){if(s.children.length)return;if(normAr(s.textContent).indexOf(q.split(' ')[0])>=0)s.classList.add('hl')})}
 $('#v-text').addEventListener('click',function(e){var f=e.target.closest('[data-fs]');if(f)fontStep(+f.dataset.fs);
@@ -1701,7 +1757,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=51,APP_VN='2.40',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=52,APP_VN='2.41',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
@@ -1733,7 +1789,7 @@ route();
 schedule();
 setTimeout(autoUpd,2500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if((v==='home'||v==='pray')&&!$('#sheet'))route();schedule();setTimeout(autoUpd,800)}});
-window.zadTest={duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S};
+window.zadTest={duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
 })();
 </script>
 </body>
