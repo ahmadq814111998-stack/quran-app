@@ -1400,6 +1400,16 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['تعقيب صلاه الصبح',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/01-taqib-salat-alfajer.mp3','وليد المزيدي']]],['التعقيبات الخاصه بفريضه الصبح',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/01-taqib-salat-alfajer.mp3','وليد المزيدي']]],
  ['تعقيب صلاه العصر',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/02-taqib-salat-alaser.mp3','وليد المزيدي']]],['فريضه العصر ونوافلها وتعقيباتها',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/02-taqib-salat-alaser.mp3','وليد المزيدي']]],
  ['تعقيب صلاه المغرب',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/03-taqib-salat-almaqrab.mp3','وليد المزيدي']]],['تعقيب صلاه العشاء',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/04-taqib-salat-alashae.mp3','وليد المزيدي']]],
+ // v2.44: weekday ziyarat as titled inside Mafatih (ch.5 of bab 1), more Rafed/imamali items
+ ['ذكر زياره النبي',[['saturday-ziyarat-holyprophet-saws.mp3',''],[IA(13404,934),'الشيخ موسى الأسدي']]],
+ ['=زياره امير المومنين عليه السلام',[['sunday-ziyarat-imamali-as.mp3',''],[IA(13405,935),'']]],['=زياره الزهراء',[['sunday-ziyarat-ladyfatima-sa-2ndversion.mp3',''],[IA(13405,935),'']]],
+ ['=زياره الحسن عليه السلام',[['monday-ziyarat.mp3',''],[IA(13406,936),'الشيخ موسى الأسدي']]],['=زياره الحسين عليه السلام',[['monday-ziyarat.mp3',''],[IA(13406,936),'الشيخ موسى الأسدي']]],
+ ['=زيارتهم عليهم السلام',[[IA(13407,937),'']]],['=زيارتهم عليه السلام',[[IA(13408,938),'الشيخ موسى الأسدي']]],
+ ['=يوم الخميس',[[IA(13409,939),'الشيخ موسى الأسدي']]],['=يوم الجمعه',[['friday-ziyarat-imammahdi-as.mp3',''],[IA(13410,940),'الشيخ موسى الأسدي']]],
+ ['زياره فاطمه بنت اسد',[['https://static.rafed.net/MP3Files/al-retha/halwaji/1430/ziarat3/ziyarat-fatemah-banet-ased.mp3',AH]]],
+ ['زياره ابراهيم ابن رسول الله',[['https://static.rafed.net/MP3Files/al-retha/halwaji/1430/ziarat3/ziyarat-ebrahim-eban-alnabi.mp3',AH]]],
+ ['زياره ليالي القدر',[['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/laila-qadr/abathar-alhalwaji.mp3',AH],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/laila-qadr/aal-qambar.mp3',AQ]]],
+ ['وداع شهر رمضان',[[IA(14754,1146),'ميثم كاظم']]],
  ['التعقيبات العامه',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/05-doua-baed-kol-salat.mp3','وليد المزيدي']]],
  ['دعاء الليله الثانيه والعشرين',[['Ramdhan Special/Ram22night.mp3','']]],
  ['دعاء الليله الرابعه والعشرين',[['Ramdhan Special/Ram24night.mp3','']]],
@@ -1800,7 +1810,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=54,APP_VN='2.43',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=55,APP_VN='2.44',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
