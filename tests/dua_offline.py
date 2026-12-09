@@ -75,6 +75,8 @@ async def main():
         k = await pg.evaluate("zadTest.duaAudio('دعاء الجوشن الصغير')[0][0]"); chk('rafed' in k, 'jawshan saghir mapped')
         k = await pg.evaluate("zadTest.duaAudio('دعوات الأيام').length"); chk(k == 60, 'Ramadan day duas 60 parts (2 reciters)')
         k = await pg.evaluate("zadTest.ddlItems(function(k){return k==='ادعيه ايام شهر رمضان'}).length"); chk(k == 30, 'download all 30 days in first mode')
+        bad = await pg.evaluate("zadTest.DAUD.reduce(function(n,d){return n+d[1].filter(function(t){return typeof t[0]!=='string'||typeof t[1]!=='string'||(t[2]!==undefined&&t[2]!==0)}).length},0)")
+        chk(bad == 0, 'every DAUD track is [url, reciter(, 0, reciter)] — bad %d' % bad)
         chk(not errs, 'no page errors ' + str(errs))
         await b.close()
     print('ALL OK' if ok else 'FAILED')
