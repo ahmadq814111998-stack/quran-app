@@ -87,7 +87,7 @@ public class Alarm extends BroadcastReceiver {
         String kind = o.optString("kind", "note");
         if (!"adhan".equals(kind) && !"prayer".equals(kind) && !"note".equals(kind)) return; // widget-only items (time/wd/pl/tick)
         if ("adhan".equals(kind) && System.currentTimeMillis() - o.optLong("t") < 10 * 60000L) {
-            try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray"), o.optString("pk", ""), o.optString("dk", ""), o.optBoolean("fade")); return; }
+            try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray"), o.optString("pk", ""), o.optString("dk", ""), o.optBoolean("fade"), o.optBoolean("keys", true)); return; }
             catch (Throwable ignored) { kind = "prayer"; }
         }
         notify(c, o.optInt("id"), o.optString("title"), o.optString("text"), "prayer".equals(kind) || "adhan".equals(kind) ? "prayer" : "remind", o.optString("go", ""), o.optString("pk", ""), o.optString("dk", ""));

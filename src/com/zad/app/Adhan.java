@@ -157,6 +157,15 @@ public class Adhan {
 
     public static void stop(Context c) { AdhanService.stop(c); }
 
+    /** «Stop the adhan with the buttons» setting = first adhan item JS scheduled (default on). */
+    static boolean keysPref(Context c) {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(c.getSharedPreferences("zad", 0).getString("rem", "[]"));
+            for (int k = 0; k < a.length(); k++) { org.json.JSONObject o = a.getJSONObject(k); if ("adhan".equals(o.optString("kind"))) return o.optBoolean("keys", true); }
+        } catch (Throwable ignored) {}
+        return true;
+    }
+
     public static boolean batOk(Context c) {
         try {
             if (android.os.Build.VERSION.SDK_INT < 23) return true;

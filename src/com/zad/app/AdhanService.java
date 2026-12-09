@@ -5,7 +5,9 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
@@ -17,6 +19,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 /** Plays the full adhan at prayer time (foreground service, alarm audio stream) with a «stop» button. */
 public class AdhanService extends Service implements AudioManager.OnAudioFocusChangeListener {
@@ -36,11 +39,13 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         if (vol < 1f) h.postDelayed(this, 1500);
     } };
 
-    public static void start(Context c, String title, String text, boolean fajr, String go) { start(c, title, text, fajr, go, "", "", false); }
+    public static void start(Context c, String title, String text, boolean fajr, String go) { start(c, title, text, fajr, go, "", "", false, Adhan.keysPref(c)); }
 
-    public static void start(Context c, String title, String text, boolean fajr, String go, String pk, String dk, boolean fade) {
+    public static void start(Context c, String title, String text, boolean fajr, String go, String pk, String dk, boolean fade) { start(c, title, text, fajr, go, pk, dk, fade, Adhan.keysPref(c)); }
+
+    public static void start(Context c, String title, String text, boolean fajr, String go, String pk, String dk, boolean fade, boolean keys) {
         Intent i = new Intent(c, AdhanService.class).setAction("play").putExtra("title", title).putExtra("text", text).putExtra("fajr", fajr).putExtra("go", go)
-                .putExtra("pk", pk).putExtra("dk", dk).putExtra("fade", fade);
+                .putExtra("pk", pk).putExtra("dk", dk).putExtra("fade", fade).putExtra("keys", keys);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
 
@@ -63,10 +68,15 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         String go = i == null ? "pray" : i.getStringExtra("go");
         pk = i == null ? "" : i.getStringExtra("pk"); dk = i == null ? "" : i.getStringExtra("dk");
         fade = i != null && i.getBooleanExtra("fade", false);
-        nTitle = title; nText = text; nGo = go;
+        keys = i == null || i.getBooleanExtra("keys", true);
+        nTitle = title; nText = text; nGo = go; ended = false; stopping = false;
         h.removeCallbacksAndMessages(null); fellBack = false;   // a 2nd adhan must not inherit the 1st one's cut-off/fade
+        disarmKeys(); AdhanActivity.close();
+        // post a fresh notification so the full-screen intent fires again (an update with onlyAlertOnce doesn't)
+        try { stopForeground(true); ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(4343); } catch (Throwable ignored) {}
         foreground(build(title, text, go));
         play(Adhan.soundUri(this, fajr));
+        if (keys) armKeys();
         return START_NOT_STICKY;
     }
 
@@ -120,6 +130,11 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         PendingIntent stop = PendingIntent.getService(this, 90, new Intent(this, AdhanService.class).setAction("stop"), PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
         b.setSmallIcon(icon).setContentTitle(title).setContentText(text).setContentIntent(Alarm.openApp(this, go, 91))
          .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOnlyAlertOnce(true);
+        if (!ended && keys) {
+            Intent fs = new Intent(this, AdhanActivity.class).putExtra("title", title).putExtra("text", text)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+            b.setFullScreenIntent(PendingIntent.getActivity(this, 92, fs, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000), true);
+        }
         if (!ended) b.setDeleteIntent(stop).addAction(new Notification.Action(android.R.drawable.ic_lock_silent_mode, "⏹ إيقاف الأذان", stop));
         else b.setAutoCancel(true);
         if (pk != null && !pk.isEmpty() && dk != null && !dk.isEmpty())
@@ -135,7 +150,54 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         } catch (Throwable t) { try { startForeground(4343, n); } catch (Throwable ignored) {} }
     }
 
+    boolean keys, stopping;
+    BroadcastReceiver kr;
+    PowerManager.WakeLock wl;
+    long t0;
+
+    /** Hardware buttons stop the adhan: power (screen off) and volume keys (when the full-screen adhan screen isn't in front). */
+    void armKeys() {
+        disarmKeys();
+        t0 = SystemClock.elapsedRealtime();
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            // keep the screen from timing out while the adhan plays, so SCREEN_OFF means the power key (doesn't wake the screen itself)
+            wl = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "zad:adhankeys");
+            wl.setReferenceCounted(false);
+            wl.acquire(7 * 60000L);
+        } catch (Throwable ignored) {}
+        kr = new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                if (inst != AdhanService.this || stopping || i == null) return;
+                String a = i.getAction();
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) { stopAll(); return; }
+                if ("android.media.VOLUME_CHANGED_ACTION".equals(a)) {
+                    int st = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
+                    int v = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1), pv = i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1);
+                    if (st >= 2 && st <= 5 && v != pv && SystemClock.elapsedRealtime() - t0 > 700) stopAll();
+                }
+            }
+        };
+        try {
+            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            f.addAction("android.media.VOLUME_CHANGED_ACTION");
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(kr, f, null, null, 4 /* RECEIVER_NOT_EXPORTED */);
+            else registerReceiver(kr, f);
+        } catch (Throwable t) { kr = null; }
+    }
+
+    void disarmKeys() {
+        try { if (kr != null) unregisterReceiver(kr); } catch (Throwable ignored) {}
+        kr = null;
+        try { if (wl != null && wl.isHeld()) wl.release(); } catch (Throwable ignored) {}
+        wl = null;
+    }
+
     void stopAll() {
+        if (stopping) return;
+        stopping = true;
+        disarmKeys();
+        AdhanActivity.close();
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.release(); } catch (Throwable ignored) {}
         mp = null;
@@ -152,5 +214,5 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         stopSelf();
     }
 
-    @Override public void onDestroy() { if (inst == this) stopAll(); super.onDestroy(); }
+    @Override public void onDestroy() { if (inst == this) stopAll(); disarmKeys(); super.onDestroy(); }
 }
