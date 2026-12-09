@@ -1416,6 +1416,9 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['المقصد الاول — في الزيارات المطلقه',[['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-ali/ziarat-motlaqe-emam-ali/ziare-motlaqe-owla-emam-ali.mp3','السيد علي الحكيم']]],
  ['=الزياره الثانيه',[['Ziyarat-Ameenullah.mp3','']]],
  ['في الزيارات المطلقه للح',[['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/ziare-motlaqe/ziare-motlaqe-001.mp3','الزيارة 1 · السيد علي الحكيم',0,'السيد علي الحكيم'],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/ziare-motlaqe/ziare-motlaqe-002.mp3','الزيارة 2 · السيد علي الحكيم',0,'السيد علي الحكيم'],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/ziare-motlaqe/ziare-motlaqe-003.mp3','الزيارة 3 · السيد علي الحكيم',0,'السيد علي الحكيم'],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/ziare-motlaqe/ziare-motlaqe-004.mp3','الزيارة 4 · السيد علي الحكيم',0,'السيد علي الحكيم'],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/ziare-motlaqe/ziare-motlaqe-005.mp3','الزيارة 5 · السيد علي الحكيم',0,'السيد علي الحكيم'],['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-alhossein/ziare-motlaqe/ziare-motlaqe-006.mp3','الزيارة 6 · السيد علي الحكيم',0,'السيد علي الحكيم']],1],
+ // v2.47: Sawt al-Huda radio library (sawtalhoda.com, direct file checked)
+ ['زياره النصف من شعبان',[['https://sawtalhoda.com/audio/uploaded/files/maktaba_iza3ia/06-monasabat/08-sha3ban/zeyarat/amir-lka3bi.mp3','أمير الكعبي']]],
+ ['زياره الحسين عليه السلام في يوم عرفه',[['arafah-ziyarah-imam-hussain.mp3','']]],
  ['التعقيبات العامه',[['https://static.rafed.net/MP3Files/doaa/adeeye/adeeye-alslawat/almazidi/05-doua-baed-kol-salat.mp3','وليد المزيدي']]],
  ['دعاء الليله الثانيه والعشرين',[['Ramdhan Special/Ram22night.mp3','']]],
  ['دعاء الليله الرابعه والعشرين',[['Ramdhan Special/Ram24night.mp3','']]],
@@ -1818,7 +1821,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=57,APP_VN='2.46',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=58,APP_VN='2.47',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
