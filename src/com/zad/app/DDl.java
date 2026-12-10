@@ -33,8 +33,7 @@ public class DDl {
                 if (rc >= 300 && rc < 400 && con.getHeaderField("Location") != null) {
                     url = new java.net.URL(new java.net.URL(url), con.getHeaderField("Location")).toString(); con.disconnect(); continue;
                 }
-                String ct = con.getContentType();
-                if ((rc == 200 || rc == 206) && (ct == null || !ct.toLowerCase(java.util.Locale.US).startsWith("text/"))) return con;
+                if (rc == 200 || rc == 206) return con;
                 con.disconnect(); return null;
             }
         } catch (Throwable ignored) {}
@@ -75,9 +74,24 @@ public class DDl {
             if (cancel) return false;
             if (len > 0 && got < len) return false;           // cut off → keep .part for resume
             if (have + got < 10000) { part.delete(); return false; }
+            if (!audio(part)) { part.delete(); return false; }   // HTML error page etc.
             out.delete();
             return part.renameTo(out);
         } catch (Throwable t) { try { con.disconnect(); } catch (Throwable ignored) {} return false; }
+    }
+
+    /** mp3 (ID3 / MPEG frame sync), mp4/m4a (ftyp), ogg, wav — anything that is not markup */
+    static boolean audio(File f) {
+        byte[] b = new byte[12]; int n = 0;
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { n = in.read(b); } catch (Throwable t) { return false; }
+        if (n < 4) return false;
+        if (b[0] == 'I' && b[1] == 'D' && b[2] == '3') return true;
+        if ((b[0] & 0xFF) == 0xFF && (b[1] & 0xE0) == 0xE0) return true;
+        if (n >= 8 && b[4] == 'f' && b[5] == 't' && b[6] == 'y' && b[7] == 'p') return true;
+        if (b[0] == 'O' && b[1] == 'g' && b[2] == 'g' && b[3] == 'S') return true;
+        if (b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F') return true;
+        int i = 0; while (i < n && (b[i] == ' ' || b[i] == '\n' || b[i] == '\r' || b[i] == '\t' || (b[i] & 0xFF) == 0xEF || (b[i] & 0xFF) == 0xBB || (b[i] & 0xFF) == 0xBF)) i++;
+        return i < n && b[i] != '<' && b[i] != '{';
     }
 
     static boolean done(File f) { return f.exists() && f.length() > 10000; }
@@ -103,9 +117,13 @@ public class DDl {
                 int n = todo.size(); jobN = n; jobI = 0; jobDone = 0; jobTotal = 0; jobCur = "";
                 // total size (HEAD) for progress + free-space check
                 long total = 0, partial = 0;
+                int hi = 0;
                 for (String[] t : todo) {
                     if (cancel) break;
-                    long sz = Long.parseLong(t[3]); if (sz <= 0) sz = head(t[1]); if (sz > 0) total += sz;
+                    long sz = Long.parseLong(t[3]);
+                    if (sz <= 0) { js("window.onDDl&&onDDl(0," + hi + "," + n + ",0,0,'')"); sz = head(t[1]); }
+                    hi++;
+                    if (sz > 0) total += sz;
                     File p = new File(d, t[0] + ".part"); if (p.exists()) partial += p.length();
                 }
                 jobTotal = total; jobDone = partial;

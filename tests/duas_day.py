@@ -12,7 +12,9 @@ async def main():
             await pg.click(f'[data-dsel="{i}"]'); await pg.wait_for_timeout(150)
             hs=await pg.locator('#v-duas h2').all_inner_texts()
             print(i, (await pg.inner_text('#v-duas .hero .hd')), '|', ' / '.join(h.split(' (')[0] for h in hs), '|', await pg.locator('#v-duas .li').count())
-        await pg.click('[data-dsel="5"]'); await pg.wait_for_timeout(150)
+        for i in range(7):  # the chips start from today → find the day whose list has Kumayl (Thursday night)
+            await pg.click(f'[data-dsel="{i}"]'); await pg.wait_for_timeout(150)
+            if await pg.locator('#v-duas .li:has-text("دعاء كميل")').count(): break
         await pg.screenshot(path='/home/claude/zad-work/shots/day5.png',full_page=True)
         await pg.click('#v-duas .li:has-text("دعاء كميل")'); await pg.wait_for_timeout(800)
         print('opened', await pg.inner_text('#v-text .ttl'))

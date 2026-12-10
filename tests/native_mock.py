@@ -8,7 +8,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('file:///home/claude/quran-app/app/assets/index.html'); await pg.wait_for_timeout(500)
         r=await pg.evaluate("__r[__r.length-1]")
-        print(len(r), r[0], r[-1]['title'])
+        print(len(r), r[0], r[-1])
         await pg.evaluate("location.hash='set'"); await pg.wait_for_timeout(300)
         await pg.click('#gpsB'); await pg.wait_for_timeout(300)
         print(await pg.evaluate("JSON.stringify(zadTest.S.city)"), errs)

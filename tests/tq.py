@@ -1,5 +1,8 @@
 # v2.38 🧠 مايك ترتيل: download sheet, settings, real getUserMedia + AudioWorklet + VAD (Chrome fake audio file) with a fake transcriber → تسميع
-import asyncio
+import asyncio, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_fake_speech
+if not os.path.exists('/tmp/fake_speech.wav'): make_fake_speech.make()
 from playwright.async_api import async_playwright
 FAKE="""window.__texts=['بسم الله الرحمن الرحيم','الحمد لله رب العالمين','الرحمن الرحيم'];window.__segs=0;
 window.__tqImport=function(){return Promise.resolve({env:{backends:{onnx:{wasm:{}}}},pipeline:function(){return Promise.resolve(function(a,o){__segs++;window.__lastLen=a.length;return new Promise(function(r){setTimeout(function(){r({text:__texts.shift()||''})},300)})})}})};"""

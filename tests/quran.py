@@ -16,9 +16,7 @@ async def main():
         await pg.evaluate("location.hash='quran'"); await pg.wait_for_timeout(1500)
         await pg.screenshot(path=SH+'q_home.png')
         await pg.evaluate("location.hash='p/1'"); await pg.wait_for_timeout(600)
-        await pg.click('[data-qb=rec]'); await pg.wait_for_timeout(1500)
-        print('prompts', await pg.evaluate("__said"))
-        print('ok words', await pg.locator('#mus .w.ok').count(), 'err', await pg.locator('#mus .w.er').count(), await pg.inner_text('#mus .w.er') if await pg.locator('#mus .w.er').count() else '')
+        # (the old one-shot ZadApp.listen تسميع was replaced by continuous recStart — covered by rec_*.py)
         await pg.screenshot(path=SH+'q_fatiha.png')
         # page 2/3, swipe & hide mode
         await pg.evaluate("location.hash='p/2'"); await pg.wait_for_timeout(500)
