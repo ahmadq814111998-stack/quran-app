@@ -39,7 +39,7 @@ h2{font-size:16px;margin:4px 0 10px;color:var(--g2)}body.dark h2{color:var(--gol
 .chip{border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px}
 .chip.on{background:var(--g);color:#fff;border-color:var(--g)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.tile{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px 10px;text-align:center;font-size:15px}
+.tile{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px 10px;text-align:center;font-size:15px}
 .tile i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
 .li{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--ln)}
 .li:last-child{border:0}.li .t{flex:1}.li .s{color:var(--mu);font-size:12px}
@@ -1648,7 +1648,7 @@ window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.co
 
 /* ========== More ========== */
 R.more=function(){
-  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="rak"><i>🟫</i>عدّاد الركعات</button><button class="tile" data-href="ist"><i>🎲</i>الاستخارة</button><button class="tile" data-href="khums"><i>💰</i>حاسبة الخمس</button><button class="tile" data-href="mic"><i>🎙️</i>اختبار المايك</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
+  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="rak"><i>🟫</i>عدّاد الركعات</button>'+shareTile()+'<button class="tile" data-href="ist"><i>🎲</i>الاستخارة</button><button class="tile" data-href="khums"><i>💰</i>حاسبة الخمس</button><button class="tile" data-href="mic"><i>🎙️</i>اختبار المايك</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
   updCard()+'<div class="card" style="margin-top:12px"><h2>عن التطبيق</h2><div class="mu" style="line-height:1.9">زاد — تطبيق ديني شيعي: مواقيت الصلاة على المذهب الجعفري، مفاتيح الجنان كامل (مع الباقيات الصالحات)، القرآن الكريم بالرسم العثماني، القبلة والتقويم الهجري.<br>المصادر: نص القرآن من مشروع تنزيل (Tanzil) · مفاتيح الجنان للشيخ عباس القمي · خط أميري (OFL) · التلاوات تُبث من mp3quran.net · ترجمة المعاني: Ali Quli Qarai و M. M. Pickthall عن Tanzil.net.<br>التاريخ الهجري تقريبي (أم القرى) — عدّله حسب رؤية الهلال من الإعدادات.</div></div>';
 };
 
@@ -1722,6 +1722,10 @@ var GMON=['يناير','فبراير','مارس','أبريل','مايو','يون
 if(!S.khm||typeof S.khm!=='object')S.khm={};if(!S.khm.v)S.khm.v={};if(!S.khm.log)S.khm.log=[];if(!S.khm.cur)S.khm.cur='د.ك';if(S.khm.d===undefined)S.khm.d=null;
 /* Arabic-Indic or Latin digits; ٫ or . decimal; ٬ , and spaces as thousands */
 function numIn(v){v=String(v==null?'':v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/٫/g,'.').replace(/[٬,\s]/g,'');var n=parseFloat(v);return isFinite(n)&&n>0?n:0}
+/* 📤 انشر زاد (2.55): wa.me opens WhatsApp (Client.smali sends non-file links to ACTION_VIEW) */
+var APK_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk';
+function shareMsg(){return 'تطبيق زاد 🤍\nمواقيت الصلاة على المذهب الجعفري مع الأذان، أدعية مفاتيح الجنان بالصوت، والقرآن بصفحات المصحف مع التسميع والحفظ، والاستخارة وحاسبة الخمس — مجاني وبدون إعلانات.\n\nحمّله من هنا (أندرويد):\n'+APK_URL}
+function shareTile(){return '<a class="tile" id="waShare" href="https://wa.me/?text='+encodeURIComponent(shareMsg())+'" rel="noopener"><i>📤</i>انشر زاد بالواتساب</a>'}
 function khDec(){return S.khm.cur==='د.ع'?0:['د.ك','د.ب','ر.ع'].indexOf(S.khm.cur)>=0?3:2}
 function khRound(n){var f=Math.pow(10,khDec());return Math.round(n*f)/f}
 function khFmt(n,cur){var c0=S.khm.cur;if(cur)S.khm.cur=cur;var s=khRound(n).toFixed(khDec());S.khm.cur=c0;cur=cur||c0;if(s.indexOf('.')>=0)s=s.replace(/\.?0+$/,'');var p=s.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return ar(p.join('.'))+' '+cur}
@@ -2167,7 +2171,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=65,APP_VN='2.54',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=66,APP_VN='2.55',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
