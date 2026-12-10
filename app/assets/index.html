@@ -509,7 +509,7 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
     if(d[0]==='layl'&&S.dr.layl)tm='<select data-drl="1" style="width:auto;padding:4px 8px">'+[30,45,60,90,120].map(function(m){return '<option value="'+m+'"'+((+S.drT.layl||60)===m?' selected':'')+'>قبل الفجر '+ar(m)+' د</option>'}).join('')+'</select>';
     return '<div class="sw"><span>'+esc(d[1])+'<div class="mu">'+esc(d[2])+'</div></span><span style="display:flex;align-items:center;gap:6px">'+tm+'<button class="tg'+(S.dr[d[0]]?' on':'')+'" data-dr="'+d[0]+'"></button></span></div>'}).join('')+'</div>';
   html+='<div class="card"><h2>🔋 عشان توصلك بوقتها</h2>'+(ai.bat?'<div style="font-weight:700;color:#2e7d32;margin-bottom:6px">✅ زاد مسموح له يشتغل بالخلفية</div><div class="mu" style="line-height:1.8;margin-bottom:8px">جوالات سامسونج: تأكد بعد إن «زاد» مو بقائمة «التطبيقات النائمة» (الإعدادات ← البطارية ← حدود استخدام الخلفية).</div><button class="btn o" style="width:100%" id="batB">فتح معلومات التطبيق</button>':'<div style="font-weight:700;color:#c62828;margin-bottom:6px">⚠️ البطارية ممكن توقف الأذان</div><div class="mu" style="line-height:1.8;margin-bottom:8px">اضغط الزر، بيطلع لك سؤال — اختار «السماح».</div><button class="btn" style="width:100%" id="batB">🔋 اسمح لزاد يشتغل بالخلفية</button>')+
-    '<button class="btn o" style="width:100%;margin-top:8px" id="ntTest">🔔 جرّب إشعار الحين</button></div>';
+    '<button class="btn o" style="width:100%;margin-top:8px" id="ntTest">🔔 جرّب إشعار الحين</button>'+(NATIVE&&NATIVE.diag?'<button class="btn o" style="width:100%;margin-top:8px" id="diagB2">🩺 فحص التطبيق كامل</button>':'')+'</div>';
   $('#v-notif').innerHTML=html;
 };
 window.onAdhanPicked=function(k,name){var st0=$('#adlSt');if(st0)st0.textContent='';if(name){toast('✓ صار أذانك: '+name);if(S.notif.f===0&&S.notif.d===0&&S.notif.m===0){S.notif.f=S.notif.d=S.notif.m=2;save();schedule()}}if($('#v-notif').classList.contains('on'))R.notif()};
@@ -526,6 +526,7 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
     var ai2=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};if(NATIVE&&NATIVE.adhanDownload&&!ai2.n&&!ai2.f){NATIVE.adhanDownload(ADHLIB[0][3],ADHLIB[0][0],'b');toast('✓ انضبط — جاري تنزيل الأذان الشيعي…')}else toast('✓ انضبط الإعداد المقترح');
     R.notif();if(NATIVE&&NATIVE.openBattery&&!adhanInfo().bat)setTimeout(function(){sheet('<div style="font-weight:700;margin-bottom:8px">🔋 آخر خطوة</div><div class="mu" style="line-height:1.8;margin-bottom:10px">عشان الأذان يطلع بوقته، خصوصاً الفجر: اضغط الزر واختار «السماح».</div><button class="btn" style="width:100%" id="batB2">🔋 اسمح لزاد يشتغل بالخلفية</button>');$('#batB2').onclick=function(){closeSheet();NATIVE.openBattery()}},600);return}
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
+  if(t.id==='diagB2'){diagSheet();return}
   if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}schedule({id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'});toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
 $('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}if(t.dataset.drl){S.drT.layl=+t.value;save();schedule()}});
 document.addEventListener('visibilitychange',function(){if($('#v-qibla').classList.contains('on')){if(document.hidden)stopCompass();else R.qibla()}if(!document.hidden&&syncDone()&&$('#v-pray').classList.contains('on'))try{R.pray()}catch(e){}if(!document.hidden&&$('#v-notif').classList.contains('on'))try{R.notif()}catch(e){}if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
@@ -1554,6 +1555,54 @@ window.onDDl=function(st,i,n,dn,tot,f){var el=$('#ddlSt'),bb=$('#ddlBar');
   if(st===-6){DDL.err='⚠️ ما في مساحة كافية بالجوال — تحتاج تقريباً '+mb(tot)+' فاضية';toast(DDL.err);return}
   if(st===-4){DDL.cancelled=1;toast('⏹ توقف التحميل');return}
   if(st===-3){DDL.busy=false;ddlLoad();if(curT)daPaint();var msg=DDL.err||(DDL.cancelled?'⏹ توقف التحميل — اضغط «تحميل» يكمّل من نفس المكان':i?'⚠️ '+ar(i)+' تسجيل ما تحمل — تأكد من الإنترنت وجرّب مرة ثانية':'✅ خلص تحميل الأدعية');DDL.err='';DDL.cancelled=0;if($('#ddlSt')){ddlSheet();$('#ddlSt').textContent=msg}else toast(msg)}};
+
+/* ---- v2.53 🩺 on-device self test (Diag.java): permissions, scheduled alarms, recording sources, playback, scheduled adhan → share result ---- */
+var DG={};
+var DGSRC=[['duas','duas.org',function(){return daNet('kumayl_abdulhay.mp3')}],['ia','مكتبة العتبة العلوية',function(){return IA(13343,839)}],
+ ['rafed','شبكة رافد',function(){return 'https://static.rafed.net/MP3Files/doaa/adeeye/saghir/doaa-aljoshen-alsaqir.mp3'}],
+ ['hoda','إذاعة صوت الهدى',function(){return 'https://sawtalhoda.com/audio/uploaded/files/maktaba_iza3ia/06-monasabat/08-sha3ban/zeyarat/amir-lka3bi.mp3'}],
+ ['arch','archive.org',function(){return 'https://archive.org/download/dua_aljawshans/dua_aljawshans.mp4'}],
+ ['mq','mp3quran (سور المفاتيح)',function(){return 'https://server8.mp3quran.net/afs/001.mp3'}]];
+function dgOk(v){return v===true?'✅':v===false?'❌':'⏳'}
+function dgDT(ms){if(!ms)return '—';var d=new Date(ms);return gStr(d)+' '+hm(d)}
+function diagSheet(){if(!NATIVE||!NATIVE.diag)return;try{DG.info=JSON.parse(NATIVE.diag()||'{}')}catch(e){DG.info={}}
+  if(!DG.probe&&NATIVE.dProbe){DG.probe={};try{NATIVE.dProbe(JSON.stringify(DGSRC.map(function(x){return [x[0],x[2]()]})))}catch(e){}}
+  diagPaint()}
+function diagPaint(){var I=DG.info||{},now=Date.now(),days=I.maxAdhan?Math.floor((I.maxAdhan-now)/864e5):0;
+  var rows=[[I.notif,'الإشعارات مسموحة',I.notif===false?'افتح إعدادات التطبيق ← الإشعارات':''],
+   [I.chPrayer==null||I.chPrayer<0?null:I.chPrayer>=3,'قناة «مواقيت الصلاة» بصوت',I.chPrayer!=null&&I.chPrayer>=0&&I.chPrayer<3?'القناة صامتة — شغّلها من إعدادات الإشعارات':''],
+   [I.exact,'المنبه الدقيق (الأذان بوقته بالضبط)',''],[I.fsi,'شاشة الأذان على قفل الشاشة',I.fsi===false?'إذن «الإشعارات بملء الشاشة» مقفول — الأذان يشتغل بس الشاشة ما تطلع':''],
+   [I.bat,'مستثنى من توفير البطارية',I.bat===false?'<button class="small" id="dgBat">اسمح</button>':''],
+   [I.remAdhan>0,'تنبيهات صلاة مجدولة: '+ar(I.remAdhan||0)+(days?' · تكفي '+ar(days)+' يوم':''),''],
+   [I.next>now,'التنبيه الجاي: '+esc(I.nextTitle||'')+' — '+dgDT(I.next),'']];
+  var P=DG.probe||{};
+  var src=DGSRC.map(function(x){var r=P[x[0]],ok=r==null?null:/^ok/.test(r),parts=String(r||'').split('|');
+    return '<div class="sw"><span>'+dgOk(ok)+' '+x[1]+'<div class="mu">'+(r==null?'يفحص…':ok?'يوصل · '+ar(Math.round(+parts[1]/100)/10)+' ث':parts[0]==='html'?'يرد بصفحة مو صوت':'ما وصل ('+esc(parts[2]||'')+')')+'</div></span></div>'}).join('');
+  var pl=DG.play?DG.play.map(function(x){return '<div class="sw"><span>'+dgOk(x[1])+' تشغيل من '+x[0]+'</span></div>'}).join(''):'';
+  sheet('<div style="font-weight:700;margin-bottom:6px">🩺 فحص التطبيق</div><div class="mu" style="margin-bottom:8px">'+esc(I.model||'')+' · أندرويد API '+ar(I.sdk||'')+' · زاد '+APP_VN+'</div>'+
+   rows.map(function(r){var btn=r[2]&&r[2].charAt(0)==='<';return '<div class="sw"><span>'+dgOk(r[0])+' '+r[1]+(r[2]&&!btn?'<div class="mu">'+r[2]+'</div>':'')+'</span>'+(btn?r[2]:'')+'</div>'}).join('')+
+   '<div class="mu" style="margin:10px 0 4px">🌐 مصادر التسجيلات</div>'+src+
+   '<div class="mu" style="margin:10px 0 4px">▶︎ التشغيل الفعلي</div>'+(pl||'<div class="mu">يشغّل ٩ ثواني من ٣ مصادر ويتأكد إن الصوت يمشي</div>')+'<button class="btn o" style="width:100%;margin-top:6px" id="dgPlay"'+(DG.playing?' disabled':'')+'>'+(DG.playing?'⏳ يجرّب…':'▶︎ جرّب التشغيل')+'</button>'+
+   '<div class="mu" style="margin:10px 0 4px">⏰ الأذان المجدول</div><button class="btn o" style="width:100%" id="dgAdhan">⏰ أذان تجريبي بعد دقيقة</button><div class="mu" style="margin-top:4px">سكّر الشاشة وانتظر — إذا سمعت الأذان بعد دقيقة فالأذان المجدول شغال'+(DG.adhanAt?' · موعده '+hm(new Date(DG.adhanAt)):'')+'</div>'+
+   '<button class="btn" style="width:100%;margin-top:12px" id="dgShare">📤 أرسل النتيجة</button>');
+  $('#sheet').addEventListener('click',function(e){var id=e.target.id;
+    if(id==='dgBat'){try{NATIVE.openBattery()}catch(x){}return}
+    if(id==='dgPlay'&&!DG.playing){diagPlay();return}
+    if(id==='dgAdhan'){DG.adhanAt=Date.now()+60000;try{NATIVE.askNotif()}catch(x){}schedule({id:9998,t:DG.adhanAt,kind:'adhan',fajr:false,title:'🩺 تجربة الأذان المجدول',text:'إذا سمعته فالأذان شغال ✅',go:'pray',pk:'',dk:'',fade:false,keys:true});toast('⏰ بعد دقيقة — سكّر الشاشة وانتظر');diagPaint();return}
+    if(id==='dgShare'){try{NATIVE.shareText(diagText())}catch(x){toast('ما قدر يرسل')}}})}
+function diagPlay(){var L=[['ia','العتبة العلوية'],['rafed','رافد'],['duas','duas.org']],i=0;DG.play=[];DG.playing=1;diagPaint();
+  (function step(){if(i>=L.length){DG.playing=0;try{NATIVE.qCtl('stop')}catch(e){}DA.on=false;if($('#dgShare'))diagPaint();return}
+    var x=L[i++],u=DGSRC.filter(function(z){return z[0]===x[0]})[0][2]();
+    try{NATIVE.qPlay(JSON.stringify({url:u,title:'🩺 تجربة '+x[1],artist:'زاد',spd:1}))}catch(e){}
+    setTimeout(function(){var ok=false;try{var j=JSON.parse(NATIVE.qState());ok=!!(j.on&&(j.pos||0)>1500)}catch(e){}
+      DG.play.push([x[1],ok]);try{NATIVE.qCtl('stop')}catch(e){}setTimeout(function(){if($('#dgShare'))diagPaint();step()},800)},9000)})()}
+window.onDProbe=function(j){try{DG.probe=JSON.parse(j||'{}')}catch(e){}if($('#dgShare'))diagPaint()};
+function diagText(){var I=DG.info||{},P=DG.probe||{};var t=['🩺 فحص زاد '+APP_VN+' — '+(I.model||'')+' API '+(I.sdk||''),
+  'إشعارات '+dgOk(I.notif)+' · قناة '+I.chPrayer+' · منبه دقيق '+dgOk(I.exact)+' · ملء الشاشة '+dgOk(I.fsi)+' · بطارية '+dgOk(I.bat),
+  'مجدول: '+(I.rem||0)+' (صلاة '+(I.remAdhan||0)+') · الجاي '+dgDT(I.next)+' · آخر أذان '+dgDT(I.maxAdhan)+' · fired '+(I.fired||0)];
+  DGSRC.forEach(function(x){t.push(x[0]+': '+(P[x[0]]||'—'))});
+  (DG.play||[]).forEach(function(x){t.push('تشغيل '+x[0]+': '+(x[1]?'✅':'❌'))});
+  if(DG.adhanAt)t.push('أذان تجريبي مجدول '+hm(new Date(DG.adhanAt))+' (قول لي إذا سمعته)');return t.join('\n')}
 window.onDDlSz=function(j){DSZ.on=0;try{var o=JSON.parse(j||'{}');S.dSz=S.dSz||{};Object.keys(o).forEach(function(k){S.dSz[k]=o[k]});save()}catch(e){}if($('#ddlSt'))ddlSheet()};
 
 function duaQuery(n){return String(n||'').replace(/\(.*?\)/g,'').replace(/[«»]/g,'').replace(/—.*$/,'').trim()}
@@ -1822,6 +1871,7 @@ R.set=function(){
     '<button class="btn" style="width:100%;margin-top:10px" id="gpsB">📍 حدد موقعي تلقائياً</button><div class="mu" style="margin-top:8px">الحالي: '+esc(S.city.n)+' ('+ar(S.city.lat.toFixed(4))+'، '+ar(S.city.lng.toFixed(4))+')</div></div>';
   html+='<div class="card"><h2>تعديل الأوقات (بالدقائق)</h2><div class="mu" style="margin-bottom:8px">لو مسجدك أو تقويم مرجعك يختلف بدقائق، عدّلها هنا.</div>'+['f','r','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><input type="text" inputmode="numeric" data-adj="'+k+'" value="'+(S.adj[k]||0)+'" style="width:90px;text-align:center"></div>'}).join('')+
     '<div class="sw"><span>الإمساك قبل الفجر</span><select id="imsSel" style="width:auto">'+[5,10,15,20].map(function(m){return '<option'+(S.imsak==m?' selected':'')+' value="'+m+'">'+ar(m)+' دقائق</option>'}).join('')+'</select></div></div>';
+  if(NATIVE&&NATIVE.diag)html+='<div class="card"><button class="btn" style="width:100%" id="diagB">🩺 فحص التطبيق على جوالك</button><div class="mu" style="margin-top:6px">يفحص الإشعارات والأذان ومصادر التسجيلات والتشغيل — وترسل لي النتيجة</div></div>';
   html+='<div class="card"><h2>التاريخ الهجري</h2><div class="sw"><span>تعديل حسب رؤية الهلال</span><select id="hOff" style="width:auto">'+[-2,-1,0,1,2].map(function(o){return '<option value="'+o+'"'+(S.hOff==o?' selected':'')+'>'+(o>0?'+':'')+ar(o)+' يوم</option>'}).join('')+'</select></div><div class="mu">اليوم: '+esc(hStr(hijri(new Date())))+'</div></div>';
   html+='<div class="card"><h2>العرض</h2><div class="sw"><span>الوضع الليلي</span><button class="tg'+(S.dark?' on':'')+'" data-st="dark"></button></div><div class="sw"><span>الأرقام العربية (١٢٣)</span><button class="tg'+(S.digits?' on':'')+'" data-st="digits"></button></div><div class="sw"><span>حجم خط القراءة</span><span><button class="small" data-fs="-1">ـأ</button> <b>'+ar(Math.round(S.fs*100))+'٪</b> <button class="small" data-fs="1">أ+</button></span></div></div>';
   $('#v-set').innerHTML=html;
@@ -1832,7 +1882,7 @@ $('#v-set').addEventListener('change',function(e){var t=e.target;
   if(t.dataset.adj){S.adj[t.dataset.adj]=Math.max(-60,Math.min(60,pInt(t.value)||0));save();schedule();toast('تم')}
   if(t.id==='hOff'){S.hOff=+t.value;save();schedule();calStart=null;R.set()}
   if(t.id==='imsSel'){S.imsak=+t.value;save();schedule()}});
-$('#v-set').addEventListener('click',function(e){var s=e.target.closest('[data-st]');if(s){S[s.dataset.st]=S[s.dataset.st]?0:1;save();applyTheme();R.set()}
+$('#v-set').addEventListener('click',function(e){if(e.target.id==='diagB'){diagSheet();return}var s=e.target.closest('[data-st]');if(s){S[s.dataset.st]=S[s.dataset.st]?0:1;save();applyTheme();R.set()}
   var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs);R.set()}
   if(e.target.id==='gpsB')locate()});
 function nearestName(lat,lng){var best=null,bd=1e9;CITIES.forEach(function(c){var d=Math.hypot(c[1]-lat,(c[2]-lng)*Math.cos(lat*D2R));if(d<bd){bd=d;best=c}});return bd<0.35?best[0]:'موقعي'}
@@ -1861,7 +1911,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=63,APP_VN='2.52',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=64,APP_VN='2.53',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

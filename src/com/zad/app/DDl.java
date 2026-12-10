@@ -84,6 +84,10 @@ public class DDl {
     static boolean audio(File f) {
         byte[] b = new byte[12]; int n = 0;
         try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { n = in.read(b); } catch (Throwable t) { return false; }
+        return sniff(b, n);
+    }
+
+    static boolean sniff(byte[] b, int n) {
         if (n < 4) return false;
         if (b[0] == 'I' && b[1] == 'D' && b[2] == '3') return true;
         if ((b[0] & 0xFF) == 0xFF && (b[1] & 0xE0) == 0xE0) return true;
