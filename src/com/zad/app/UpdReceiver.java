@@ -15,8 +15,7 @@ public class UpdReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context c, Intent i) {
         String a = i.getAction();
-        Updater.schedule(c);
-        if (!"com.zad.app.UPDCHECK".equals(a)) return;
+        if (!"com.zad.app.UPDCHECK".equals(a)) { Updater.schedule(c); return; }
         final PendingResult pr = goAsync();
         new Thread(new Runnable() { public void run() {
             try {

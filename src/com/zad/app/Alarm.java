@@ -22,19 +22,55 @@ import org.json.JSONObject;
 public class Alarm extends BroadcastReceiver {
     static SharedPreferences p(Context c) { return c.getSharedPreferences("zad", 0); }
 
+    static String key(JSONObject o) { return o.optInt("id") + "|" + o.optLong("t"); }
+
+    /** ZadApp.setReminders: keep «last» monotonic so items already fired (alarm fires everything up to now+60 s) never fire twice */
+    public static void setRem(Context c, String json) {
+        try {
+            SharedPreferences sp = p(c);
+            // «last» = now (as before: heals a wrong-clock «last» on every app open); double firing is prevented by the «fired» list
+            sp.edit().putString("rem", json).putLong("last", System.currentTimeMillis()).putLong("stale", 0).apply();
+            schedule(c);
+        } catch (Throwable ignored) {}
+    }
+
+    /** the app has not been opened for weeks → the adhan list (filled 30 days ahead by JS) is about to run out: ask once to open the app */
+    static void staleCheck(Context c, SharedPreferences sp, JSONArray a) {
+        try {
+            long max = 0, now = System.currentTimeMillis();
+            for (int k = 0; k < a.length(); k++) {
+                JSONObject o = a.getJSONObject(k); String kd = o.optString("kind");
+                if ("adhan".equals(kd) || "prayer".equals(kd)) max = Math.max(max, o.optLong("t"));
+            }
+            if (max > 0 && max - now < 2 * 86400000L && sp.getLong("stale", 0) != max) {
+                sp.edit().putLong("stale", max).apply();
+                notify(c, 9990, "🕌 افتح زاد", "افتح التطبيق مرة عشان يحدّث مواقيت الصلاة والأذان للأيام الجاية", "prayer", "pray");
+            }
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     public void onReceive(Context c, Intent i) {
         try {
             if ("com.zad.app.REMIND".equals(i.getAction())) {
                 SharedPreferences sp = p(c);
                 JSONArray a = new JSONArray(sp.getString("rem", "[]"));
-                long last = sp.getLong("last", 0), now = System.currentTimeMillis() + 60000;
+                long now = System.currentTimeMillis() + 60000, last = sp.getLong("last", 0);
+                if (last > now + 60000) last = now - 120000;          // clock was ahead (wrong RTC) → don't stay deaf
+                JSONArray fired = new JSONArray(sp.getString("fired", "[]"));
+                java.util.HashSet<String> done = new java.util.HashSet<>();
+                for (int k = 0; k < fired.length(); k++) done.add(fired.getString(k));
+                JSONArray nf = new JSONArray();
+                for (int k = Math.max(0, fired.length() - 40); k < fired.length(); k++) nf.put(fired.getString(k));
                 for (int k = 0; k < a.length(); k++) {
                     JSONObject o = a.getJSONObject(k);
                     long t = o.getLong("t");
-                    if (t > last && t <= now) fire(c, o);
+                    if (t > last && t <= now && !done.contains(key(o))) { fire(c, o); nf.put(key(o)); }
                 }
-                sp.edit().putLong("last", now).apply();
+                sp.edit().putLong("last", now).putString("fired", nf.toString()).apply();
+                staleCheck(c, sp, a);
+            } else if (Intent.ACTION_TIME_CHANGED.equals(i.getAction()) || Intent.ACTION_TIMEZONE_CHANGED.equals(i.getAction())) {
+                p(c).edit().putLong("last", System.currentTimeMillis()).apply();
             } else if ("com.zad.app.TAS".equals(i.getAction())) {
                 int n = p(c).getInt("tas", 0); n = n >= 100 ? 1 : n + 1;
                 p(c).edit().putInt("tas", n).apply();
@@ -97,7 +133,9 @@ public class Alarm extends BroadcastReceiver {
         try {
             SharedPreferences sp = p(c);
             JSONArray a = new JSONArray(sp.getString("rem", "[]"));
-            long from = Math.max(sp.getLong("last", 0), System.currentTimeMillis()), next = Long.MAX_VALUE;
+            long nowS = System.currentTimeMillis(), lst = sp.getLong("last", 0);
+            if (lst > nowS + 120000) { lst = nowS; sp.edit().putLong("last", nowS).apply(); }   // wrong clock earlier
+            long from = Math.max(lst, nowS), next = Long.MAX_VALUE;
             for (int k = 0; k < a.length(); k++) {
                 long t = a.getJSONObject(k).getLong("t");
                 if (t > from && t < next) next = t;

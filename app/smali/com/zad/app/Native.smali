@@ -16,26 +16,8 @@
     return-object v0
 .end method
 .method public static setReminders(Landroid/content/Context;Ljava/lang/String;)V
-    .registers 6
-    :try_start_0
-    invoke-static {p0}, Lcom/zad/app/Native;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
-    move-result-object v0
-    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-    move-result-object v0
-    const-string v1, "rem"
-    invoke-interface {v0, v1, p1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-    move-result-object v0
-    const-string v1, "last"
-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
-    move-result-wide v2
-    invoke-interface {v0, v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putLong(Ljava/lang/String;J)Landroid/content/SharedPreferences$Editor;
-    move-result-object v0
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
-    invoke-static {p0}, Lcom/zad/app/Alarm;->schedule(Landroid/content/Context;)V
-    :try_end_0
-    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
-    return-void
-    :catch_0
+    .registers 2
+    invoke-static {p0, p1}, Lcom/zad/app/Alarm;->setRem(Landroid/content/Context;Ljava/lang/String;)V
     return-void
 .end method
 .method public static askNotif(Lcom/zad/app/MainActivity;)V

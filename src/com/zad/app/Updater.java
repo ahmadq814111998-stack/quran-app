@@ -102,10 +102,9 @@ public class Updater {
                     HttpURLConnection con = open(src[0], "1".equals(src[1]));
                     if (con.getResponseCode() != 200) { con.disconnect(); continue; }
                     long total = con.getContentLength(), got = 0;
-                    InputStream in = new BufferedInputStream(con.getInputStream());
-                    OutputStream out = new FileOutputStream(f);
-                    while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n; if (total > 0) progress = (int) (got * 100 / total); }
-                    out.close(); in.close(); con.disconnect();
+                    try (InputStream in = new BufferedInputStream(con.getInputStream()); OutputStream out = new FileOutputStream(f)) {
+                        while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n; if (total > 0) progress = (int) (got * 100 / total); }
+                    } finally { con.disconnect(); }
                     android.content.pm.PackageInfo pk = c.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
                     if (pk != null && pk.versionCode > myCode(c)) { ok = true; break; }
                 } catch (Exception ignored) {}
@@ -151,6 +150,7 @@ public class Updater {
     // ---------- called from the JS bridge (Bridge.smali) ----------
     public static void checkAsync(final Context c, boolean force) {
         schedule(c);
+        try { ((android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(9002); } catch (Throwable ignored) {}
         long last = p(c).getLong("updCheck", 0);
         if (!force && "available".equals(state)) return;
         if (!force && System.currentTimeMillis() - last < 30 * 60 * 1000L && !"".equals(state) && !"error".equals(state)) return;
@@ -177,6 +177,7 @@ public class Updater {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             Intent i = new Intent(c, UpdReceiver.class).setAction("com.zad.app.UPDCHECK");
+            if (PendingIntent.getBroadcast(c, 77, i, PendingIntent.FLAG_NO_CREATE | 0x04000000) != null) return;   // already armed — don't push the next check back
             PendingIntent pi = PendingIntent.getBroadcast(c, 77, i, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000 /* FLAG_IMMUTABLE */);
             am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR, AlarmManager.INTERVAL_HALF_DAY, pi);
         } catch (Exception ignored) {}

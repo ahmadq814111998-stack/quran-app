@@ -89,15 +89,27 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
             mp.setDataSource(this, u);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { public void onCompletion(MediaPlayer m) { stopAll(); } });
             mp.setOnErrorListener(new MediaPlayer.OnErrorListener() { public boolean onError(MediaPlayer m, int a, int b) { fallback(); return true; } });
-            mp.prepare();
-            am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            am.requestAudioFocus(this, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
-            if (fade && !fellBack) { vol = 0.15f; mp.setVolume(vol, vol); }
-            mp.start();
-            if (fade && !fellBack) h.postDelayed(ramp, 1500);
-            h.postDelayed(cap, 6 * 60000L);
+            final MediaPlayer me = mp;
+            // async prepare: a picked cloud file (Drive…) on a slow/offline network must not freeze the service (ANR) — 12 s timeout → default alarm sound
+            final Runnable slow = new Runnable() { public void run() { if (mp == me && !started) fallback(); } };
+            started = false;
+            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() { public void onPrepared(MediaPlayer m) {
+                if (mp != me) return;
+                h.removeCallbacks(slow); started = true;
+                try {
+                    am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                    am.requestAudioFocus(AdhanService.this, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+                    if (fade && !fellBack) { vol = 0.15f; m.setVolume(vol, vol); }
+                    m.start();
+                    if (fade && !fellBack) h.postDelayed(ramp, 1500);
+                    h.postDelayed(cap, 6 * 60000L);
+                } catch (Throwable t) { fallback(); }
+            } });
+            h.postDelayed(slow, 12000);
+            mp.prepareAsync();
         } catch (Throwable t) { fallback(); }
     }
+    volatile boolean started;
 
     boolean fellBack;
     void fallback() {
