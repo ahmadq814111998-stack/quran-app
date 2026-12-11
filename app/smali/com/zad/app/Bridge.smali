@@ -268,6 +268,41 @@
     return-void
 .end method
 
+.method public shareFile(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 4
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1, p2}, Lcom/zad/app/Adhan;->shareFile(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public shareBegin(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Adhan;->shareBegin(Landroid/app/Activity;Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public shareChunk(Ljava/lang/String;)V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    invoke-static {p1}, Lcom/zad/app/Adhan;->shareChunk(Ljava/lang/String;)V
+    return-void
+.end method
+
+.method public shareEnd()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Adhan;->shareEnd(Landroid/app/Activity;)V
+    return-void
+.end method
+
 .method public locFresh()V
     .registers 2
     .annotation runtime Landroid/webkit/JavascriptInterface;

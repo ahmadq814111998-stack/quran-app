@@ -18,7 +18,17 @@ public class ImgProvider extends ContentProvider {
         return new File(new File(getContext().getCacheDir(), "share"), n);
     }
     @Override public boolean onCreate() { return true; }
-    @Override public String getType(Uri u) { return "update.apk".equals(u.getLastPathSegment()) ? "application/vnd.android.package-archive" : "image/png"; }
+    @Override public String getType(Uri u) {
+        String n = u.getLastPathSegment();
+        if ("update.apk".equals(n)) return "application/vnd.android.package-archive";
+        return mime(n);
+    }
+    static String mime(String n) {
+        if (n == null) return "application/octet-stream";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".wav")) return "audio/wav";
+        return "image/png";
+    }
     @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws java.io.FileNotFoundException {
         File f = file(u); if (f == null || !f.exists()) throw new java.io.FileNotFoundException();
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);

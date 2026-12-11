@@ -1,1 +1,6 @@
-{"versionCode": 75, "versionName": "2.64", "notes": "🕋 تصليح القبلة: البوصلة صارت دقيقة سواء الجوال مسطّح أو واقف، ما عاد تلف لفة كاملة عند الشمال، تقول لك «لف يمين/يسار كم درجة»، وتهتز إذا صرت باتجاه القبلة، وتشتغل على الأجهزة اللي ما فيها حساس الدوران", "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"}
+{
+ "versionCode": 76,
+ "versionName": "2.65",
+ "notes": "🎙️ استوديو التلاوة: سجّل قراءتك، يحلل صوتك ويضبط EQ وكمبريسر وصدى مسجد تلقائياً، قارن قبل/بعد، وشارك MP3 أو WAV.",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
+}

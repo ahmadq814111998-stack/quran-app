@@ -68,6 +68,66 @@ public class Adhan {
         } }).start();
     }
 
+    /** استوديو التلاوة (2.65): big files come in base64 chunks (shareBegin → shareChunk… → shareEnd), then the share sheet. */
+    static java.io.FileOutputStream shOut; static String shName;
+    public static synchronized void shareBegin(Activity a, String fname) {
+        try {
+            if (shOut != null) try { shOut.close(); } catch (Throwable ignored) {}
+            String n = fname == null ? "zad.mp3" : fname.replaceAll("[^A-Za-z0-9._-]", "_");
+            if (!(n.endsWith(".mp3") || n.endsWith(".wav"))) n = n + ".mp3";
+            java.io.File dir = new java.io.File(a.getCacheDir(), "share"); dir.mkdirs();
+            java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File o : old) o.delete();
+            shName = n; shOut = new java.io.FileOutputStream(new java.io.File(dir, n));
+        } catch (Throwable t) { shOut = null; }
+    }
+    public static synchronized void shareChunk(String b64) {
+        try { if (shOut != null) shOut.write(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); } catch (Throwable t) { try { shOut.close(); } catch (Throwable ignored) {} shOut = null; }
+    }
+    public static synchronized void shareEnd(final Activity a) {
+        boolean ok = shOut != null;
+        try { if (shOut != null) shOut.close(); } catch (Throwable t) { ok = false; }
+        shOut = null;
+        if (!ok) { AudioService.js("window.onShareFile&&onShareFile(0)"); return; }
+        final String name = shName;
+        a.runOnUiThread(new Runnable() { public void run() {
+            try {
+                Uri u = Uri.parse("content://com.zad.app.img/" + name);
+                Intent i = new Intent(Intent.ACTION_SEND).setType(ImgProvider.mime(name)).putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(android.content.ClipData.newRawUri("", u));
+                Intent ch = Intent.createChooser(i, "مشاركة التلاوة"); ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                a.startActivity(ch);
+                AudioService.js("window.onShareFile&&onShareFile(1)");
+            } catch (Throwable t) { AudioService.js("window.onShareFile&&onShareFile(0)"); }
+        } });
+    }
+
+    /** (2.65) single-call variant for small files. */
+    public static void shareFile(final Activity a, final String b64, final String fname) {
+        new Thread(new Runnable() { public void run() {
+            try {
+                String n = fname == null ? "zad.mp3" : fname.replaceAll("[^A-Za-z0-9._-]", "_");
+                if (!(n.endsWith(".mp3") || n.endsWith(".wav"))) n = n + ".mp3";
+                byte[] data = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                java.io.File dir = new java.io.File(a.getCacheDir(), "share"); dir.mkdirs();
+                java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File o : old) o.delete();
+                java.io.FileOutputStream os = new java.io.FileOutputStream(new java.io.File(dir, n)); os.write(data); os.close();
+                final String name = n;
+                a.runOnUiThread(new Runnable() { public void run() {
+                    try {
+                        Uri u = Uri.parse("content://com.zad.app.img/" + name);
+                        Intent i = new Intent(Intent.ACTION_SEND).setType(ImgProvider.mime(name)).putExtra(Intent.EXTRA_STREAM, u)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        i.setClipData(android.content.ClipData.newRawUri("", u));
+                        Intent ch = Intent.createChooser(i, "مشاركة التلاوة"); ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        a.startActivity(ch);
+                        AudioService.js("window.onShareFile&&onShareFile(1)");
+                    } catch (Throwable t) { AudioService.js("window.onShareFile&&onShareFile(0)"); }
+                } });
+            } catch (Throwable t) { AudioService.js("window.onShareFile&&onShareFile(0)"); }
+        } }).start();
+    }
+
     public static void pickDua(final Activity a, final String key) {
         pendingDua = key;
         a.runOnUiThread(new Runnable() { public void run() {
