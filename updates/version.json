@@ -1,6 +1,6 @@
 {
- "versionCode": 76,
- "versionName": "2.65",
- "notes": "🎙️ استوديو التلاوة: سجّل قراءتك، يحلل صوتك ويضبط EQ وكمبريسر وصدى مسجد تلقائياً، قارن قبل/بعد، وشارك MP3 أو WAV.",
+ "versionCode": 77,
+ "versionName": "2.66",
+ "notes": "📖 استوديو التلاوة: الآيات صارت داخل الاستوديو — اقرأ منها وإنت تسجّل (الأعلى والغاشية، قصار السور، الرحمن، الملك).",
  "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
 }

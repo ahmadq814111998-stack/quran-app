@@ -14,6 +14,10 @@ async def main():
         ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
         E=pg.evaluate
         await pg.click('[data-href="studio"]'); await pg.wait_for_timeout(300); ok(await E("location.hash")=='#studio','route')
+        await pg.wait_for_selector('.stQ'); q=await pg.inner_text('.stQ'); ok('سورة الأعلى' in q and 'سورة الغاشية' in q and '﴿١٩﴾' in q and '﴿٢٦﴾' in q,'read-along: الأعلى + الغاشية')
+        await pg.screenshot(path=SH+'studio_read.png')
+        await pg.click('[data-strd="qs"]'); q=await pg.inner_text('.stQ'); ok('سورة الفاتحة' in q and 'سورة الناس' in q,'read-along: short surahs')
+        await pg.click('[data-strd="ag"]')
         # synthetic recitation: 1 s room tone, then 20 s of a 150 Hz voice (harmonics, vibrato, syllables) + 7 kHz hiss
         an=await E("""(function(){var sr=48000,n=sr*21,x=new Float32Array(n),s=1;var r=function(){s=s*16807%2147483647;return s/2147483647*2-1},ph=0;
           for(var i=0;i<n;i++){var t=i/sr,v=0;x[i]=r()*0.0008;if(t>1){var env=Math.max(0,Math.sin(Math.PI*((t-1)%0.9)/0.9))*(t%6<3?0.25:0.6);ph+=2*Math.PI*150*(1+0.01*Math.sin(2*Math.PI*5*t))/sr;
@@ -44,7 +48,7 @@ async def main():
         ok('تم' in await pg.inner_text('#stEx'),'done message')
         # real mic path with Chrome's fake device: record 6 s
         await E("location.hash='studio'"); await pg.click('#stRec'); await pg.wait_for_timeout(6500)
-        ok(await E("zadTest.ST.rec"),'recording'); await pg.click('#stStop'); await pg.wait_for_timeout(2500)
+        ok(await E("zadTest.ST.rec") and await pg.locator('.stQ').count()==1,'recording with text on screen'); await pg.click('#stStop'); await pg.wait_for_timeout(2500)
         ok(await E("zadTest.ST.buf.length")>48000*5 or await E("zadTest.ST.buf.length")>44100*5,'recorded buffer')
         await pg.click('#stRec'); await pg.wait_for_timeout(800); await E("location.hash='more'"); await pg.wait_for_timeout(500)
         ok(not await E("zadTest.ST.rec") and await E("zadTest.ST.stream")==None,'leaving the page stops and releases the mic')

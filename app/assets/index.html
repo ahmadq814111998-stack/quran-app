@@ -181,7 +181,7 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
 .bkP{font-family:Amiri,serif;font-size:calc(20px*var(--fs));line-height:2.1;text-align:justify;margin:0 0 12px;color:var(--dua)}.bkP.hl{background:rgba(196,154,60,.18);border-radius:8px}
 .stRec{width:100%;font-size:20px;padding:16px}.stRec.on{background:#c0392b}.stTime{font-size:40px;font-weight:700;color:var(--g2);font-variant-numeric:tabular-nums}
 .stMeter{height:10px;background:var(--ln);border-radius:6px;overflow:hidden;margin:8px 0 12px}.stMeter i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .1s}
-.stF{margin:10px 0}.stAdv summary{font-weight:700;margin-top:10px;cursor:pointer}.stF input[type=range]{width:100%;accent-color:var(--g)}
+.stF{margin:10px 0}.stQ{font-family:AmiriQ,Amiri;font-size:23px;line-height:2.3;text-align:justify;margin-top:10px;max-height:62vh;overflow-y:auto;padding:4px 2px}.stSu{font-family:Amiri;font-weight:700;text-align:center;color:var(--g2);font-size:19px;margin:10px 0 2px;border-top:1px solid var(--ln);padding-top:6px}.stSu:first-child{border:0}.stBs{text-align:center;font-size:21px}.stAn{color:var(--g2);font-size:19px}.stAdv summary{font-weight:700;margin-top:10px;cursor:pointer}.stF input[type=range]{width:100%;accent-color:var(--g)}
 .bkV{font-size:.68em;color:var(--mu);font-family:system-ui,sans-serif}
 .bkSub{text-align:center;margin:-6px 0 12px;line-height:1.8}.bkSec{font-weight:700;color:var(--gold);padding:10px 4px 4px}.bkSn{font-family:Amiri,serif;font-size:15px;line-height:1.8}.bkH .bkP{font-size:calc(18px*var(--fs));margin:4px 0 0}
 .mushaf .tr{display:block;direction:ltr;text-align:left;text-align-last:left;font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:calc(14px*var(--fs));line-height:1.6;color:var(--mu);margin:2px 0 10px;cursor:default}
@@ -2271,11 +2271,19 @@ function stSetTxt(s){return '🎙️ إعدادات التلاوة — زاد\n\
   '\n\n٢) EQ:\n• High-pass: '+s.hp+' Hz\n• 150 Hz: '+s.warm+' dB\n• 300 Hz (Q 1.2): '+s.mud+' dB\n• 3500 Hz (Q 1): '+s.pres+' dB\n• 7000 Hz (Q 2): '+s.dess+' dB\n• High-shelf 11 kHz: '+s.air+' dB'+
   '\n\n٣) Compressor:\n• Threshold: '+s.thr+' dB\n• Ratio: '+s.ratio+':1\n• Attack: '+s.att+' ms\n• Release: '+s.rel+' ms\n• Knee: 6 dB'+
   '\n\n٤) Reverb ('+STR[s.rv].n+', Hall):\n• Decay: '+s.dec+' s\n• Pre-delay: '+s.pd+' ms\n• Mix: '+s.mix+'%\n• Low cut للصدى: 200 Hz، High cut: 8 kHz\n\n٥) Limiter: −1 dB، والمستوى النهائي تقريباً −16 LUFS'}
+var STRD=[['ag','الأعلى + الغاشية',[[87,1,19],[88,1,26]]],['qs','قصار السور',[[1,1,7],[112,1,4],[113,1,5],[114,1,6],[108,1,3],[103,1,3],[97,1,5]]],['rh','الرحمن ١–٣٠',[[55,1,30]]],['mk','الملك',[[67,1,30]]]];
+function stRead(){var k=(S.studio&&S.studio.rd)||'ag',p=STRD.filter(function(x){return x[0]===k})[0]||STRD[0];
+  var h='<div class="card" id="stRd"><h2>📖 اقرأ من هني وإنت تسجّل</h2><div class="chips">'+STRD.map(function(x){return '<button class="chip'+(x[0]===p[0]?' on':'')+'" data-strd="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(!(window.QURAN&&window.QURAN.length)){needQ().then(function(){var c=$('#stRd');if(c&&location.hash==='#studio')c.outerHTML=stRead()});return h+'<div class="mu">⏳ …</div></div>'}
+  h+='<div class="stQ">'+p[2].map(function(r){var su=QURAN[r[0]-1],t='<div class="stSu">سورة '+esc(su[0])+'</div>';
+    if(r[0]!==1&&r[0]!==9)t+='<div class="stBs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+    for(var a=r[1];a<=r[2];a++)t+=esc(su[2][a-1])+' <span class="stAn">﴿'+arD(a)+'﴾</span> ';return t}).join('')+'</div></div>';
+  return h}
 R.studio=function(){var el=$('#v-studio'),h='';
   h+='<div class="card" style="text-align:center"><h2 style="text-align:right">🎙️ سجّل تلاوتك</h2>'+
     (ST.rec?'<div class="stTime" id="stT">'+stTime((Date.now()-ST.t0)/1000)+'</div><div class="stMeter"><i id="stM"></i></div><button class="btn stRec on" id="stStop">⏹ وقّف</button>':
       '<button class="btn stRec" id="stRec">🎙️ '+(ST.buf?'سجّل من جديد':'ابدأ التسجيل')+'</button>')+
-    '<div class="mu" style="margin-top:8px;line-height:1.8">'+(ST.msg?'<b style="color:#c0392b">'+esc(ST.msg)+'</b><br>':'')+'اسكت أول ثانية (عشان أقيس هدوء المكان)، بعدين اقرأ مقطع هادي ومقطع تعلّي فيه صوتك، والجوال على بعد شبر من فمك. أقصى شي ٥ دقايق.</div></div>';
+    '<div class="mu" style="margin-top:8px;line-height:1.8">'+(ST.msg?'<b style="color:#c0392b">'+esc(ST.msg)+'</b><br>':'')+'اسكت أول ثانية (عشان أقيس هدوء المكان)، بعدين اقرأ مقطع هادي ومقطع تعلّي فيه صوتك، والجوال على بعد شبر من فمك. أقصى شي ٥ دقايق.</div></div>'+stRead();
   if(ST.buf&&ST.an&&ST.an.ok&&ST.set){var s=ST.set;
     h+='<div class="card"><h2>🔍 تحليل صوتك</h2>'+stReport(ST.an)+'</div>';
     h+='<div class="card"><h2>🎧 اسمع</h2><div class="chips"><button class="chip'+(ST.ab==='before'?' on':'')+'" data-stab="before">قبل</button><button class="chip'+(ST.ab==='after'?' on':'')+'" data-stab="after">بعد المؤثرات</button></div>'+
@@ -2293,6 +2301,7 @@ function stChanged(){ST.out=null;S.studio.last=ST.set;save();stStopPlay();clearT
 $('#v-studio').addEventListener('input',function(e){var k=e.target.dataset.stf;if(!k||!ST.set)return;ST.set[k]=+e.target.value;var f=STF.filter(function(x){return x[0]===k})[0],b=$('#stv_'+k);if(b)b.textContent=ar(String(ST.set[k]))+(f[2]?' '+f[2]:'');stChanged()});
 $('#v-studio').addEventListener('change',function(e){if(e.target.id==='stGate'&&ST.set){ST.set.gate=e.target.checked;stChanged()}});
 $('#v-studio').addEventListener('click',function(e){var t=e.target,b,id=t.id;
+  if(t.dataset&&t.dataset.strd){S.studio.rd=t.dataset.strd;save();var c=$('#stRd');if(c)c.outerHTML=stRead();return}
   if(id==='stRec'){stStart();return}if(id==='stStop'){stStop();return}
   if((b=t.closest('[data-stab]'))){ST.ab=b.dataset.stab;stStopPlay();$$('[data-stab]').forEach(function(x){x.classList.toggle('on',x===b)});return}
   if(id==='stPlay'){if(ST.ab==='after'&&!ST.out){stStatus('⏳ لحظة…');(ST.rendering?new Promise(function(r){var i=setInterval(function(){if(ST.out){clearInterval(i);r()}},150)}):stRender()).then(stPlay);return}stPlay();return}
@@ -2612,7 +2621,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=76,APP_VN='2.65',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=77,APP_VN='2.66',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
