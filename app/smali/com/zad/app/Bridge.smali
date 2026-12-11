@@ -449,3 +449,12 @@
     invoke-static {v0, p1}, Lcom/zad/app/Vol;->set(Landroid/content/Context;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public openFsi()V
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Adhan;->openFsi(Landroid/content/Context;)V
+    return-void
+.end method

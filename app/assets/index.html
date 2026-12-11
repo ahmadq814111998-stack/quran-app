@@ -536,7 +536,8 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
     '<div class="sw"><span>الأذان<div class="mu">'+esc(ai.n||'صوت المنبه حق الجوال')+'</div></span><span><button class="small" data-ap="n">📂 اختر</button> <button class="small" data-at="n">▶︎ جرّب</button></span></div>'+
     '<div class="sw"><span>أذان الفجر<div class="mu">'+esc(ai.f||'نفس الأذان')+'</div></span><span><button class="small" data-ap="f">📂 اختر</button> <button class="small" data-at="f">▶︎ جرّب</button></span></div>'+
     '<div class="sw"><span>🔊 يعلى بالتدريج<div class="mu">يبدأ متوسط ويعلى خلال ١٠ ثواني</div></span><button class="tg'+(S.fade?' on':'')+'" id="fadeT"></button></div>'+
-    '<div class="sw"><span>🔘 أوقف الأذان بالأزرار<div class="mu">زر الصوت (فوق أو تحت) أو زر الطاقة يوقف الأذان، مثل المنبه</div></span><button class="tg'+(S.akeys?' on':'')+'" id="akeysT"></button></div>'+
+    '<div class="sw"><span>🔘 أوقف الأذان بالأزرار<div class="mu">زر الصوت (فوق أو تحت) أو زر الطاقة يوقف الأذان، مثل المنبه — حتى لو الجوال مقفول</div></span><button class="tg'+(S.akeys?' on':'')+'" id="akeysT"></button></div>'+
+    (ai.fsi===false&&NATIVE.openFsi?'<div id="fsiW" style="margin-top:8px;padding:10px;border-radius:12px;background:rgba(198,40,40,.08)"><div style="font-weight:700;color:#c62828">⚠️ شاشة الأذان ما تطلع والجوال مقفول</div><div class="mu" style="line-height:1.8;margin:4px 0 8px">الأندرويد مانعها. اسمح لها عشان يطلع لك زر «إيقاف الأذان» كبير فوق القفل. (لين تسمح: زر الطاقة — أو أي شي يشغّل الشاشة — يوقفه بعد.)</div><button class="btn" style="width:100%" id="fsiB">🔓 اسمح بشاشة الأذان فوق القفل</button></div>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn o" id="adStop">⏹ إيقاف</button>'+(ai.n||ai.f?'<button class="btn o" id="adClr">↩️ رجّع الافتراضي</button>':'')+'</div>'+
     '<div class="mu" style="margin-top:8px;line-height:1.8">اختار ملف الأذان اللي تحبه من جوالك (mp3)، مثلاً أذان مسجدكم أو أذان تنزله. ما حطيت أذان جاهز بالتطبيق لأن التسجيلات لها أصحاب. الصوت يطلع على مستوى صوت المنبه (وتقدر تخليه على أعلى صوت من «قوة الصوت» تحت).</div></div>';
   html+=loudCard();
@@ -555,6 +556,7 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
   var ap=t.closest('[data-ap]');if(ap){if(NATIVE&&NATIVE.pickAdhan)NATIVE.pickAdhan(ap.dataset.ap);else toast('يشتغل داخل تطبيق الأندرويد');return}
   var at=t.closest('[data-at]');if(at){if(NATIVE&&NATIVE.adhanTest){try{NATIVE.askNotif()}catch(z){}NATIVE.adhanTest(at.dataset.at);toast('▶︎ تجربة الأذان')}return}
   if(t.id==='fadeT'){S.fade=S.fade?0:1;save();schedule();R.notif();return}
+  if(t.id==='fsiB'&&NATIVE&&NATIVE.openFsi){NATIVE.openFsi();return}
   if(t.id==='akeysT'){S.akeys=S.akeys?0:1;save();schedule();R.notif();return}
   if(t.id==='adStop'&&NATIVE&&NATIVE.adhanStop)NATIVE.adhanStop();
   if(t.id==='adClr'&&NATIVE&&NATIVE.adhanClear){NATIVE.adhanClear('n');NATIVE.adhanClear('f');R.notif()}
@@ -2189,7 +2191,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=67,APP_VN='2.56',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=68,APP_VN='2.57',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

@@ -146,6 +146,7 @@ public class Adhan {
             o.put("n", p(c).getString("adhanNName", "")); o.put("f", p(c).getString("adhanFName", ""));
             o.put("playing", AdhanService.playing());
             o.put("bat", batOk(c));
+            o.put("fsi", fsiOk(c));
             try { o.put("done", new org.json.JSONArray(c.getSharedPreferences("zad", 0).getString("done", "[]"))); } catch (Throwable ignored) {}
             return o.toString();
         } catch (Throwable t) { return "{}"; }
@@ -164,6 +165,25 @@ public class Adhan {
             for (int k = 0; k < a.length(); k++) { org.json.JSONObject o = a.getJSONObject(k); if ("adhan".equals(o.optString("kind"))) return o.optBoolean("keys", true); }
         } catch (Throwable ignored) {}
         return true;
+    }
+
+    /** Android 14+: may the adhan screen show over the lock screen (full-screen intent)? Older: always. */
+    public static boolean fsiOk(Context c) {
+        if (android.os.Build.VERSION.SDK_INT < 34) return true;
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            return (Boolean) android.app.NotificationManager.class.getMethod("canUseFullScreenIntent").invoke(nm);
+        } catch (Throwable t) { return true; }
+    }
+
+    /** «اسمح بشاشة الأذان فوق القفل»: Android 14 full-screen-intent settings page, else the app's notification settings. */
+    public static void openFsi(Context c) {
+        Uri pkg = Uri.parse("package:" + c.getPackageName());
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            try { c.startActivity(new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Throwable ignored) {}
+        }
+        try { c.startActivity(new Intent("android.settings.APP_NOTIFICATION_SETTINGS").putExtra("android.provider.extra.APP_PACKAGE", c.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Throwable ignored) {}
+        try { c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) {}
     }
 
     public static boolean batOk(Context c) {

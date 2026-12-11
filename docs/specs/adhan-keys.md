@@ -28,3 +28,7 @@ Review found: a remote MediaSession VolumeProvider is refused volume keys on And
 - `tests/adhan_keys.py` (Playwright, mocked ZadApp): default S.akeys=1 → adhan items have keys:true; toggle `#akeysT` off → schedule() items keys:false; toggle renders.
 - Build + `check_smali.py`; javac compiles (API 28 android.jar has VolumeProvider, MediaSession).
 - Device (user): play test adhan → volume up / down / power each stops it; with setting off they don't.
+
+## v2.57 — stop on a locked phone (user: «اطفاء الاذان حتى لو كان تلفون في وضع القفل»)
+- `Adhan.fsiOk` (API 34 canUseFullScreenIntent) → adhanInfo `fsi`; #notif warning + «🔓 اسمح بشاشة الأذان فوق القفل» → `ZadApp.openFsi()` (MANAGE_APP_USE_FULL_SCREEN_INTENT, fallback app notification settings / details).
+- Only when Android refuses the adhan screen AND the screen was off at start: SCREEN_ON after 3 s stops the adhan (on a dark locked phone the power key only turns the screen on). Accepted trade-off (fresh review): any wake (double-tap, lift, cover) also stops it in that case — the user asked to be able to stop it while locked; said in the UI line. Lock-screen notification «⏹ إيقاف الأذان» (service PendingIntent) runs without unlocking.

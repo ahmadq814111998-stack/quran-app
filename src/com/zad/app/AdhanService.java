@@ -198,11 +198,14 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
     BroadcastReceiver kr;
     PowerManager.WakeLock wl;
     long t0;
+    boolean offAtStart, noFsi;   // screen was off when the adhan began / Android refuses the adhan screen over the lock
 
     /** Hardware buttons stop the adhan: power (screen off) and volume keys (when the full-screen adhan screen isn't in front). */
     void armKeys() {
         disarmKeys();
         t0 = SystemClock.elapsedRealtime();
+        try { offAtStart = !((PowerManager) getSystemService(POWER_SERVICE)).isInteractive(); } catch (Throwable t) { offAtStart = false; }
+        noFsi = !Adhan.fsiOk(this);
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             // keep the screen from timing out while the adhan plays, so SCREEN_OFF means the power key (doesn't wake the screen itself)
@@ -215,6 +218,11 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
                 if (inst != AdhanService.this || stopping || i == null) return;
                 String a = i.getAction();
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { stopAll(); return; }
+                // locked phone without the adhan screen (Android 14 refused it): the power key only turns the screen ON → that stops it
+                if (Intent.ACTION_SCREEN_ON.equals(a)) {
+                    if (offAtStart && noFsi && AdhanActivity.cur == null && SystemClock.elapsedRealtime() - t0 > 3000) stopAll();
+                    return;
+                }
                 if ("android.media.VOLUME_CHANGED_ACTION".equals(a)) {
                     int st = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
                     int v = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1), pv = i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1);
@@ -226,6 +234,7 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         };
         try {
             IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            f.addAction(Intent.ACTION_SCREEN_ON);
             f.addAction("android.media.VOLUME_CHANGED_ACTION");
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(kr, f, null, null, 4 /* RECEIVER_NOT_EXPORTED */);
             else registerReceiver(kr, f);
