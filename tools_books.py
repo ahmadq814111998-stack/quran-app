@@ -7,19 +7,34 @@ Sources (classical Arabic texts, diacritised):
   github.com/alialrikabi313/anwarsajadia  assets/books/sahifa_complete.json, risalat-al-huqoq.json (text only, no commentary)
 Usage: python3 tools_books.py <NahjulBalaghah dir> <anwarsajadia/assets/books dir>
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
+from tools_fixar import Fixer
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app', 'assets')
 
 
+FX = None
+
+
+def reference_texts():
+    js = ("global.window=global;const fs=require('fs');eval(fs.readFileSync('%s/quran.js','utf8'));eval(fs.readFileSync('%s/mafatih.js','utf8'));"
+          "const a=[];QURAN.forEach(s=>s[2].forEach(t=>a.push(t)));MAF.x.forEach(x=>x[3].forEach(p=>a.push(p)));process.stdout.write(JSON.stringify(a))") % (OUT, OUT)
+    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+
+
 def clean(t):
-    t = re.sub(r'<[^>]+>', '', t).replace('‏', '').replace('\r', '')
+    t = re.sub(r'<[^>]+>', '', t).replace('\u200f', '').replace('\r', '')
     t = '\n'.join(' '.join(l.split()) for l in t.split('\n'))
-    return re.sub(r'\n{2,}', '\n', t).strip()
+    t = re.sub(r'\n{2,}', '\n', t).strip()
+    if FX:
+        t = FX.text(t)
+    return t
 
 
 def main():
+    global FX
     nb, sb = sys.argv[1], sys.argv[2]
+    FX = Fixer(reference_texts())
     L = lambda p: json.load(open(p, encoding='utf-8'))
     kh, ku, hk = (L(os.path.join(nb, f)) for f in ('nahj_khutab.json', 'nahj_kutub.json', 'nahj_hikam.json'))
     for arr, n in ((kh, 241), (ku, 79), (hk, 470)):
@@ -47,6 +62,9 @@ def main():
     open(os.path.join(OUT, 'b_sajj.js'), 'w', encoding='utf-8').write(hdr + 'BK.sajj=' + J(sajj) + ';BK.huq=' + J(huq) + ';\n')
     for f in ('b_nahj.js', 'b_sajj.js'):
         print(f, os.path.getsize(os.path.join(OUT, f)))
+    print(FX.report())
+    if FX.manual:
+        print('NEEDS MANUAL REVIEW:', ' '.join(FX.manual))
 
 
 if __name__ == '__main__':

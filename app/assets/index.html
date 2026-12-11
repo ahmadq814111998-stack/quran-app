@@ -1833,7 +1833,7 @@ R.dmem=function(a){
   var el=$('#v-dmem'),x=+a[0]||0,p=+a[1]||0,lab='';try{lab=a[2]?decodeURIComponent(a[2]):''}catch(z){}
   if(!(DM.key===x+'/'+p&&DM.segs.length))el.innerHTML='<div class="empty">جاري التحميل…</div>';
   needMaf().then(function(){if(!$('#v-dmem').classList.contains('on'))return;var key=x+'/'+p;
-    if(DM.key!==key){if(DM.on)dmStop();DM.key=key;DM.x=x;DM.p=p;DM.segs=dmSegs(x,p);DM.h=dmHash(DM.segs);var e0=S.dmem[key];DM.n=lab||(e0&&e0.n)||(MAF.x[x]?MAF.x[x][1]:'');DM.i=e0&&e0.h===DM.h?Math.min(e0.i||0,DM.segs.length-1):0;DM.chain=false;DM.mode='r';dmBuild()}
+    if(DM.key!==key){if(DM.on)dmStop();DM.key=key;DM.x=x;DM.p=p;DM.segs=dmSegs(x,p);DM.h=dmHash(DM.segs);var e0=S.dmem[key];if(e0&&e0.h!==DM.h&&e0.N===DM.segs.length){e0.h=DM.h;save()}/* spelling fixes keep the same segments → keep progress */DM.n=lab||(e0&&e0.n)||(MAF.x[x]?MAF.x[x][1]:'');DM.i=e0&&e0.h===DM.h?Math.min(e0.i||0,DM.segs.length-1):0;DM.chain=false;DM.mode='r';dmBuild()}
     $('#htitle').textContent='🧠 '+(DM.n.length>24?DM.n.slice(0,24)+'…':DM.n);dmRender()}).catch(function(){el.innerHTML='<div class="empty">تعذّر التحميل</div>'})};
 function dmRender(){var el=$('#v-dmem'),N=DM.segs.length;if(!N){el.innerHTML='<div class="empty">ما فيه نص دعاء هني للحفظ.</div>';return}
   var e=S.dmem[DM.key],stale=e&&e.h!==DM.h,mem=e&&!stale?Object.keys(e.m).length:0,due=e&&!stale?dmDue(e):[],m=e&&!stale?e.m[DM.i]:null,isDue=m&&m.at<=dmDay();
@@ -2425,7 +2425,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=70,APP_VN='2.59',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=71,APP_VN='2.60',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

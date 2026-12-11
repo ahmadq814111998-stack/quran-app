@@ -224,3 +224,7 @@ for i in range(1, 114):
 js = json.dumps(QS, ensure_ascii=False, separators=(',', ':'))
 open(OUT + 'qsearch.js', 'w').write('window.QS=' + js + ';')
 print('qsearch.js', len(js.encode()) // 1024, 'KB', QS[1][0], QS[0][0])
+
+# 2.60: orthography clean-up of the Mafatih text (dropped hamzas, legacy lam-alif hamza, stray harakat)
+import tools_fixmaf
+tools_fixmaf.run()

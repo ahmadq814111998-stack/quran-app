@@ -102,7 +102,7 @@ async def main():
         await E("zadTest.S.dmem[zadTest.DM.key].m[0].at=0"); await pg.click('[data-dms="0"]'); await pg.wait_for_timeout(200)
         await pg.click('[data-dmg=easy]'); ok(await E("zadTest.S.dmem[zadTest.DM.key].m[0].lv")==2,'review easy → lv2')
         # stale hash
-        await E("zadTest.S.dmem[zadTest.DM.key].h='zz';zadTest.DM.key='';location.hash='duas'"); await pg.wait_for_timeout(300); await E("location.hash='dmem/%d/%d/x'"%(x,pp)); await pg.wait_for_timeout(600)
+        await E("zadTest.S.dmem[zadTest.DM.key].h='zz';zadTest.S.dmem[zadTest.DM.key].N=999;zadTest.DM.key='';location.hash='duas'"); await pg.wait_for_timeout(300); await E("location.hash='dmem/%d/%d/x'"%(x,pp)); await pg.wait_for_timeout(600)
         ok(await pg.locator('#dmReset').count()==1,'text changed banner')
         # old user blob without new keys
         await E("localStorage.setItem('zad.v1',JSON.stringify({city:zadTest.S.city}))"); await pg.reload(); await pg.wait_for_timeout(800)
