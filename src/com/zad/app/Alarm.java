@@ -26,6 +26,7 @@ public class Alarm extends BroadcastReceiver {
 
     /** ZadApp.setReminders: keep «last» monotonic so items already fired (alarm fires everything up to now+60 s) never fire twice */
     public static void setRem(Context c, String json) {
+        Vol.recover(c);   // every app open: heal an alarm volume left raised by a killed adhan
         try {
             SharedPreferences sp = p(c);
             // «last» = now (as before: heals a wrong-clock «last» on every app open); double firing is prevented by the «fired» list

@@ -430,3 +430,22 @@
     invoke-static {v0, p1}, Lcom/zad/app/Diag;->probe(Landroid/content/Context;Ljava/lang/String;)V
     return-void
 .end method
+
+.method public volInfo()Ljava/lang/String;
+    .registers 2
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0}, Lcom/zad/app/Vol;->info(Landroid/content/Context;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public volSet(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Vol;->set(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method

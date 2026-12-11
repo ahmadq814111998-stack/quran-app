@@ -25,16 +25,19 @@ import android.os.SystemClock;
 public class AdhanService extends Service implements AudioManager.OnAudioFocusChangeListener {
     static volatile AdhanService inst;
     MediaPlayer mp;
+    android.media.audiofx.LoudnessEnhancer le;   // «قوة الصوت» gain (Vol)
+    volatile int savedAlarm = -1, raisedTo = -1;   // read by Vol.recover on the bridge thread
+    volatile boolean ownRaise;                      // ignore the one VOLUME_CHANGED our raiseAlarm() causes
     AudioManager am;
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable cap = new Runnable() { public void run() { stopAll(); } };
     String pk = "", dk = "";
     boolean fade;
     float vol = 1f;
-    /** Gradual volume: starts at 15% and rises to full over ~25 s. */
+    /** Gradual volume: starts at 40% and rises to full over ~9 s. */
     final Runnable ramp = new Runnable() { public void run() {
         if (mp == null) return;
-        vol = Math.min(1f, vol + 0.05f);
+        vol = Math.min(1f, vol + 0.1f);
         try { mp.setVolume(vol, vol); } catch (Throwable ignored) {}
         if (vol < 1f) h.postDelayed(this, 1500);
     } };
@@ -75,6 +78,7 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         // post a fresh notification so the full-screen intent fires again (an update with onlyAlertOnce doesn't)
         try { stopForeground(true); ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(4343); } catch (Throwable ignored) {}
         foreground(build(title, text, go));
+        raiseAlarm();
         play(Adhan.soundUri(this, fajr));
         if (keys) armKeys();
         return START_NOT_STICKY;
@@ -82,11 +86,13 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
 
     void play(Uri u) {
         try {
+            Vol.release(le); le = null;
             if (mp != null) mp.release();
             mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
             mp.setDataSource(this, u);
+            le = Vol.attach(this, mp);
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { public void onCompletion(MediaPlayer m) { stopAll(); } });
             mp.setOnErrorListener(new MediaPlayer.OnErrorListener() { public boolean onError(MediaPlayer m, int a, int b) { fallback(); return true; } });
             final MediaPlayer me = mp;
@@ -99,7 +105,7 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
                 try {
                     am = (AudioManager) getSystemService(AUDIO_SERVICE);
                     am.requestAudioFocus(AdhanService.this, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
-                    if (fade && !fellBack) { vol = 0.15f; m.setVolume(vol, vol); }
+                    if (fade && !fellBack) { vol = 0.4f; m.setVolume(vol, vol); }
                     m.start();
                     if (fade && !fellBack) h.postDelayed(ramp, 1500);
                     h.postDelayed(cap, 6 * 60000L);
@@ -110,6 +116,32 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         } catch (Throwable t) { fallback(); }
     }
     volatile boolean started;
+
+    /** «الأذان على أعلى صوت»: alarm stream to max for the adhan; restoreAlarm() puts the user's level back. */
+    void raiseAlarm() {
+        if (savedAlarm < 0) Vol.recover(this);           // a previous process died with the alarm raised
+        if (savedAlarm >= 0 || !Vol.amax(this)) return;   // a 2nd adhan keeps the first saved level
+        try {
+            AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int cur = a.getStreamVolume(AudioManager.STREAM_ALARM), mx = a.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            int to = mx > 1 ? mx - 1 : mx;   // one step below max so volume-up still changes it (= stops the adhan)
+            if (cur >= to) return;
+            savedAlarm = cur; raisedTo = to; ownRaise = true;
+            Vol.p(this).edit().putInt("aSave", cur).putInt("aTo", to).apply();   // survives a killed process (Vol.recover)
+            a.setStreamVolume(AudioManager.STREAM_ALARM, to, 0);
+        } catch (Throwable t) { savedAlarm = -1; raisedTo = -1; ownRaise = false; try { Vol.p(this).edit().remove("aSave").remove("aTo").apply(); } catch (Throwable ignored) {} }
+    }
+
+    void restoreAlarm() {
+        if (savedAlarm < 0) return;
+        try {
+            AudioManager a = (AudioManager) getSystemService(AUDIO_SERVICE);
+            // only if still at our level (±1: a volume key press that stopped the adhan moves it one step)
+            if (Math.abs(a.getStreamVolume(AudioManager.STREAM_ALARM) - raisedTo) <= 1) a.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarm, 0);
+        } catch (Throwable ignored) {}
+        savedAlarm = -1; raisedTo = -1;
+        try { Vol.p(this).edit().remove("aSave").remove("aTo").apply(); } catch (Throwable ignored) {}
+    }
 
     boolean fellBack;
     void fallback() {
@@ -186,7 +218,9 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
                 if ("android.media.VOLUME_CHANGED_ACTION".equals(a)) {
                     int st = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
                     int v = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1), pv = i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1);
-                    if (st >= 2 && st <= 5 && v != pv && SystemClock.elapsedRealtime() - t0 > 700) stopAll();
+                    long dt = SystemClock.elapsedRealtime() - t0;
+                    if (ownRaise && st == AudioManager.STREAM_ALARM && v == raisedTo) { ownRaise = false; return; }   // our own raiseAlarm()
+                    if (st >= 2 && st <= 5 && v != pv && dt > 700) stopAll();
                 }
             }
         };
@@ -211,8 +245,10 @@ public class AdhanService extends Service implements AudioManager.OnAudioFocusCh
         disarmKeys();
         AdhanActivity.close();
         h.removeCallbacksAndMessages(null);
+        Vol.release(le); le = null;
         try { if (mp != null) mp.release(); } catch (Throwable ignored) {}
         mp = null;
+        restoreAlarm();
         try { if (am != null) am.abandonAudioFocus(this); } catch (Throwable ignored) {}
         // leave the notification (without sound) so the user still sees the prayer time
         try {

@@ -40,6 +40,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     String single = null, title1 = "";
     long sleepAt = 0;
     MediaPlayer mp;
+    android.media.audiofx.LoudnessEnhancer le;   // «قوة الصوت» gain (Vol)
     MediaSession ms;
     AudioManager am;
     final Handler h = new Handler(Looper.getMainLooper());
@@ -162,6 +163,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
                 mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
                 mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
                 mp.setOnCompletionListener(this); mp.setOnPreparedListener(this); mp.setOnErrorListener(this);
+                Vol.release(le); le = Vol.attach(this, mp);   // reset() keeps the session, so one enhancer per player
             } else mp.reset();
             prepared = false;
             if (single != null && (single.startsWith("content:") || single.startsWith("file:"))) mp.setDataSource(this, android.net.Uri.parse(single));
@@ -250,6 +252,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
 
     void stopAll() {
         h.removeCallbacksAndMessages(null);
+        Vol.release(le); le = null;
         try { if (mp != null) { mp.release(); } } catch (Exception ignored) {}
         mp = null;
         try { if (am != null) am.abandonAudioFocus(this); } catch (Exception ignored) {}
