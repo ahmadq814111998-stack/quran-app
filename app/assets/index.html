@@ -2144,7 +2144,7 @@ R.qibla=function(){
   var q=qiblaDir(S.city.lat,S.city.lng);
   $('#v-qibla').innerHTML='<div class="card" style="text-align:center"><div style="font-size:40px;font-weight:700;color:var(--g2)">'+ar(q.toFixed(1))+'°</div><div class="mu">من الشمال باتجاه عقارب الساعة · '+esc(S.city.n)+' · '+ar(distKm(S.city.lat,S.city.lng))+' كم عن مكة</div>'+
   '<div class="dial"><div class="rose" id="rose"><b style="top:6px">ش</b><b style="bottom:6px">ج</b><b style="top:50%;right:8px;left:auto;transform:translateY(-50%)">شر</b><b style="top:50%;left:14px;transform:translateY(-50%)">غ</b></div><div class="needle" id="needle"></div></div>'+
-  '<div class="qok" id="qok"></div><div class="mu" id="qcal" style="font-weight:700;color:#c62828;min-height:4px"></div><div class="mu" id="qhint">حط الجوال مسطّح على يدك وبعيد عن المعادن والمغناطيس (الكفر المغناطيسي يخرب البوصلة).</div></div>'+
+  '<div class="qok" id="qok"></div><div class="mu" id="qmode" style="min-height:4px"></div><div class="mu" id="qcal" style="font-weight:700;color:#c62828;min-height:4px"></div><div class="mu" id="qhint">امسك الجوال مسطّح أو واقف، وابعد عن الحديد والمغناطيس (الكفر المغناطيسي والسماعات تخرب البوصلة). إذا الاتجاه غلط: حرّك الجوال على شكل رقم ٨.</div></div>'+
   '<div class="card"><div class="sw"><span>📍 '+esc(S.city.n)+'<div class="mu" id="locSt">'+(S.city.gps||S.city.net?((S.city.net?'موقع تقريبي من الشبكة':'من الـGPS')+(S.city.acc?' — الدقة ±'+ar(Math.round(S.city.acc))+' م':'')+(S.city.t?' · '+agoStr(S.city.t):'')):'مدينة من القائمة — للدقة حدّث موقعك')+'</div></span></div><button class="btn" style="width:100%;margin-top:8px" id="qLoc">📍 حدّث موقعي بدقة (GPS)</button></div>';
   $('#qLoc').onclick=locate;
   if((S.city.gps||S.city.net)&&(!S.city.t||Date.now()-S.city.t>6*3600e3)&&NATIVE&&NATIVE.locFresh&&!R.qibla.auto){R.qibla.auto=1;setTimeout(locate,300)}
@@ -2153,9 +2153,16 @@ R.qibla=function(){
 var compH=null;
 function agoStr(t){var m=Math.round((Date.now()-t)/60000);return m<2?'الحين':m<60?'قبل '+ar(m)+' د':m<1440?'قبل '+ar(Math.round(m/60))+' ساعة':'قبل '+ar(Math.round(m/1440))+' يوم'}
 function startCompass(q){stopCompass();compOn=true;var got=false;
-  var rot=function(hd){var r=$('#rose'),n=$('#needle');if(!r)return;r.style.transform='rotate('+(-hd)+'deg)';n.style.transform='rotate('+(q-hd)+'deg)';var diff=Math.abs(((q-hd)+540)%360-180);$('#qok').textContent=diff<5?'✅ أنت باتجاه القبلة':''};
+  /* 2.64: angles are unwrapped so the dial never spins the long way round when the heading crosses north */
+  var uR=null,uN=null,wasOk=false;
+  var unwrap=function(prev,a){if(prev==null)return a;var d=((a-prev)%360+540)%360-180;return prev+d};
+  var rot=function(hd,mode){var r=$('#rose'),n=$('#needle');if(!r)return;uR=unwrap(uR,-hd);uN=unwrap(uN,q-hd);r.style.transform='rotate('+uR+'deg)';n.style.transform='rotate('+uN+'deg)';
+    var d=((q-hd)+540)%360-180,ad=Math.abs(d),ok=ad<4,o=$('#qok');
+    if(o)o.innerHTML=ok?'✅ أنت باتجاه القبلة':(got?'<span class="mu">لف '+(d>0?'يمين ↻':'يسار ↺')+' '+ar(Math.round(ad))+'°</span>':'');
+    if(ok&&!wasOk){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}wasOk=ok;
+    var hm=$('#qmode');if(hm&&mode!=null)hm.textContent=mode?'📱 الجوال واقف: الاتجاه هو اللي تطالعه الكاميرا الخلفية':'📱 الجوال مسطّح: الاتجاه هو رأس الجوال'};
   compH=function(e){var hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))hd=360-e.alpha;if(hd==null)return;got=true;var so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;rot(fix(hd+so,360))};
-  if(NATIVE&&NATIVE.compass){window.onHead=function(h,a){if(!compOn)return;if(h<0){window.onHead=null;window.addEventListener('deviceorientationabsolute',compH);window.addEventListener('deviceorientation',compH);return}got=true;rot(h);var c=$('#qcal');if(c)c.textContent=a<2?'⚠️ البوصلة تبي معايرة: حرّك الجوال بالهوا على شكل رقم ٨ كم مرة':''};try{NATIVE.compass(true,S.city.lat,S.city.lng)}catch(e){}}
+  if(NATIVE&&NATIVE.compass){window.onHead=function(h,a,m){if(!compOn)return;if(h<0){window.onHead=null;window.addEventListener('deviceorientationabsolute',compH);window.addEventListener('deviceorientation',compH);return}got=true;rot(h,m);var c=$('#qcal');if(c)c.textContent=a<2?'⚠️ البوصلة تبي معايرة: حرّك الجوال بالهوا على شكل رقم ٨ كم مرة':''};try{NATIVE.compass(true,S.city.lat,S.city.lng)}catch(e){}}
   else{window.addEventListener('deviceorientationabsolute',compH);window.addEventListener('deviceorientation',compH)}
   rot(0);
   setTimeout(function(){if(compOn&&!got&&$('#qhint'))$('#qhint').textContent='ما قدرنا نقرأ البوصلة في هذا الجهاز. استخدم الزاوية فوق: '+ar(q.toFixed(0))+'° من الشمال.'},3000)}
@@ -2426,7 +2433,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=74,APP_VN='2.63',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=75,APP_VN='2.64',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

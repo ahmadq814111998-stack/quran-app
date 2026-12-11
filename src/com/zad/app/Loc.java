@@ -81,11 +81,28 @@ public class Loc {
     }
 
     // ---------- compass ----------
+    // 2.64: heading works however the phone is held: flat → direction of the phone's top edge; upright → direction the
+    // back camera faces. Falls back to accelerometer + magnetometer when there is no rotation-vector sensor.
+    // onHead(deg, accuracy 0-3, mode 0 flat / 1 upright)
     static SensorEventListener sl;
     static float decl = 0;
     static int acc = 3;
     static long lastSent = 0;
     static float smooth = -1;
+    static final float[] grav = new float[3], geo = new float[3];
+    static boolean hasG = false, hasM = false;
+
+    static float headingFrom(float[] R) {
+        // R maps device → world (x east, y north, z up). Device Y (top edge) and -Z (back camera) in world coordinates:
+        float yx = R[1], yy = R[4];
+        float zx = -R[2], zy = -R[5];
+        float hy = (float) Math.sqrt(yx * yx + yy * yy);      // how horizontal the top edge is (1 flat … 0 upright)
+        float hz = (float) Math.sqrt(zx * zx + zy * zy);      // how horizontal the camera axis is (0 flat … 1 upright)
+        // blend the two directions by how horizontal each one is, so there is no jump when tilting
+        float vx = yx * hy + zx * hz, vy = yy * hy + zy * hz;
+        if (vx == 0 && vy == 0) { vx = yx; vy = yy; }
+        return (float) Math.toDegrees(Math.atan2(vx, vy));
+    }
 
     public static void compass(final Context c, final boolean on, final double lat, final double lng) {
         H.post(new Runnable() { public void run() {
@@ -96,27 +113,41 @@ public class Loc {
             Sensor rv = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
             if (rv == null) rv = sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
             final Sensor mag = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
-            if (rv == null) { AudioService.js("window.onHead&&onHead(-1,0)"); return; }
-            smooth = -1;
+            final Sensor accel = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            final boolean useRv = rv != null;
+            if (!useRv && (mag == null || accel == null)) { AudioService.js("window.onHead&&onHead(-1,0,0)"); return; }
+            smooth = -1; hasG = false; hasM = false; acc = 3; java.util.Arrays.fill(grav, 0); java.util.Arrays.fill(geo, 0);
             sl = new SensorEventListener() {
-                final float[] R = new float[9], O = new float[3];
+                final float[] R = new float[9], I = new float[9];
                 public void onSensorChanged(SensorEvent e) {
-                    if (e.sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) return;
-                    SensorManager.getRotationMatrixFromVector(R, e.values);
-                    SensorManager.getOrientation(R, O);
-                    float az = (float) Math.toDegrees(O[0]) + decl; // true north
+                    int t = e.sensor.getType();
+                    if (useRv) {
+                        if (t == Sensor.TYPE_MAGNETIC_FIELD || t == Sensor.TYPE_ACCELEROMETER) return;
+                        SensorManager.getRotationMatrixFromVector(R, e.values);
+                    } else {
+                        if (t == Sensor.TYPE_ACCELEROMETER) { lowPass(e.values, grav); hasG = true; }
+                        else if (t == Sensor.TYPE_MAGNETIC_FIELD) { lowPass(e.values, geo); hasM = true; }
+                        if (!hasG || !hasM || !SensorManager.getRotationMatrix(R, I, grav, geo)) return;
+                    }
+                    float az = headingFrom(R) + decl; // true north
                     az = (az % 360 + 360) % 360;
                     if (smooth < 0) smooth = az;
-                    else { float d = ((az - smooth + 540) % 360) - 180; smooth = (smooth + d * 0.25f + 360) % 360; }
+                    else { float d = ((az - smooth + 540) % 360) - 180; smooth = (smooth + d * 0.2f + 360) % 360; }
                     long now = System.currentTimeMillis();
                     if (now - lastSent < 60) return;
                     lastSent = now;
-                    AudioService.js("window.onHead&&onHead(" + Math.round(smooth * 10) / 10f + "," + acc + ")");
+                    int mode = Math.abs(R[8]) < 0.5f ? 1 : 0;      // world-up vs device Z: < 0.5 → phone held upright
+                    AudioService.js("window.onHead&&onHead(" + Math.round(smooth * 10) / 10f + "," + acc + "," + mode + ")");
+                }
+                void lowPass(float[] in, float[] out) {
+                    if (out[0] == 0 && out[1] == 0 && out[2] == 0) { System.arraycopy(in, 0, out, 0, 3); return; }
+                    for (int i = 0; i < 3; i++) out[i] = out[i] + 0.15f * (in[i] - out[i]);
                 }
                 public void onAccuracyChanged(Sensor s, int a) { if (s.getType() == Sensor.TYPE_MAGNETIC_FIELD) acc = a; }
             };
-            sm.registerListener(sl, rv, SensorManager.SENSOR_DELAY_GAME);
-            if (mag != null) sm.registerListener(sl, mag, SensorManager.SENSOR_DELAY_UI);
+            if (useRv) sm.registerListener(sl, rv, SensorManager.SENSOR_DELAY_GAME);
+            else if (accel != null) sm.registerListener(sl, accel, SensorManager.SENSOR_DELAY_GAME);
+            if (mag != null) sm.registerListener(sl, mag, useRv ? SensorManager.SENSOR_DELAY_UI : SensorManager.SENSOR_DELAY_GAME);
         } });
     }
 }
