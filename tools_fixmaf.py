@@ -110,6 +110,21 @@ def run():
             fixed = re.sub('(^|\\s)(و?)لا[\u064E]?ن([\u064E]?\u0651|\u0651\u064E)', lambda m: m.group(1) + m.group(2) + 'لِأَنَّ' if HR.search(m.group(0)) else m.group(1) + m.group(2) + 'لأنّ', fixed)
             out.append(('*' if star else '') + fixed)
         x[3] = out
+    # 2.63: reviewed word-by-word proofreading fixes (tools_fixmaf_words.tsv): split words joined, then single-token fixes
+    from tools_fixar import loose
+    W = [l.rstrip('\n').split('\t') for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools_fixmaf_words.tsv'), encoding='utf-8') if not l.startswith('#')]
+    B = '\u0621-\u064A\u064B-\u0652\u0670'
+    rx = [(re.compile(loose(o).pattern if k == 'phrase' else '(?<![' + B + '])' + loose(o).pattern + '(?![' + B + '])'), n, o) for k, o, n in W]
+    hits = collections.Counter()
+    for x in M['x']:
+        new = []
+        for t in x[3]:
+            for r, n, o in rx:
+                t, c = r.subn(n, t); hits[o] += c
+            new.append(t)
+        x[3] = new
+    miss = [o for k, o, n in W if not hits[o]]
+    print('proofreading fixes applied:', sum(hits.values()), 'not found:', len(miss), ' '.join(miss[:20]))
     open(p, 'w', encoding='utf-8').write('window.MAF=' + json.dumps(M, ensure_ascii=False, separators=(',', ':')) + ';')
     print(F.report()); print('NEEDS MANUAL REVIEW:', ' '.join(F.manual))
 if __name__ == '__main__':
