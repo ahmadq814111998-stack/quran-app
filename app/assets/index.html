@@ -177,6 +177,9 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
 .g14Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 4px}.g14N{padding:10px 6px;border:1px solid var(--ln);border-radius:12px;background:var(--card);font-size:15px;color:inherit;min-height:46px}
 .g14M{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 4px 8px}.g14M>div{display:flex;flex-direction:column;gap:8px}.g14C{padding:10px 6px;border:1px solid var(--ln);border-radius:12px;background:var(--card);font-size:15px;color:inherit;min-height:56px}.g14C.v{background:rgba(196,154,60,.08)}.g14C.sel{border-color:var(--g);box-shadow:0 0 0 2px var(--g)}
 .g14L summary{cursor:pointer;line-height:1.8}
+.bkT{font-family:Amiri,serif;font-size:24px;font-weight:700;color:var(--g2)}.bkB .grid3 .tile b{display:block;font-size:18px;color:var(--g2)}
+.bkP{font-family:Amiri,serif;font-size:calc(20px*var(--fs));line-height:2.1;text-align:justify;margin:0 0 12px;color:var(--dua)}.bkP.hl{background:rgba(196,154,60,.18);border-radius:8px}
+.bkSub{text-align:center;margin:-6px 0 12px;line-height:1.8}.bkSec{font-weight:700;color:var(--gold);padding:10px 4px 4px}.bkSn{font-family:Amiri,serif;font-size:15px;line-height:1.8}.bkH .bkP{font-size:calc(18px*var(--fs));margin:4px 0 0}
 .mushaf .tr{display:block;direction:ltr;text-align:left;text-align-last:left;font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:calc(14px*var(--fs));line-height:1.6;color:var(--mu);margin:2px 0 10px;cursor:default}
 .trS{direction:ltr;text-align:left;font-family:system-ui,Roboto,sans-serif;font-size:16px;line-height:1.7;margin:6px 0}
 </style>
@@ -206,6 +209,8 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
   <section class="view" id="v-khums"></section>
   <section class="view" id="v-dmem"></section>
   <section class="view" id="v-g14"></section>
+  <section class="view" id="v-lib"></section>
+  <section class="view" id="v-bk"></section>
   <section class="view" id="v-set"></section>
   <section class="view" id="v-notif"></section>
 </main>
@@ -306,7 +311,7 @@ function evOn(h,date){var r=EV.filter(function(e){return e[0]===h.m&&e[1]===h.d}
 function upcoming(n,days){var out=[],d=new Date();d.setHours(12,0,0,0);for(var i=1;i<=days&&out.length<n;i++){var x=new Date(d);x.setDate(x.getDate()+i);var h=hijri(x);evOn(h,x).forEach(function(e){out.push({d:x,h:h,e:e,i:i})})}return out}
 
 /* ========== Router ========== */
-var TITLES={home:'زاد',pray:'مواقيت الصلاة',quran:'القرآن الكريم',surah:'',page:'',duas:'الأدعية والزيارات',text:'',more:'المزيد',qibla:'اتجاه القبلة',cal:'التقويم الهجري',tasbih:'المسبحة',rak:'عدّاد الصلاة',mic:'اختبار المايك',ist:'الاستخارة',khums:'حاسبة الخمس',dmem:'',g14:'لعبة المعصومين',set:'الإعدادات',notif:'الإشعارات'};
+var TITLES={home:'زاد',pray:'مواقيت الصلاة',quran:'القرآن الكريم',surah:'',page:'',duas:'الأدعية والزيارات',text:'',more:'المزيد',qibla:'اتجاه القبلة',cal:'التقويم الهجري',tasbih:'المسبحة',rak:'عدّاد الصلاة',mic:'اختبار المايك',ist:'الاستخارة',khums:'حاسبة الخمس',dmem:'',g14:'لعبة المعصومين',lib:'كتب الأئمة',bk:'',set:'الإعدادات',notif:'الإشعارات'};
 var MAINS=['home','pray','quran','duas','more'];
 function go(h){location.hash=h}
 function route(){
@@ -316,7 +321,7 @@ function route(){
   if(v==='qt'){qTab=h[1]||'list';IH.open=-1;history.replaceState(null,'','#quran');route();return}
   if(!TITLES.hasOwnProperty(v))v='home';
   $$('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});
-  $$('nav button').forEach(function(b){var g=b.dataset.go;b.classList.toggle('on',g===v||(g==='quran'&&(v==='surah'||v==='page'))||(g==='duas'&&(v==='text'||v==='dmem'))||(g==='more'&&['qibla','cal','tasbih','rak','mic','set','notif','ist','khums','g14'].indexOf(v)>=0))});
+  $$('nav button').forEach(function(b){var g=b.dataset.go;b.classList.toggle('on',g===v||(g==='quran'&&(v==='surah'||v==='page'))||(g==='duas'&&(v==='text'||v==='dmem'))||(g==='more'&&['qibla','cal','tasbih','rak','mic','set','notif','ist','khums','g14','lib','bk'].indexOf(v)>=0))});
   $('#back').style.display=MAINS.indexOf(v)<0?'block':'none';
   $('#htitle').innerHTML=v==='home'?'زاد <small>صلاة · دعاء · قرآن</small>':esc(TITLES[v]||'');
   if(v!=='qibla')stopCompass();if(v!=='rak')rkOff();if(v!=='mic'&&MT.on)mtStop();if(v!=='dmem'&&DM.on)dmStop();if(v!=='g14')gStop();if(typeof paintBar==='function')paintBar();if(typeof closeSheet==='function')closeSheet();if(v!=='page'&&typeof RC!=='undefined'&&RC.on)stopRec();
@@ -1678,7 +1683,7 @@ window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.co
 
 /* ========== More ========== */
 R.more=function(){
-  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="rak"><i>🟫</i>عدّاد الركعات</button><button class="tile" data-href="g14"><i>🎮</i>لعبة المعصومين</button>'+shareTile()+'<button class="tile" data-href="ist"><i>🎲</i>الاستخارة</button><button class="tile" data-href="khums"><i>💰</i>حاسبة الخمس</button><button class="tile" data-href="mic"><i>🎙️</i>اختبار المايك</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
+  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="rak"><i>🟫</i>عدّاد الركعات</button><button class="tile" data-href="lib"><i>📚</i>كتب الأئمة</button><button class="tile" data-href="g14"><i>🎮</i>لعبة المعصومين</button>'+shareTile()+'<button class="tile" data-href="ist"><i>🎲</i>الاستخارة</button><button class="tile" data-href="khums"><i>💰</i>حاسبة الخمس</button><button class="tile" data-href="mic"><i>🎙️</i>اختبار المايك</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
   updCard()+'<div class="card" style="margin-top:12px"><h2>عن التطبيق</h2><div class="mu" style="line-height:1.9">زاد — تطبيق ديني شيعي: مواقيت الصلاة على المذهب الجعفري، مفاتيح الجنان كامل (مع الباقيات الصالحات)، القرآن الكريم بالرسم العثماني، القبلة والتقويم الهجري.<br>المصادر: نص القرآن من مشروع تنزيل (Tanzil) · مفاتيح الجنان للشيخ عباس القمي · خط أميري (OFL) · التلاوات تُبث من mp3quran.net · ترجمة المعاني: Ali Quli Qarai و M. M. Pickthall عن Tanzil.net.<br>التاريخ الهجري تقريبي (أم القرى) — عدّله حسب رؤية الهلال من الإعدادات.</div></div>';
 };
 
@@ -2069,6 +2074,65 @@ $('#v-g14').addEventListener('click',function(e){var t=e.target,b;
   if(id==='gWNext'){var W=G.who;W.i++;W.hn=1;W.bad=[];W.done=false;W.won=false;gWho();window.scrollTo(0,0);return}
   if(id==='gQuit'){gStop();G.mode='home';R.g14()}});
 
+/* ========== 📚 مكتبة أهل البيت (2.59): نهج البلاغة، الصحيفة السجادية، رسالة الحقوق ==========
+   routes: #lib (home + search), #bk/<id> (contents), #bk/<id>/<i>[/<q>] (read; q = search words to highlight)
+   ids: nk خطب · nt كتب · nh حكم (list only) · sj الصحيفة · hq الحقوق; state S.bk={last:{r,n},marks:[{r,n,t}]} */
+if(!S.bk||typeof S.bk!=='object')S.bk={};if(!S.bk.marks)S.bk.marks=[];
+var BKS={nk:{f:'nahj',n:'خطب نهج البلاغة',u:'خطبة'},nt:{f:'nahj',n:'كتب ورسائل نهج البلاغة',u:'كتاب'},nh:{f:'nahj',n:'حكم نهج البلاغة',u:'حكمة'},sj:{f:'sajj',n:'الصحيفة السجادية',u:'دعاء'},hq:{f:'sajj',n:'رسالة الحقوق',u:'حق'}};
+function needBK(f){return need('b_'+f+'.js',function(){return window.BK&&(f==='nahj'?BK.nahj:BK.sajj)})}
+/* item i of book id → {t: title, s: subtitle, p: [paragraphs]} */
+function bkItem(id,i){var x;if(id==='nk'||id==='nt'){x=BK.nahj[id==='nk'?'k':'t'][i];return x&&{t:(id==='nk'?'الخطبة ':'الكتاب ')+ar(i+1),s:x[0],p:x[1].split('\n')}}
+  if(id==='nh'){x=BK.nahj.h[i];return x&&{t:'الحكمة '+ar(i+1),s:'',p:[x]}}
+  if(id==='sj'){x=BK.sajj[i];return x&&{t:x[0],s:x[1],p:x[2].split('\n')}}
+  if(id==='hq'){x=BK.huq[i];return x&&{t:x[1],s:x[0],p:x[2].split('\n')}}}
+function bkLen(id){return id==='nk'?BK.nahj.k.length:id==='nt'?BK.nahj.t.length:id==='nh'?BK.nahj.h.length:id==='sj'?BK.sajj.length:BK.huq.length}
+function bkIdx(id){if(!BKS[id].ix){var a=[];for(var i=0;i<bkLen(id);i++){var it=bkItem(id,i);a.push(normAr(it.s+' '+it.p.join(' ')))}BKS[id].ix=a}return BKS[id].ix}
+function bkSnip(text,q){var n=normAr(text),k=n.indexOf(q);if(k<0)return text.slice(0,120);var w=text.split(' '),acc=0,start=0;for(var j=0;j<w.length;j++){acc+=normAr(w[j]).length+1;if(acc>k){start=Math.max(0,j-6);break}}return (start>0?'… ':'')+w.slice(start,start+22).join(' ')+' …'}
+R.lib=function(){var el=$('#v-lib'),m=S.bk.marks,l=S.bk.last;
+  el.innerHTML='<div class="card"><input type="text" id="bkQ" placeholder="🔎 ابحث في الكتب الثلاثة…" value="'+esc(LIB.q||'')+'" autocomplete="off"></div><div id="bkRes"></div>'+
+    (l?'<div class="card li" data-href="'+esc(l.r)+'"><div class="num">📖</div><div class="t">كمّل القراءة<div class="mu">'+esc(l.n)+'</div></div><span class="mu">‹</span></div>':'')+
+    '<div class="card bkB"><div class="bkT">نهج البلاغة</div><div class="mu">خطب أمير المؤمنين علي (ع) ورسائله وحكمه — جمعه الشريف الرضي</div><div class="grid3" style="margin-top:10px"><button class="tile" data-href="bk/nk"><b>'+ar(241)+'</b>خطبة</button><button class="tile" data-href="bk/nt"><b>'+ar(79)+'</b>كتاب ورسالة</button><button class="tile" data-href="bk/nh"><b>'+ar(470)+'</b>حكمة</button></div></div>'+
+    '<div class="card bkB li" data-href="bk/sj"><div class="t"><div class="bkT">الصحيفة السجادية</div><div class="mu">أدعية الإمام زين العابدين (ع) — زبور آل محمد · '+ar(54)+' دعاء وملحقاتها</div></div><span class="mu">‹</span></div>'+
+    '<div class="card bkB li" data-href="bk/hq"><div class="t"><div class="bkT">رسالة الحقوق</div><div class="mu">للإمام زين العابدين (ع) — خمسون حقاً على الإنسان</div></div><span class="mu">‹</span></div>'+
+    (m.length?'<div class="card"><h2>⭐ محفوظاتي</h2>'+m.map(function(b,i){return '<div class="li" data-href="'+esc(b.r)+'"><div class="t">'+esc(b.n)+'</div><button class="small" data-bkdel="'+i+'">✕</button></div>'}).join('')+'</div>':'')+
+    '<div class="mu" style="padding:0 8px 14px">النصوص بالتشكيل. 🎲 تقدر تطلع حكمة عشوائية من صفحة الحكم.</div>';
+  if(LIB.q)bkSearch(LIB.q)};
+var LIB={q:'',t:null};
+function bkSearch(raw){var box=$('#bkRes');if(!box)return;var q=normAr(raw.trim());if(q.length<2){box.innerHTML='';return}box.innerHTML='<div class="empty">جاري البحث…</div>';
+  Promise.all([needBK('nahj'),needBK('sajj')]).then(function(){if(normAr(($('#bkQ')||{}).value||'').trim()!==q)return;var out=[],ws=q.split(' ');
+    ['sj','hq','nk','nt','nh'].forEach(function(id){bkIdx(id).forEach(function(t,i){if(out.length<60&&ws.every(function(w){return t.indexOf(w)>=0})){var it=bkItem(id,i);out.push({id:id,i:i,it:it,sn:bkSnip(it.p.join(' '),ws[0])})}})});
+    box.innerHTML=out.length?'<div class="card"><div class="mu">'+ar(out.length)+(out.length>=60?'+':'')+' نتيجة</div>'+out.map(function(r){return '<div class="li" data-href="bk/'+r.id+'/'+r.i+'/'+encodeURIComponent(q)+'"><div class="t"><b>'+esc(BKS[r.id].f==='nahj'?'نهج البلاغة':BKS[r.id].n)+' · '+esc(r.it.t)+'</b><div class="mu bkSn">'+esc(r.sn)+'</div></div></div>'}).join('')+'</div>':'<div class="empty">ما لقيت شي</div>'}).catch(function(){box.innerHTML='<div class="empty">ما قدرت أحمّل الكتب</div>'})}
+R.bk=function(a){var el=$('#v-bk'),id=a[0],B=BKS[id];if(!B){el.innerHTML='<div class="empty">غير موجود</div>';return}var i=a[1]!=null&&a[1]!==''?+a[1]:-1,q='';try{q=a[2]?decodeURIComponent(a[2]):''}catch(z){}
+  el.innerHTML='<div class="empty">جاري التحميل…</div>';$('#htitle').textContent=B.n;
+  needBK(B.f).then(function(){if(!$('#v-bk').classList.contains('on'))return;var N=bkLen(id);
+    if(i<0||id==='nh'&&!a[1]){return bkList(id,el)}
+    if(i>=N){el.innerHTML='<div class="empty">غير موجود</div>';return}
+    var it=bkItem(id,i),r='bk/'+id+'/'+i,mk=S.bk.marks.some(function(m){return m.r===r}),nm=B.n.replace(/^(خطب|كتب ورسائل|حكم) /,'')+' · '+it.t;
+    $('#htitle').textContent=it.t;
+    el.innerHTML='<div class="rd-bar"><button class="small" data-fs="-1">ـأ</button><button class="small" data-fs="1">أ+</button><span class="sp"></span><button class="small" id="bkMark">'+(mk?'⭐ محفوظ':'☆ حفظ')+'</button><button class="small" id="bkShare">📤</button><button class="small" data-href="bk/'+id+'">الفهرس</button></div>'+
+      '<div class="card"><div class="ttl">'+esc(it.t)+'</div>'+(it.s?'<div class="mu bkSub">'+esc(it.s)+'</div>':'')+
+      it.p.map(function(p,k){return '<p class="bkP" id="bp'+k+'">'+esc(p)+'</p>'}).join('')+'</div>'+
+      '<div class="row" style="gap:8px;margin-bottom:8px"><button class="btn o" data-href="bk/'+id+'/'+(i+1)+'" style="flex:1"'+(i>=N-1?' disabled':'')+'>التالي ←</button><button class="btn o" data-href="bk/'+id+'/'+(i-1)+'" style="flex:1"'+(i<=0?' disabled':'')+'>→ السابق</button></div>'+
+      '<div class="mu" style="text-align:center;padding-bottom:10px">'+(B.f==='nahj'?'نهج البلاغة — جمع الشريف الرضي':'من كلام الإمام زين العابدين (ع)')+'</div>';
+    BK.cur={r:r,n:nm,id:id,i:i,it:it};S.bk.last={r:r,n:nm};save();
+    var hit=null;if(q){var ws=q.split(' ');$$('.bkP',el).forEach(function(p){var n=normAr(p.textContent);if(ws.some(function(w){return n.indexOf(w)>=0})){p.classList.add('hl');if(!hit)hit=p}})}
+    setTimeout(function(){if(hit){hit.scrollIntoView({block:'start'});window.scrollBy(0,-110)}else window.scrollTo(0,0)},50)
+  }).catch(function(){el.innerHTML='<div class="empty">ما قدرت أحمّل الكتاب</div>'})};
+function bkList(id,el){var N=bkLen(id),h='';
+  if(id==='nh'){h='<div class="card"><input type="text" id="bkHq" placeholder="🔎 ابحث في الحكم…" autocomplete="off"><button class="btn o" id="bkRand" style="width:100%;margin-top:8px">🎲 حكمة عشوائية</button><div id="bkRandOut"></div></div><div id="bkHl">'+bkHik('')+'</div>';el.innerHTML=h;return}
+  var last='';h='<div class="card">';for(var i=0;i<N;i++){var it=bkItem(id,i),sec=id==='hq'?it.s:'';if(sec&&sec!==last){h+='<div class="bkSec">'+esc(sec)+'</div>';last=sec}
+    h+='<div class="li" data-href="bk/'+id+'/'+i+'"><div class="num">'+ar(i+1)+'</div><div class="t">'+esc(id==='hq'?it.t:id==='sj'?(i>=54?'ملحق: ':'')+it.s.replace(/^\(?وَ?كَانَ مِنْ دُعَائِهِ\s*\(عليه السلام\)\s*/,'').replace(/[،,:]?\s*فَقَالَ:?\)?$/,'').replace(/\)$/,''):it.s)+'</div><span class="mu">‹</span></div>'}
+  el.innerHTML=h+'</div>'}
+function bkHik(q){var out=[],ws=q?normAr(q).split(' '):[];BK.nahj.h.forEach(function(t,i){if(out.length>=(q?100:470))return;if(!q||ws.every(function(w){return normAr(t).indexOf(w)>=0}))out.push('<div class="card bkH" data-href="bk/nh/'+i+'"><div class="mu">الحكمة '+ar(i+1)+'</div><div class="bkP">'+esc(t)+'</div></div>')});return out.join('')||'<div class="empty">ما لقيت شي</div>'}
+$('#v-lib').addEventListener('input',function(e){if(e.target.id!=='bkQ')return;LIB.q=e.target.value;clearTimeout(LIB.t);LIB.t=setTimeout(function(){bkSearch(LIB.q)},350)});
+$('#v-lib').addEventListener('click',function(e){var d=e.target.closest('[data-bkdel]');if(d){e.stopPropagation();S.bk.marks.splice(+d.dataset.bkdel,1);save();R.lib()}},true);
+$('#v-bk').addEventListener('input',function(e){if(e.target.id!=='bkHq')return;var v=e.target.value;clearTimeout(LIB.t);LIB.t=setTimeout(function(){var b=$('#bkHl');if(b)b.innerHTML=bkHik(v.trim().length>1?v.trim():'')},300)});
+$('#v-bk').addEventListener('click',function(e){var t=e.target,f=t.closest('[data-fs]');if(f){fontStep(+f.dataset.fs);return}
+  if(t.id==='bkRand'){var i=rnd(BK.nahj.h.length);$('#bkRandOut').innerHTML='<div class="card bkH" data-href="bk/nh/'+i+'" style="margin-top:10px"><div class="mu">الحكمة '+ar(i+1)+'</div><div class="bkP">'+esc(BK.nahj.h[i])+'</div></div>';return}
+  var c=window.BK&&window.BK.cur;if(!c)return;
+  if(t.id==='bkMark'){var k=S.bk.marks.findIndex(function(m){return m.r===c.r});if(k>=0){S.bk.marks.splice(k,1);t.textContent='☆ حفظ'}else{S.bk.marks.unshift({r:c.r,n:c.n,t:Date.now()});S.bk.marks=S.bk.marks.slice(0,100);t.textContent='⭐ محفوظ'}save();return}
+  if(t.id==='bkShare'){var txt=c.it.p.join('\n');shareTxt(c.n+'\n\n'+(txt.length>3500?txt.slice(0,3500)+' …':txt)+'\n\n— من تطبيق زاد')}});
+
 /* ========== Qibla ========== */
 var MADANI={};[2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110].forEach(function(n){MADANI[n]=1});
 var KA={lat:21.4225,lng:39.8262};
@@ -2361,7 +2425,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=69,APP_VN='2.58',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=70,APP_VN='2.59',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
@@ -2393,7 +2457,7 @@ route();
 schedule();
 setTimeout(autoUpd,2500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if((v==='home'||v==='pray')&&!$('#sheet'))route();schedule();setTimeout(autoUpd,800)}});
-window.zadTest={M14:M14,GF:GF,gQ:gQ,G:G,IST:IST,istRule:istRule,khCalc:khCalc,numIn:numIn,khIsDay:khIsDay,khNext:khNext,khFmt:khFmt,DM:DM,dmSegs:dmSegs,dmTok:dmTok,schedule:schedule,duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
+window.zadTest={BKS:BKS,bkItem:bkItem,M14:M14,GF:GF,gQ:gQ,G:G,IST:IST,istRule:istRule,khCalc:khCalc,numIn:numIn,khIsDay:khIsDay,khNext:khNext,khFmt:khFmt,DM:DM,dmSegs:dmSegs,dmTok:dmTok,schedule:schedule,duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
 })();
 </script>
 </body>
