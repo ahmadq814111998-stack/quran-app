@@ -168,6 +168,15 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
 .dmChips .chip{min-width:38px;padding:6px 8px}.dmChips .chip.done{border-color:#2e9e5b;color:#2e9e5b}.dmChips .chip.due{border-color:var(--gold);background:rgba(196,154,60,.15)}
 .dmTxt{font-family:Amiri,serif;font-size:calc(21px*var(--fs));line-height:2.2;text-align:justify}.dmTxt .dw.nt{color:var(--mu);font-size:.8em}.dsep{color:var(--gold);margin:0 4px}
 .dmTxt .dw.ok{color:#2e9e5b}.dmTxt .dw.er{color:#c0392b;text-decoration:underline}.dmHide .dw:not(.ok):not(.er):not(.nt):not(.rv){color:transparent;background:rgba(127,127,127,.18);border-radius:6px;cursor:pointer}
+.g14H{background:var(--g);color:#fff;border-radius:18px;padding:18px;margin:0 0 12px;text-align:center}.g14T{font-family:Amiri,serif;font-size:26px;font-weight:700}
+.g14Bar{display:flex;justify-content:space-between;padding:4px 8px;font-weight:700}.g14Tm{height:6px;background:var(--ln);border-radius:4px;margin:4px 8px 10px;overflow:hidden}.g14Tm i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.g14Qt{font-size:19px;font-weight:700;line-height:1.7;margin-bottom:10px}.g14O{display:block;width:100%;text-align:right;padding:12px 14px;margin:8px 0;border:1px solid var(--ln);border-radius:12px;background:var(--card);font-size:17px;color:inherit;min-height:48px}
+.g14O.ok,.g14N.ok,.g14C.ok{background:rgba(46,158,91,.16);border-color:#2e9e5b;color:#2e9e5b;font-weight:700}.g14O.er,.g14N.er,.g14C.er{background:rgba(192,57,43,.12);border-color:#c0392b;color:#c0392b}.g14O.cut{opacity:.3;text-decoration:line-through}
+.g14Ex{margin-top:10px;padding:10px;border-radius:12px;background:rgba(196,154,60,.12);line-height:1.8}.g14Big{font-size:48px;font-weight:700;color:var(--g2)}.g14W{padding:8px 0;border-bottom:1px dashed var(--ln)}
+.g14Hint{padding:8px 0;border-bottom:1px dashed var(--ln);line-height:1.8}.g14Hint b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;font-size:13px;margin-left:6px}
+.g14Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 4px}.g14N{padding:10px 6px;border:1px solid var(--ln);border-radius:12px;background:var(--card);font-size:15px;color:inherit;min-height:46px}
+.g14M{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 4px 8px}.g14M>div{display:flex;flex-direction:column;gap:8px}.g14C{padding:10px 6px;border:1px solid var(--ln);border-radius:12px;background:var(--card);font-size:15px;color:inherit;min-height:56px}.g14C.v{background:rgba(196,154,60,.08)}.g14C.sel{border-color:var(--g);box-shadow:0 0 0 2px var(--g)}
+.g14L summary{cursor:pointer;line-height:1.8}
 .mushaf .tr{display:block;direction:ltr;text-align:left;text-align-last:left;font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:calc(14px*var(--fs));line-height:1.6;color:var(--mu);margin:2px 0 10px;cursor:default}
 .trS{direction:ltr;text-align:left;font-family:system-ui,Roboto,sans-serif;font-size:16px;line-height:1.7;margin:6px 0}
 </style>
@@ -196,6 +205,7 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
   <section class="view" id="v-ist"></section>
   <section class="view" id="v-khums"></section>
   <section class="view" id="v-dmem"></section>
+  <section class="view" id="v-g14"></section>
   <section class="view" id="v-set"></section>
   <section class="view" id="v-notif"></section>
 </main>
@@ -296,7 +306,7 @@ function evOn(h,date){var r=EV.filter(function(e){return e[0]===h.m&&e[1]===h.d}
 function upcoming(n,days){var out=[],d=new Date();d.setHours(12,0,0,0);for(var i=1;i<=days&&out.length<n;i++){var x=new Date(d);x.setDate(x.getDate()+i);var h=hijri(x);evOn(h,x).forEach(function(e){out.push({d:x,h:h,e:e,i:i})})}return out}
 
 /* ========== Router ========== */
-var TITLES={home:'زاد',pray:'مواقيت الصلاة',quran:'القرآن الكريم',surah:'',page:'',duas:'الأدعية والزيارات',text:'',more:'المزيد',qibla:'اتجاه القبلة',cal:'التقويم الهجري',tasbih:'المسبحة',rak:'عدّاد الصلاة',mic:'اختبار المايك',ist:'الاستخارة',khums:'حاسبة الخمس',dmem:'',set:'الإعدادات',notif:'الإشعارات'};
+var TITLES={home:'زاد',pray:'مواقيت الصلاة',quran:'القرآن الكريم',surah:'',page:'',duas:'الأدعية والزيارات',text:'',more:'المزيد',qibla:'اتجاه القبلة',cal:'التقويم الهجري',tasbih:'المسبحة',rak:'عدّاد الصلاة',mic:'اختبار المايك',ist:'الاستخارة',khums:'حاسبة الخمس',dmem:'',g14:'لعبة المعصومين',set:'الإعدادات',notif:'الإشعارات'};
 var MAINS=['home','pray','quran','duas','more'];
 function go(h){location.hash=h}
 function route(){
@@ -306,10 +316,10 @@ function route(){
   if(v==='qt'){qTab=h[1]||'list';IH.open=-1;history.replaceState(null,'','#quran');route();return}
   if(!TITLES.hasOwnProperty(v))v='home';
   $$('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v)});
-  $$('nav button').forEach(function(b){var g=b.dataset.go;b.classList.toggle('on',g===v||(g==='quran'&&(v==='surah'||v==='page'))||(g==='duas'&&(v==='text'||v==='dmem'))||(g==='more'&&['qibla','cal','tasbih','rak','mic','set','notif','ist','khums'].indexOf(v)>=0))});
+  $$('nav button').forEach(function(b){var g=b.dataset.go;b.classList.toggle('on',g===v||(g==='quran'&&(v==='surah'||v==='page'))||(g==='duas'&&(v==='text'||v==='dmem'))||(g==='more'&&['qibla','cal','tasbih','rak','mic','set','notif','ist','khums','g14'].indexOf(v)>=0))});
   $('#back').style.display=MAINS.indexOf(v)<0?'block':'none';
   $('#htitle').innerHTML=v==='home'?'زاد <small>صلاة · دعاء · قرآن</small>':esc(TITLES[v]||'');
-  if(v!=='qibla')stopCompass();if(v!=='rak')rkOff();if(v!=='mic'&&MT.on)mtStop();if(v!=='dmem'&&DM.on)dmStop();if(typeof paintBar==='function')paintBar();if(typeof closeSheet==='function')closeSheet();if(v!=='page'&&typeof RC!=='undefined'&&RC.on)stopRec();
+  if(v!=='qibla')stopCompass();if(v!=='rak')rkOff();if(v!=='mic'&&MT.on)mtStop();if(v!=='dmem'&&DM.on)dmStop();if(v!=='g14')gStop();if(typeof paintBar==='function')paintBar();if(typeof closeSheet==='function')closeSheet();if(v!=='page'&&typeof RC!=='undefined'&&RC.on)stopRec();
   (R[v]||function(){})(h.slice(1));
   if(v!=='text'&&v!=='page')window.scrollTo(0,0);
 }
@@ -1668,7 +1678,7 @@ window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.co
 
 /* ========== More ========== */
 R.more=function(){
-  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="rak"><i>🟫</i>عدّاد الركعات</button>'+shareTile()+'<button class="tile" data-href="ist"><i>🎲</i>الاستخارة</button><button class="tile" data-href="khums"><i>💰</i>حاسبة الخمس</button><button class="tile" data-href="mic"><i>🎙️</i>اختبار المايك</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
+  $('#v-more').innerHTML='<div class="grid"><button class="tile" data-href="qibla"><i>🧭</i>اتجاه القبلة</button><button class="tile" data-href="cal"><i>🗓️</i>التقويم والمناسبات</button><button class="tile" data-href="tasbih"><i>📿</i>المسبحة</button><button class="tile" data-href="rak"><i>🟫</i>عدّاد الركعات</button><button class="tile" data-href="g14"><i>🎮</i>لعبة المعصومين</button>'+shareTile()+'<button class="tile" data-href="ist"><i>🎲</i>الاستخارة</button><button class="tile" data-href="khums"><i>💰</i>حاسبة الخمس</button><button class="tile" data-href="mic"><i>🎙️</i>اختبار المايك</button><button class="tile" data-href="set"><i>⚙️</i>الإعدادات</button><button class="tile" data-href="notif"><i>🔔</i>الإشعارات والأذان</button></div>'+
   updCard()+'<div class="card" style="margin-top:12px"><h2>عن التطبيق</h2><div class="mu" style="line-height:1.9">زاد — تطبيق ديني شيعي: مواقيت الصلاة على المذهب الجعفري، مفاتيح الجنان كامل (مع الباقيات الصالحات)، القرآن الكريم بالرسم العثماني، القبلة والتقويم الهجري.<br>المصادر: نص القرآن من مشروع تنزيل (Tanzil) · مفاتيح الجنان للشيخ عباس القمي · خط أميري (OFL) · التلاوات تُبث من mp3quran.net · ترجمة المعاني: Ali Quli Qarai و M. M. Pickthall عن Tanzil.net.<br>التاريخ الهجري تقريبي (أم القرى) — عدّله حسب رؤية الهلال من الإعدادات.</div></div>';
 };
 
@@ -1898,6 +1908,166 @@ $('#v-dmem').addEventListener('click',function(e){var t=e.target,id=t.id;
 function dmListHtml(){var ks=Object.keys(S.dmem).sort(function(a,b){return (S.dmem[b].t||0)-(S.dmem[a].t||0)});
   if(!ks.length)return '<div class="empty">ما بديت تحفظ دعاء للحين. افتح أي دعاء واضغط «🧠 احفظه».</div>';
   return '<div class="card">'+ks.map(function(k){var e=S.dmem[k],n=Object.keys(e.m).length,d=dmDue(e).length;return '<div class="li" data-href="dmem/'+k+'/'+encodeURIComponent(e.n||'')+'"><div class="num">🧠</div><div class="t">'+esc(e.n||'')+'<div class="mu">حفظت '+ar(n)+' من '+ar(e.N||0)+(d?' · 🔁 '+ar(d)+' للمراجعة اليوم':'')+'</div></div><span class="mu">‹</span></div>'}).join('')+'</div>'}
+
+/* ========== 🎮 لعبة المعصومين الأربعة عشر (2.58) — البيانات على المشهور عند الشيعة، ومطابقة لتقويم زاد (EV) ==========
+   fields: n full name, s short (button), r order label, ku kunya, lq laqab (first = most famous), f father, m mother,
+   b birth [day,month,year AH (negative = before hijra, text in bt)], bp birth place, d death [day,month,year] (null = alive),
+   dp place of death, bu burial, age, im imamate years, by who killed / ordered the poisoning, h hints (hard → easy), x disputed fields */
+var M14=[
+ {n:'النبي محمد بن عبد الله (ص)',s:'النبي محمد (ص)',nn:'النبي محمد (ص)',r:'النبي',ku:'أبو القاسم',lq:['المصطفى','الأمين','خاتم الأنبياء'],f:'عبد الله بن عبد المطلب',m:'آمنة بنت وهب',
+  b:[17,3],bt:'عام الفيل',bp:'مكة المكرمة',d:[28,2,11],dp:'المدينة المنورة',bu:'المسجد النبوي في المدينة',age:63,im:0,by:'',
+  h:['عاش يتيم الأب والأم من صغره','رعاه جده عبد المطلب ثم عمه أبو طالب','بُعث في ٢٧ رجب وعمره ٤٠ سنة','أُسري به من المسجد الحرام إلى المسجد الأقصى','نزل عليه القرآن الكريم'],x:[]},
+ {n:'الإمام علي بن أبي طالب (ع)',s:'الإمام علي (ع)',nn:'الإمام علي (ع)',r:'الإمام الأول',ku:'أبو الحسن',lq:['أمير المؤمنين','المرتضى','حيدر الكرّار'],f:'أبو طالب بن عبد المطلب',m:'فاطمة بنت أسد',
+  b:[13,7],bt:'٣٠ من عام الفيل',bp:'داخل الكعبة المشرفة',d:[21,9,40],dp:'الكوفة',bu:'النجف الأشرف',age:63,im:30,by:'عبد الرحمن بن ملجم',
+  h:['له كتاب «نهج البلاغة» من خطبه ورسائله وكلماته','بات في فراش النبي (ص) ليلة الهجرة','قلع باب خيبر','ضُرب في محراب مسجد الكوفة وهو يصلي الفجر','وُلد داخل الكعبة'],x:[]},
+ {n:'السيدة فاطمة الزهراء (ع)',s:'فاطمة الزهراء (ع)',nn:'السيدة فاطمة (ع)',r:'بنت النبي',ku:'أم أبيها',lq:['الزهراء','البتول','سيدة نساء العالمين'],f:'النبي محمد (ص)',m:'خديجة بنت خويلد',
+  b:[20,6],bt:'السنة ٥ من البعثة',bp:'مكة المكرمة',d:[3,6,11],dp:'المدينة المنورة',bu:'قبرها مخفي في المدينة',age:18,im:0,by:'',
+  h:['خطبت خطبتها المعروفة في المسجد النبوي تطالب بحقها','طالبت بأرض فدك','لها تسبيح معروف بعد كل صلاة: ٣٤ تكبيرة و٣٣ تحميدة و٣٣ تسبيحة','زوجها أمير المؤمنين وأولادها الحسن والحسين وزينب','بنت رسول الله (ص) من خديجة'],x:['d']},
+ {n:'الإمام الحسن بن علي المجتبى (ع)',s:'الإمام الحسن (ع)',nn:'الإمام الحسن (ع)',r:'الإمام الثاني',ku:'أبو محمد',lq:['المجتبى','كريم أهل البيت','السبط الأكبر'],f:'الإمام علي (ع)',m:'فاطمة الزهراء (ع)',
+  b:[15,9,3],bp:'المدينة المنورة',d:[7,2,50],dp:'المدينة المنورة',bu:'البقيع',age:47,im:10,by:'معاوية بن أبي سفيان',
+  h:['سمّته زوجته جعدة بنت الأشعث','مُنع من أن يُدفن عند جده رسول الله (ص)','صالح معاوية حقناً للدماء','وُلد في النصف من شهر رمضان','أول أولاد علي وفاطمة (ع)'],x:['d','age']},
+ {n:'الإمام الحسين بن علي (ع)',s:'الإمام الحسين (ع)',nn:'الإمام الحسين (ع)',r:'الإمام الثالث',ku:'أبو عبد الله',lq:['سيد الشهداء','ثار الله','السبط الثاني'],f:'الإمام علي (ع)',m:'فاطمة الزهراء (ع)',
+  b:[3,8,4],bp:'المدينة المنورة',d:[10,1,61],dp:'كربلاء',bu:'كربلاء',age:57,im:11,by:'يزيد بن معاوية',
+  h:['خرج من المدينة إلى مكة ثم إلى العراق رافضاً بيعة يزيد','حمل أخوه العباس (ع) رايته','زيارته في الأربعين من علامات المؤمن','وُلد في ٣ شعبان','استشهد يوم عاشوراء'],x:['im','age','b']},
+ {n:'الإمام علي بن الحسين السجاد (ع)',s:'الإمام السجاد (ع)',nn:'الإمام علي بن الحسين (ع)',r:'الإمام الرابع',ku:'أبو محمد',lq:['زين العابدين','السجاد','ذو الثفنات'],f:'الإمام الحسين (ع)',m:'شهربانو بنت يزدجرد',
+  b:[5,8,38],bp:'المدينة المنورة',d:[25,1,95],dp:'المدينة المنورة',bu:'البقيع',age:57,im:34,by:'الوليد بن عبد الملك',
+  h:['له «رسالة الحقوق»','أمه بنت آخر ملوك الفرس','حضر كربلاء وكان مريضاً','خطب في الشام بمجلس يزيد','له «الصحيفة السجادية» زبور آل محمد'],x:['b','d','m','ku'],ka:['أبو الحسن']},
+ {n:'الإمام محمد بن علي الباقر (ع)',s:'الإمام الباقر (ع)',nn:'الإمام محمد بن علي بن الحسين (ع)',r:'الإمام الخامس',ku:'أبو جعفر',lq:['الباقر','باقر العلم','الشاكر'],f:'الإمام السجاد (ع)',m:'فاطمة بنت الإمام الحسن (ع)',
+  b:[1,7,57],bp:'المدينة المنورة',d:[7,12,114],dp:'المدينة المنورة',bu:'البقيع',age:57,im:19,by:'هشام بن عبد الملك',
+  h:['أول علوي من علويين: جده لأبيه الحسين وجده لأمه الحسن (ع)','حضر كربلاء وهو طفل صغير','بلّغه جابر بن عبد الله الأنصاري سلام رسول الله (ص)','سمّاه النبي (ص) «باقر العلم» لأنه يبقر العلم بقراً','وُلد في أول رجب'],x:['by']},
+ {n:'الإمام جعفر بن محمد الصادق (ع)',s:'الإمام الصادق (ع)',nn:'الإمام جعفر بن محمد (ع)',r:'الإمام السادس',ku:'أبو عبد الله',lq:['الصادق'],f:'الإمام الباقر (ع)',m:'أم فروة بنت القاسم بن محمد',
+  b:[17,3,83],bp:'المدينة المنورة',d:[25,10,148],dp:'المدينة المنورة',bu:'البقيع',age:65,im:34,by:'أبو جعفر المنصور',
+  h:['روى عنه آلاف الرواة والتلاميذ','عاش نهاية الدولة الأموية وبداية العباسية','من تلامذته جابر بن حيان وهشام بن الحكم','ينتسب إليه المذهب الجعفري','يوافق مولده مولد جده رسول الله (ص) في ١٧ ربيع الأول'],x:[]},
+ {n:'الإمام موسى بن جعفر الكاظم (ع)',s:'الإمام الكاظم (ع)',nn:'الإمام موسى بن جعفر (ع)',r:'الإمام السابع',ku:'أبو الحسن',lq:['الكاظم','باب الحوائج','العبد الصالح'],f:'الإمام الصادق (ع)',m:'حميدة المصفّاة',
+  b:[7,2,128],bp:'الأبواء بين مكة والمدينة',d:[25,7,183],dp:'بغداد (سجن السندي بن شاهك)',bu:'الكاظمية',age:55,im:35,by:'هارون الرشيد',
+  h:['وُلد في الأبواء بين مكة والمدينة','لُقّب بالكاظم لكظمه الغيظ','قضى سنوات طويلة في سجون هارون الرشيد','يُلقّب «باب الحوائج»','مرقده في الكاظمية ببغداد'],x:[]},
+ {n:'الإمام علي بن موسى الرضا (ع)',s:'الإمام الرضا (ع)',nn:'الإمام علي بن موسى (ع)',r:'الإمام الثامن',ku:'أبو الحسن',lq:['الرضا','عالم آل محمد','الضامن'],f:'الإمام الكاظم (ع)',m:'نجمة (تُكتم)',
+  b:[11,11,148],bp:'المدينة المنورة',d:[30,2,203],dp:'طوس',bu:'مشهد',age:55,im:20,by:'المأمون العباسي',
+  h:['روى في نيسابور حديث «سلسلة الذهب»','أُجبر على قبول ولاية العهد','أخته السيدة فاطمة المعصومة المدفونة في قم','يُلقّب «عالم آل محمد»','مرقده في مشهد بإيران'],x:['d']},
+ {n:'الإمام محمد بن علي الجواد (ع)',s:'الإمام الجواد (ع)',nn:'الإمام محمد بن علي بن موسى (ع)',r:'الإمام التاسع',ku:'أبو جعفر',lq:['الجواد','التقي','باب المراد'],f:'الإمام الرضا (ع)',m:'سبيكة (الخيزران)',
+  b:[10,7,195],bp:'المدينة المنورة',d:[30,11,220],dp:'بغداد',bu:'الكاظمية',age:25,im:17,by:'المعتصم العباسي',
+  h:['سمّته زوجته أم الفضل بنت المأمون','ناظر يحيى بن أكثم وهو صغير','أصغر الأئمة عمراً عند الشهادة','صار إماماً وعمره نحو ٨ سنوات','مدفون في الكاظمية بجنب جده الكاظم (ع)'],x:['b','d']},
+ {n:'الإمام علي بن محمد الهادي (ع)',s:'الإمام الهادي (ع)',nn:'الإمام علي بن محمد (ع)',r:'الإمام العاشر',ku:'أبو الحسن',lq:['الهادي','النقي'],f:'الإمام الجواد (ع)',m:'سمانة المغربية',
+  b:[15,12,212],bp:'صَريا قرب المدينة',d:[3,7,254],dp:'سامراء',bu:'سامراء',age:42,im:34,by:'المعتز العباسي',
+  h:['أشخصه المتوكل العباسي من المدينة إلى سامراء','وُلد في منتصف ذي الحجة','تُروى عنه «الزيارة الجامعة الكبيرة»','يُلقّب بالنقي','والد الإمام الحسن العسكري (ع)'],x:['age','by']},
+ {n:'الإمام الحسن بن علي العسكري (ع)',s:'الإمام العسكري (ع)',nn:'الإمام الحسن بن علي بن محمد (ع)',r:'الإمام الحادي عشر',ku:'أبو محمد',lq:['العسكري','الزكي'],f:'الإمام الهادي (ع)',m:'حُديث',
+  b:[8,4,232],bp:'المدينة المنورة',d:[8,3,260],dp:'سامراء',bu:'سامراء',age:28,im:6,by:'المعتمد العباسي',
+  h:['أقصر الأئمة إمامةً: نحو ٦ سنوات','قضى إمامته كلها في سامراء تحت مراقبة العباسيين','من ألقابه «الزكي»','استشهد وعمره ٢٨ سنة','والد الإمام المهدي (عج)'],x:[]},
+ {n:'الإمام محمد بن الحسن المهدي (عج)',s:'الإمام المهدي (عج)',nn:'الإمام محمد بن الحسن (عج)',r:'الإمام الثاني عشر',ku:'أبو القاسم',lq:['المهدي','القائم','صاحب الزمان','الحجة','المنتظر'],f:'الإمام العسكري (ع)',m:'نرجس',
+  b:[15,8,255],bp:'سامراء',d:null,dp:'',bu:'',age:0,im:0,by:'',
+  h:['كان له في الغيبة الصغرى أربعة نوّاب','بدأت إمامته وعمره نحو ٥ سنوات','بدأت غيبته الكبرى سنة ٣٢٩ هـ','يملأ الأرض قسطاً وعدلاً كما مُلئت ظلماً وجوراً','وُلد في النصف من شعبان'],x:[]}
+];
+
+/* ---- game logic (2.58): route #g14, state S.g14={best:{q1,q2,q3,who,match},n} ---- */
+if(!S.g14||typeof S.g14!=='object')S.g14={};if(!S.g14.best)S.g14.best={};
+var GMN=['محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+function gShuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function gDis(e,k){return e.x.indexOf(k)>=0}
+/* places that overlap count as the same answer (Kaaba is in Mecca; Surayya is by Medina) */
+function gSame(k,a,b){if(a===b)return true;if(k!=='bp')return false;var n=function(x){return x.indexOf('الكعبة')>=0?'مكة المكرمة':x.indexOf('قرب المدينة')>=0?'المدينة المنورة':x};return n(a)===n(b)}
+function gDM(v){return ar(v[0])+' '+GMN[v[1]-1]}
+/* each field: label, level, getter (null = not usable for this person), forward question, reverse question */
+var GF={
+ lq:{lv:1,nm:function(e){return e.nn},g:function(e){return e.lq[0]},fw:function(e){return 'ما هو أشهر ألقاب '+e.nn+'؟'},rv:function(v){return 'مَن صاحب لقب «'+v+'»؟'},ex:function(e){return 'من ألقاب '+e.s+': '+e.lq.join('، ')}},
+ bu:{lv:1,g:function(e){return e.bu||null},fw:function(e){return 'أين مرقد '+e.s+'؟'},rv:function(v){return v.indexOf('مخفي')>=0?'مَن قبره مخفي في المدينة؟':'مَن من هؤلاء مدفون في '+v+'؟'},ex:function(e){return 'مرقد '+e.s+': '+e.bu}},
+ r:{lv:1,g:function(e){return e.r.indexOf('الإمام ')===0?e.r:null},rvOnly:1,rv:function(v){return 'مَن هو '+v+'؟'},ex:function(e){return e.s+' هو '+e.r}},
+ f:{lv:1,g:function(e){return e.f},fw:function(e){return 'مَن هو والد '+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء والده '+v+'؟'},ex:function(e){return 'والد '+e.s+': '+e.f}},
+ ku:{lv:2,g:function(e){return gDis(e,'ku')?null:e.ku},fw:function(e){return 'ما كنية '+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء كنيته «'+v+'»؟'},ex:function(e){return 'كنية '+e.s+': '+e.ku}},
+ m:{lv:2,g:function(e){return gDis(e,'m')?null:e.m},fw:function(e){return 'مَن هي أم '+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء أمه '+v+'؟'},ex:function(e){return 'أم '+e.s+': '+e.m}},
+ b:{lv:2,g:function(e){return gDis(e,'b')?null:gDM(e.b)},fw:function(e){return 'متى مولد '+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء وُلد في '+v+'؟'},ex:function(e){return 'وُلد '+e.s+' في '+gDM(e.b)+(e.b[2]?' سنة '+ar(e.b[2])+' هـ':' '+e.bt)+' (على المشهور)'}},
+ d:{lv:2,g:function(e){return !e.d||gDis(e,'d')?null:gDM(e.d)},fw:function(e){return 'متى '+(e.r==='النبي'?'وفاة ':'شهادة ')+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء استشهد أو توفي في '+v+'؟'},ex:function(e){return e.s+': '+gDM(e.d)+' سنة '+ar(e.d[2])+' هـ (على المشهور)'}},
+ bp:{lv:2,g:function(e){return e.bp},fw:function(e){return 'أين وُلد '+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء وُلد في '+v+'؟'},ex:function(e){return 'مولد '+e.s+': '+e.bp}},
+ age:{lv:2,g:function(e){return e.age&&!gDis(e,'age')?ar(e.age)+' سنة':null},fw:function(e){return 'كم كان عمر '+e.s+' عند '+(e.r==='النبي'?'وفاته':'شهادته')+'؟'},rv:function(v){return 'مَن من هؤلاء كان عمره '+v+' عند شهادته أو وفاته؟'},ex:function(e){return 'عمر '+e.s+': '+ar(e.age)+' سنة تقريباً (على المشهور)'}},
+ h:{lv:2,g:function(e){return e.h[rnd(e.h.length)]},rvOnly:1,rv:function(v){return 'مَن المقصود؟ «'+v+'»'},ex:function(e){return 'المقصود: '+e.s}},
+ by:{lv:3,g:function(e){return e.by&&!gDis(e,'by')?e.by:null},fw:function(e){return e.r==='الإمام الأول'?'مَن قاتل '+e.s+'؟':'في عهد مَن ومن أمره استشهد '+e.s+'؟'},rv:function(v){return 'أي معصوم استشهد بسبب '+v+'؟'},ex:function(e){return e.s+': '+e.by}},
+ im:{lv:3,g:function(e){return e.im&&!gDis(e,'im')?ar(e.im)+' سنة':null},fw:function(e){return 'كم سنة كانت مدة إمامة '+e.s+' تقريباً؟'},rv:function(v){return 'مَن من الأئمة كانت مدة إمامته نحو '+v+'؟'},ex:function(e){return 'مدة إمامة '+e.s+': نحو '+ar(e.im)+' سنة'}},
+ dy:{lv:3,g:function(e){return !e.d||gDis(e,'d')?null:'سنة '+ar(e.d[2])+' هـ'},fw:function(e){return 'في أي سنة '+(e.r==='النبي'?'توفي ':'استشهد ')+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء استشهد أو توفي '+v+'؟'},ex:function(e){return e.s+': سنة '+ar(e.d[2])+' هـ'}},
+ by2:{lv:3,g:function(e){return e.b[2]?'سنة '+ar(e.b[2])+' هـ':null},fw:function(e){return 'في أي سنة وُلد '+e.s+'؟'},rv:function(v){return 'مَن من هؤلاء وُلد '+v+'؟'},ex:function(e){return 'مولد '+e.s+': سنة '+ar(e.b[2])+' هـ'+(gDis(e,'b')?' (على قول)':' (على المشهور)')}}
+};
+/* one question: {q, o:[4 strings], a: correct index, ex, k: dedupe key} */
+function gQ(lv,seen){for(var t=0;t<60;t++){var ks=Object.keys(GF).filter(function(k){return GF[k].lv<=lv&&(lv===1||GF[k].lv>=lv-1)}),k=ks[rnd(ks.length)],F=GF[k];
+  var e=M14[rnd(14)],v=F.g(e);if(v==null)continue;var rev=F.rvOnly||rnd(2)===0,key=k+(rev?'r':'f')+M14.indexOf(e);if(seen[key])continue;var o,ans;
+  if(!rev){var pool=[];gShuf(M14).forEach(function(x){if(x===e)return;var w=F.g(x);if(w!=null&&!gSame(k,w,v)&&!pool.some(function(p){return gSame(k,p,w)})&&(k!=='h'))pool.push(w)});if(pool.length<3)continue;o=gShuf([v].concat(pool.slice(0,3)));ans=o.indexOf(v);
+    seen[key]=1;return {q:F.fw(e),o:o,a:ans,ex:F.ex(e),k:key}}
+  var oth=gShuf(M14.filter(function(x){if(x===e)return false;if(k==='h')return x.h.indexOf(v)<0;var dk={dy:'d',by2:'b'}[k]||k;if(gDis(x,dk))return false;if(k==='ku'&&(x.ku===v||(x.ka&&x.ka.indexOf(v)>=0)))return false;var w=F.g(x);return w==null||!gSame(k,w,v)}));if(k==='r')oth=oth.filter(function(x){return x.r.indexOf('الإمام ')===0});if(oth.length<3)continue;
+  var ents=gShuf([e].concat(oth.slice(0,3)));seen[key]=1;return {q:F.rv(v),o:ents.map(function(x){return F.nm?F.nm(x):x.s}),a:ents.indexOf(e),ex:F.ex(e),k:key}}
+  return null}
+var G={mode:'home',lv:1,qs:[],i:0,sc:0,ok:0,st:0,pick:-1,cut:[],cutUsed:false,tm:null,left:20,wrong:[],who:null,match:null};
+function gStop(){if(G.tm){clearInterval(G.tm);G.tm=null}}
+function gBest(k,v){var b=S.g14.best[k]||0;if(v>b){S.g14.best[k]=v;S.g14.n=(S.g14.n||0)+1;save();return true}S.g14.n=(S.g14.n||0)+1;save();return false}
+R.g14=function(){var el=$('#v-g14');gStop();
+  if(G.mode==='home'){var b=S.g14.best;
+    el.innerHTML='<div class="g14H"><div class="g14T">لعبة المعصومين الأربعة عشر</div><div class="mu" style="color:#d7e6de">تعرّف على النبي وأهل بيته (ع) وأنت تلعب</div></div>'+
+      '<div class="card"><h2>❓ مسابقة أسئلة</h2><div class="mu">١٠ أسئلة، لكل سؤال ٢٠ ثانية — كل ما جاوبت أسرع زادت نقاطك.</div><div class="chips" style="margin:10px 0">'+[[1,'سهل'],[2,'متوسط'],[3,'صعب']].map(function(l){return '<button class="chip'+(G.lv===l[0]?' on':'')+'" data-glv="'+l[0]+'">'+l[1]+(b['q'+l[0]]?' · '+ar(b['q'+l[0]]):'')+'</button>'}).join('')+'</div><button class="btn" data-gm="quiz" style="width:100%">ابدأ المسابقة</button></div>'+
+      '<div class="card"><h2>🕵️ مَن هو؟</h2><div class="mu">تطلع لك تلميحات وحدة وحدة، وتخمّن مَن المعصوم. كل ما خمّنت بتلميحات أقل كسبت أكثر.'+(b.who?' — أفضل نتيجة: '+ar(b.who):'')+'</div><button class="btn" data-gm="who" style="width:100%;margin-top:10px">العب</button></div>'+
+      '<div class="card"><h2>🧩 طابق البطاقات</h2><div class="mu">وصّل كل معصوم بلقبه أو مرقده أو أمه أو يوم مولده.'+(b.match?' — أفضل نتيجة: '+ar(b.match):'')+'</div><div class="chips" style="margin:10px 0">'+GMC.map(function(c,i){return '<button class="chip" data-gmc="'+i+'">'+c[1]+'</button>'}).join('')+'</div></div>'+
+      '<div class="card"><h2>📇 تعرّف عليهم</h2><div class="mu">بطاقة لكل معصوم: الكنية والألقاب والوالدين والمولد والشهادة والمرقد.</div><button class="btn o" data-gm="learn" style="width:100%;margin-top:10px">افتح البطاقات</button></div>'+
+      '<div class="mu" style="padding:0 8px 14px;line-height:1.9">المعلومات على المشهور عند علماء الشيعة، والتواريخ بالهجري. اللي فيه خلاف مشهور ما ينسأل عنه.</div>';
+    return}
+  if(G.mode==='quiz')return gQuiz();if(G.mode==='who')return gWho();if(G.mode==='match')return gMatch();if(G.mode==='learn')return gLearn()};
+function gStart(m){G.mode=m;if(m==='quiz'){var seen={};G.qs=[];for(var i=0;i<10;i++){var q=gQ(G.lv,seen);if(q)G.qs.push(q)}G.i=0;G.sc=0;G.ok=0;G.st=0;G.wrong=[];G.cutUsed=false;gNewQ()}
+  if(m==='who'){G.who={order:gShuf(M14).slice(0,5),i:0,sc:0,hn:1,bad:[],done:false,ok:0}}R.g14()}
+function gNewQ(){G.pick=-1;G.cut=[];G.left=20}
+function gQuiz(){var el=$('#v-g14');if(G.i>=G.qs.length)return gQuizEnd();var q=G.qs[G.i],ans=G.pick!==-1;
+  el.innerHTML='<div class="g14Bar"><span>سؤال '+ar(G.i+1)+' من '+ar(G.qs.length)+'</span><span>⭐ '+ar(G.sc)+(G.st>1?' · 🔥 '+ar(G.st):'')+'</span></div><div class="g14Tm"><i id="gTm" style="width:'+(G.left*5)+'%"></i></div>'+
+    '<div class="card g14Q"><div class="g14Qt">'+esc(q.q)+'</div>'+q.o.map(function(o,i){var c='g14O';if(ans){if(i===q.a)c+=' ok';else if(i===G.pick)c+=' er'}if(G.cut.indexOf(i)>=0)c+=' cut';return '<button class="'+c+'" data-go="'+i+'"'+(ans||G.cut.indexOf(i)>=0?' disabled':'')+'>'+esc(o)+'</button>'}).join('')+
+    (ans?'<div class="g14Ex">'+(G.pick===q.a?'✅ ':G.pick===-2?'⏰ خلص الوقت — ':'❌ ')+esc(q.ex)+'</div><button class="btn" id="gNext" style="width:100%;margin-top:10px">'+(G.i<G.qs.length-1?'التالي ←':'النتيجة')+'</button>':
+     '<button class="btn o" id="gCut" style="width:100%;margin-top:10px"'+(G.cutUsed?' disabled':'')+'>✂️ احذف إجابتين'+(G.cutUsed?' (استخدمتها)':' (مرة وحدة)')+'</button>')+'</div>'+
+    '<button class="small" id="gQuit" style="margin:4px 8px">✕ اطلع من اللعبة</button>';
+  if(!ans){G.tm=setInterval(function(){G.left--;var b=$('#gTm');if(b)b.style.width=Math.max(0,G.left*5)+'%';if(G.left<=0){gStop();G.pick=-2;G.st=0;G.wrong.push(q);gQuiz()}},1000)}}
+function gAnswer(i){var q=G.qs[G.i];if(G.pick>=0||G.pick===-2)return;gStop();G.pick=i;if(i===q.a){G.ok++;G.st++;G.sc+=10+Math.ceil(G.left/2)+(G.st>=3?5:0)}else{G.st=0;G.wrong.push(q)}gQuiz()}
+function gQuizEnd(){var el=$('#v-g14'),nb=gBest('q'+G.lv,G.sc),msg=G.ok>=9?'ما شاء الله! 🌟':G.ok>=7?'أحسنت 👏':G.ok>=5?'زين، تقدر أحسن 💪':'راجع البطاقات وارجع جرّب 📇';
+  el.innerHTML='<div class="card" style="text-align:center"><div class="g14Big">'+ar(G.sc)+'</div><div>نقطة · '+ar(G.ok)+' من '+ar(G.qs.length)+' صح</div><div style="font-size:20px;margin:8px 0">'+msg+'</div>'+(nb?'<div class="plan">🏆 أفضل نتيجة جديدة!</div>':'<div class="mu">أفضل نتيجة: '+ar(S.g14.best['q'+G.lv]||0)+'</div>')+
+    '<div class="row" style="gap:8px;margin-top:12px"><button class="btn" data-gm="quiz" style="flex:1">🔄 العب مرة ثانية</button><button class="btn o" data-gm="home" style="flex:1">القائمة</button></div></div>'+
+    (G.wrong.length?'<div class="card"><h2>راجع الأخطاء</h2>'+G.wrong.map(function(q){return '<div class="g14W"><div>'+esc(q.q)+'</div><div class="mu">✅ '+esc(q.o[q.a])+'</div></div>'}).join('')+'</div>':'')}
+/* ---- مَن هو؟ ---- */
+function gWho(){var el=$('#v-g14'),W=G.who;if(W.i>=W.order.length){var nb=gBest('who',W.sc);
+    el.innerHTML='<div class="card" style="text-align:center"><div class="g14Big">'+ar(W.sc)+'</div><div>نقطة · عرفت '+ar(W.ok)+' من '+ar(W.order.length)+'</div>'+(nb?'<div class="plan" style="margin-top:8px">🏆 أفضل نتيجة جديدة!</div>':'<div class="mu">أفضل نتيجة: '+ar(S.g14.best.who||0)+'</div>')+'<div class="row" style="gap:8px;margin-top:12px"><button class="btn" data-gm="who" style="flex:1">🔄 مرة ثانية</button><button class="btn o" data-gm="home" style="flex:1">القائمة</button></div></div>';return}
+  var e=W.order[W.i],pts=Math.max(5,50-(W.hn-1)*10-W.bad.length*5);
+  el.innerHTML='<div class="g14Bar"><span>الجولة '+ar(W.i+1)+' من '+ar(W.order.length)+'</span><span>⭐ '+ar(W.sc)+'</span></div>'+
+    '<div class="card"><h2>🕵️ مَن هو؟</h2>'+e.h.slice(0,W.hn).map(function(h,i){return '<div class="g14Hint"><b>'+ar(i+1)+'</b> '+esc(h)+'</div>'}).join('')+
+    (W.done?'<div class="g14Ex">'+(W.won?'✅ صح! ':'')+'هو '+esc(e.n)+' — '+esc(e.r)+(e.lq.length?' · '+esc(e.lq.slice(0,2).join('، ')):'')+'</div><button class="btn" id="gWNext" style="width:100%;margin-top:10px">'+(W.i<W.order.length-1?'الجولة الجاية ←':'النتيجة')+'</button>':
+     '<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><span class="mu">لو عرفته الحين: '+ar(pts)+' نقطة</span>'+(W.hn<e.h.length?'<button class="small" id="gHint">💡 تلميح ثاني</button>':'')+'</div>')+'</div>'+
+    '<div class="g14Grid">'+M14.map(function(x,i){var bad=W.bad.indexOf(i)>=0,ok=W.done&&x===e;return '<button class="g14N'+(bad?' er':'')+(ok?' ok':'')+'" data-gw="'+i+'"'+(W.done||bad?' disabled':'')+'>'+esc(x.s)+'</button>'}).join('')+'</div>'+
+    '<button class="small" id="gQuit" style="margin:8px">✕ اطلع من اللعبة</button>'}
+function gGuess(i){var W=G.who,e=W.order[W.i];if(W.done)return;if(M14[i]===e){W.sc+=Math.max(5,50-(W.hn-1)*10-W.bad.length*5);W.ok++;W.done=true;W.won=true;W.hn=e.h.length}else{W.bad.push(i);if(W.bad.length>=3){W.done=true;W.won=false;W.hn=e.h.length}}gWho()}
+/* ---- طابق البطاقات ---- */
+var GMC=[['lq','اللقب'],['bu','المرقد'],['m','الأم'],['b','يوم المولد']];
+function gMatchStart(ci){var k=GMC[ci][0],F=GF[k],seen={},pick=[];gShuf(M14).forEach(function(e){var v=F.g(e);if(v==null||seen[v]||pick.length>=6)return;seen[v]=1;pick.push({e:e,v:v})});
+  G.mode='match';G.match={ci:ci,p:pick,L:gShuf(pick.map(function(x,i){return i})),R:gShuf(pick.map(function(x,i){return i})),sel:null,done:[],bad:0,t0:Date.now(),fl:null};R.g14()}
+function gMatch(){var el=$('#v-g14'),M=G.match,fin=M.done.length===M.p.length;
+  if(fin){var secs=Math.round((M.t1-M.t0)/1000),sc=Math.max(10,150-secs-M.bad*10),nb=M.scored?false:gBest('match',sc);if(!M.scored){M.scored=sc;M.nb=nb}
+    el.innerHTML='<div class="card" style="text-align:center"><div class="g14Big">'+ar(M.scored)+'</div><div>نقطة · '+ar(secs)+' ثانية · '+ar(M.bad)+' غلط</div>'+(M.nb?'<div class="plan" style="margin-top:8px">🏆 أفضل نتيجة جديدة!</div>':'')+
+      '<div class="card" style="text-align:right;margin-top:10px">'+M.p.map(function(x){return '<div class="sw"><span>'+esc(x.e.s)+'</span><b>'+esc(x.v)+'</b></div>'}).join('')+'</div>'+
+      '<div class="row" style="gap:8px;margin-top:12px"><button class="btn" data-gmc="'+M.ci+'" style="flex:1">🔄 مرة ثانية</button><button class="btn o" data-gm="home" style="flex:1">القائمة</button></div></div>';return}
+  el.innerHTML='<div class="g14Bar"><span>🧩 '+GMC[M.ci][1]+' — وصّل كل معصوم بـ'+GMC[M.ci][1]+'</span><span>❌ '+ar(M.bad)+'</span></div><div class="g14M"><div>'+
+    M.L.map(function(i){var d=M.done.indexOf(i)>=0,s=M.sel&&M.sel.s==='L'&&M.sel.i===i;return '<button class="g14C'+(d?' ok':'')+(s?' sel':'')+(M.fl&&M.fl.L===i?' er':'')+'" data-gml="'+i+'"'+(d?' disabled':'')+'>'+esc(GF[GMC[M.ci][0]].nm?GF[GMC[M.ci][0]].nm(M.p[i].e):M.p[i].e.s)+'</button>'}).join('')+'</div><div>'+
+    M.R.map(function(i){var d=M.done.indexOf(i)>=0,s=M.sel&&M.sel.s==='R'&&M.sel.i===i;return '<button class="g14C v'+(d?' ok':'')+(s?' sel':'')+(M.fl&&M.fl.R===i?' er':'')+'" data-gmr="'+i+'"'+(d?' disabled':'')+'>'+esc(M.p[i].v)+'</button>'}).join('')+'</div></div>'+
+    '<div class="mu" style="padding:0 8px">اضغط على اسم وبعدين على اللي يناسبه.</div><button class="small" id="gQuit" style="margin:8px">✕ اطلع من اللعبة</button>'}
+function gMTap(side,i){var M=G.match;M.fl=null;if(!M.sel||M.sel.s===side){M.sel={s:side,i:i};gMatch();return}
+  var l=side==='L'?i:M.sel.i,r=side==='R'?i:M.sel.i;M.sel=null;
+  if(l===r||M.p[l].v===M.p[r].v){M.done.push(l);if(M.done.length===M.p.length)M.t1=Date.now();gMatch()}
+  else{M.bad++;M.fl={L:l,R:r};gMatch();setTimeout(function(){if(G.match===M&&M.fl&&M.fl.L===l){M.fl=null;if(G.mode==='match')gMatch()}},700)}}
+/* ---- البطاقات ---- */
+function gLearn(){var el=$('#v-g14');el.innerHTML='<button class="small" data-gm="home" style="margin:4px 8px 8px">→ القائمة</button>'+M14.map(function(e){
+  var rows=[['الكنية',e.ku],['الألقاب',e.lq.join('، ')],['الأب',e.f],['الأم',e.m],['المولد',gDM(e.b)+(e.b[2]?' سنة '+ar(e.b[2])+' هـ':' '+e.bt)+' — '+e.bp+(gDis(e,'b')?' (على المشهور، وفيه أقوال)':'')],
+    e.d?[e.r==='النبي'?'الوفاة':'الشهادة',gDM(e.d)+' سنة '+ar(e.d[2])+' هـ — '+e.dp+(gDis(e,'d')?' (على المشهور، وفيه أقوال)':'')]:['الغيبة','حيّ غائب، بدأت غيبته الكبرى سنة ٣٢٩ هـ'],
+    e.bu?['المرقد',e.bu]:null,e.age?['العمر','نحو '+ar(e.age)+' سنة'+(gDis(e,'age')?' (فيه أقوال)':'')]:null,e.im?['مدة الإمامة','نحو '+ar(e.im)+' سنة']:null,e.by?[e.r==='الإمام الأول'?'قاتله':'استشهد في عهد',e.by]:null].filter(Boolean);
+  return '<details class="card g14L"><summary><b>'+esc(e.n)+'</b><span class="mu"> — '+esc(e.r)+'</span></summary>'+rows.map(function(r){return '<div class="sw"><span>'+r[0]+'</span><span style="max-width:66%;text-align:left">'+esc(r[1])+'</span></div>'}).join('')+'<div class="mu" style="margin-top:6px">'+e.h.map(function(h){return '• '+esc(h)}).join('<br>')+'</div></details>'}).join('')}
+$('#v-g14').addEventListener('click',function(e){var t=e.target,b;
+  if((b=t.closest('[data-glv]'))){G.lv=+b.dataset.glv;R.g14();return}
+  if((b=t.closest('[data-gm]'))){var m=b.dataset.gm;if(m==='home'||m==='learn'){G.mode=m;R.g14()}else gStart(m);window.scrollTo(0,0);return}
+  if((b=t.closest('[data-gmc]'))){gMatchStart(+b.dataset.gmc);window.scrollTo(0,0);return}
+  if((b=t.closest('[data-go]'))&&!b.disabled){gAnswer(+b.dataset.go);return}
+  if((b=t.closest('[data-gw]'))&&!b.disabled){gGuess(+b.dataset.gw);return}
+  if((b=t.closest('[data-gml]'))&&!b.disabled){gMTap('L',+b.dataset.gml);return}
+  if((b=t.closest('[data-gmr]'))&&!b.disabled){gMTap('R',+b.dataset.gmr);return}
+  var id=t.id;
+  if(id==='gNext'){G.i++;gNewQ();gQuiz();window.scrollTo(0,0);return}
+  if(id==='gCut'&&!G.cutUsed){var q=G.qs[G.i];G.cutUsed=true;G.cut=gShuf([0,1,2,3].filter(function(i){return i!==q.a})).slice(0,2);gStop();gQuiz();return}
+  if(id==='gHint'){G.who.hn++;gWho();return}
+  if(id==='gWNext'){var W=G.who;W.i++;W.hn=1;W.bad=[];W.done=false;W.won=false;gWho();window.scrollTo(0,0);return}
+  if(id==='gQuit'){gStop();G.mode='home';R.g14()}});
 
 /* ========== Qibla ========== */
 var MADANI={};[2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110].forEach(function(n){MADANI[n]=1});
@@ -2191,7 +2361,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=68,APP_VN='2.57',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=69,APP_VN='2.58',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
@@ -2223,7 +2393,7 @@ route();
 schedule();
 setTimeout(autoUpd,2500);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if((v==='home'||v==='pray')&&!$('#sheet'))route();schedule();setTimeout(autoUpd,800)}});
-window.zadTest={IST:IST,istRule:istRule,khCalc:khCalc,numIn:numIn,khIsDay:khIsDay,khNext:khNext,khFmt:khFmt,DM:DM,dmSegs:dmSegs,dmTok:dmTok,schedule:schedule,duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
+window.zadTest={M14:M14,GF:GF,gQ:gQ,G:G,IST:IST,istRule:istRule,khCalc:khCalc,numIn:numIn,khIsDay:khIsDay,khNext:khNext,khFmt:khFmt,DM:DM,dmSegs:dmSegs,dmTok:dmTok,schedule:schedule,duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
 })();
 </script>
 </body>
