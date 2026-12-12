@@ -1631,51 +1631,148 @@ window.onDDl=function(st,i,n,dn,tot,f){var el=$('#ddlSt'),bb=$('#ddlBar');
 
 /* ---- v2.53 🩺 on-device self test (Diag.java): permissions, scheduled alarms, recording sources, playback, scheduled adhan → share result ---- */
 var DG={};
-var DGSRC=[['duas','duas.org',function(){return daNet('kumayl_abdulhay.mp3')}],['ia','مكتبة العتبة العلوية',function(){return IA(13343,839)}],
- ['rafed','شبكة رافد',function(){return 'https://static.rafed.net/MP3Files/doaa/adeeye/saghir/doaa-aljoshen-alsaqir.mp3'}],
- ['hoda','إذاعة صوت الهدى',function(){return 'https://sawtalhoda.com/audio/uploaded/files/maktaba_iza3ia/06-monasabat/08-sha3ban/zeyarat/amir-lka3bi.mp3'}],
- ['arch','archive.org',function(){return 'https://archive.org/download/dua_aljawshans/dua_aljawshans.mp4'}],
- ['mq','mp3quran (سور المفاتيح)',function(){return 'https://server8.mp3quran.net/afs/001.mp3'}]];
+// v2.68 full check — sources grouped by feature: a feature is a problem only when ALL its sources fail
+var DGSRC=[['duas','duas.org','dua',function(){return daNet('kumayl_abdulhay.mp3')}],['ia','مكتبة العتبة العلوية','dua',function(){return IA(13343,839)}],
+ ['rafed','شبكة رافد','dua',function(){return 'https://static.rafed.net/MP3Files/doaa/adeeye/saghir/doaa-aljoshen-alsaqir.mp3'}],
+ ['hoda','إذاعة صوت الهدى','dua',function(){return 'https://sawtalhoda.com/audio/uploaded/files/maktaba_iza3ia/06-monasabat/08-sha3ban/zeyarat/amir-lka3bi.mp3'}],
+ ['arch','archive.org','dua',function(){return 'https://archive.org/download/dua_aljawshans/dua_aljawshans.mp4'}],
+ ['qr','everyayah (تلاوة الآيات)','qr',function(){return aUrl(1,1)}],['qm','مرآة everyayah','qr',function(){return 'https://mirrors.quranicaudio.com/everyayah/'+S.q.rec+'/001001.mp3'}],
+ ['mq','mp3quran (سور المفاتيح)','mq',function(){return 'https://server8.mp3quran.net/afs/001.mp3'}],
+ ['adh','مكتبة الأذان — duas.org','adh',function(){return 'https://mp3.duas.org/Misc%20Duas/Azan.mp3'}],
+ ['adg','مكتبة الأذان — GitHub','adh',function(){var x=ADHLIB.filter(function(a){return a[3]&&a[3].indexOf('duas.org')<0})[0];return x?x[3]:''}],
+ ['upd','سيرفر التحديثات','upd',function(){return 'https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/version.json'}]];
+var DGF={dua:'صوت الأدعية والزيارات',qr:'تلاوة القرآن بالآيات',mq:'سور المفاتيح الصوتية',adh:'تحميل الأذان',upd:'التحديث من داخل التطبيق'};
+var DGSEC=[['adhan','🔔 الأذان والإشعارات'],['times','🕌 المواقيت والتاريخ'],['sound','🔊 الصوت'],['net','🌐 الإنترنت والمصادر'],['play','▶︎ تجربة التشغيل'],['links','🔎 روابط الأدعية'],['files','💾 التخزين والبيانات'],['perm','🎙️ الأذونات'],['dev','📱 الجهاز']];
 function dgOk(v){return v===true?'✅':v===false?'❌':'⏳'}
+function dgIc(s){return {ok:'✅',warn:'⚠️',bad:'❌',wait:'⏳',info:'ℹ️'}[s]||'ℹ️'}
 function dgDT(ms){if(!ms)return '—';var d=new Date(ms);return gStr(d)+' '+hm(d)}
-function diagSheet(){if(!NATIVE||!NATIVE.diag)return;try{DG.info=JSON.parse(NATIVE.diag()||'{}')}catch(e){DG.info={}}
-  if(!DG.probe&&NATIVE.dProbe){DG.probe={};try{NATIVE.dProbe(JSON.stringify(DGSRC.map(function(x){return [x[0],x[2]()]})))}catch(e){}}
-  diagPaint()}
-function diagPaint(){var I=DG.info||{},now=Date.now(),days=I.maxAdhan?Math.floor((I.maxAdhan-now)/864e5):0;
-  var rows=[[I.notif,'الإشعارات مسموحة',I.notif===false?'افتح إعدادات التطبيق ← الإشعارات':''],
-   [I.chPrayer==null||I.chPrayer<0?null:I.chPrayer>=3,'قناة «مواقيت الصلاة» بصوت',I.chPrayer!=null&&I.chPrayer>=0&&I.chPrayer<3?'القناة صامتة — شغّلها من إعدادات الإشعارات':''],
-   [I.exact,'المنبه الدقيق (الأذان بوقته بالضبط)',''],[I.fsi,'شاشة الأذان على قفل الشاشة',I.fsi===false?'إذن «الإشعارات بملء الشاشة» مقفول — الأذان يشتغل بس الشاشة ما تطلع':''],
-   [I.bat,'مستثنى من توفير البطارية',I.bat===false?'<button class="small" id="dgBat">اسمح</button>':''],
-   [I.remAdhan>0,'تنبيهات صلاة مجدولة: '+ar(I.remAdhan||0)+(days?' · تكفي '+ar(days)+' يوم':''),''],
-   [I.next>now,'التنبيه الجاي: '+esc(I.nextTitle||'')+' — '+dgDT(I.next),'']];
-  var P=DG.probe||{};
-  var src=DGSRC.map(function(x){var r=P[x[0]],ok=r==null?null:/^ok/.test(r),parts=String(r||'').split('|');
-    return '<div class="sw"><span>'+dgOk(ok)+' '+x[1]+'<div class="mu">'+(r==null?'يفحص…':ok?'يوصل · '+ar(Math.round(+parts[1]/100)/10)+' ث':parts[0]==='html'?'يرد بصفحة مو صوت':'ما وصل ('+esc(parts[2]||'')+')')+'</div></span></div>'}).join('');
-  var pl=DG.play?DG.play.map(function(x){return '<div class="sw"><span>'+dgOk(x[1])+' تشغيل من '+x[0]+'</span></div>'}).join(''):'';
-  sheet('<div style="font-weight:700;margin-bottom:6px">🩺 فحص التطبيق</div><div class="mu" style="margin-bottom:8px">'+esc(I.model||'')+' · أندرويد API '+ar(I.sdk||'')+' · زاد '+APP_VN+'</div>'+
-   rows.map(function(r){var btn=r[2]&&r[2].charAt(0)==='<';return '<div class="sw"><span>'+dgOk(r[0])+' '+r[1]+(r[2]&&!btn?'<div class="mu">'+r[2]+'</div>':'')+'</span>'+(btn?r[2]:'')+'</div>'}).join('')+
-   '<div class="mu" style="margin:10px 0 4px">🌐 مصادر التسجيلات</div>'+src+
-   '<div class="mu" style="margin:10px 0 4px">▶︎ التشغيل الفعلي</div>'+(pl||'<div class="mu">يشغّل ٩ ثواني من ٣ مصادر ويتأكد إن الصوت يمشي</div>')+'<button class="btn o" style="width:100%;margin-top:6px" id="dgPlay"'+(DG.playing?' disabled':'')+'>'+(DG.playing?'⏳ يجرّب…':'▶︎ جرّب التشغيل')+'</button>'+
-   '<div class="mu" style="margin:10px 0 4px">⏰ الأذان المجدول</div><button class="btn o" style="width:100%" id="dgAdhan">⏰ أذان تجريبي بعد دقيقة</button><div class="mu" style="margin-top:4px">سكّر الشاشة وانتظر — إذا سمعت الأذان بعد دقيقة فالأذان المجدول شغال'+(DG.adhanAt?' · موعده '+hm(new Date(DG.adhanAt)):'')+'</div>'+
-   '<button class="btn" style="width:100%;margin-top:12px" id="dgShare">📤 أرسل النتيجة</button>');
-  $('#sheet').addEventListener('click',function(e){var id=e.target.id;
-    if(id==='dgBat'){try{NATIVE.openBattery()}catch(x){}return}
-    if(id==='dgPlay'&&!DG.playing){diagPlay();return}
-    if(id==='dgAdhan'){DG.adhanAt=Date.now()+60000;try{NATIVE.askNotif()}catch(x){}schedule({id:9998,t:DG.adhanAt,kind:'adhan',fajr:false,title:'🩺 تجربة الأذان المجدول',text:'إذا سمعته فالأذان شغال ✅',go:'pray',pk:'',dk:'',fade:false,keys:true});toast('⏰ بعد دقيقة — سكّر الشاشة وانتظر');diagPaint();return}
-    if(id==='dgShare'){try{NATIVE.shareText(diagText())}catch(x){toast('ما قدر يرسل')}}})}
-function diagPlay(){var L=[['ia','العتبة العلوية'],['rafed','رافد'],['duas','duas.org']],i=0;DG.play=[];DG.playing=1;diagPaint();
-  (function step(){if(i>=L.length){DG.playing=0;try{NATIVE.qCtl('stop')}catch(e){}DA.on=false;if($('#dgShare'))diagPaint();return}
-    var x=L[i++],u=DGSRC.filter(function(z){return z[0]===x[0]})[0][2]();
+function dgMB(b){return ar(Math.round((b||0)/1048576))+' م.ب'}
+function dgInfo(){try{DG.info=JSON.parse(NATIVE.diag()||'{}')}catch(e){DG.info={}}DG.vol=null;try{if(NATIVE.volInfo)DG.vol=JSON.parse(NATIVE.volInfo()||'{}')}catch(e){}
+  DG.ad=null;try{if(NATIVE.adhanInfo)DG.ad=JSON.parse(NATIVE.adhanInfo()||'{}')}catch(e){}
+  try{DG.dd=ddlLoad()}catch(e){DG.dd=null}DG.qd=null;try{if(NATIVE.qDlList)DG.qd=JSON.parse(NATIVE.qDlList(S.q.rec)||'{}')}catch(e){}
+  try{DG.upd=updRead()}catch(e){DG.upd=null}}
+function dgSrc(){if(DG.probe&&!Object.keys(DG.probe).length&&Date.now()-(DG.probeAt||0)<60000)return;DG.probe={};DG.probeAt=Date.now();try{NATIVE.dProbe(JSON.stringify(DGSRC.map(function(x){return [x[0],x[3]()]}).filter(function(x){return x[1]})))}catch(e){DG.probe=null}}
+function diagSheet(){if(!NATIVE||!NATIVE.diag)return;dgInfo();if(!DG.probe||Date.now()-(DG.probeAt||0)>120000)dgSrc();
+  if(!window.QURAN)try{needQ().then(function(){if($('#dgBody'))diagPaint()})}catch(e){}
+  if(!window.MAF)try{needMaf().then(function(){DG.lkN=0;if($('#dgBody'))diagPaint()})}catch(e){}
+  sheet('<div style="font-weight:700;margin-bottom:6px">🩺 الفحص الشامل</div><div id="dgBody"></div>');
+  $('#sheet').addEventListener('click',dgClick);diagPaint()}
+function dgSrcRow(x){var r=(DG.probe||{})[x[0]],p=String(r||'').split('|'),ok=r==null?null:(x[0]==='upd'?/^json/:/^ok/).test(r);
+  return {st:r==null?'wait':ok?'ok':'bad',t:x[1],d:r==null?'يفحص…':ok?'يوصل · '+ar(Math.round(+p[1]/100)/10)+' ث':p[0]==='html'?'يرد بصفحة مو ملف':'ما وصل ('+esc(p[2]||'')+')',src:1}}
+function dgRows(){var I=DG.info||{},V=DG.vol||{},now=Date.now(),R={},sdk=+I.sdk||0;function add(s,st,t,d,fix){(R[s]=R[s]||[]).push({st:st,t:t,d:d||'',fix:fix})}
+  var bool=function(v){return v===true?'ok':v===false?'bad':'wait'};
+  // adhan
+  add('adhan',bool(I.notif),'الإشعارات مسموحة',I.notif===false?'بدونها ما يطلع لا أذان ولا تنبيه':'',I.notif===false?['notif','افتح']:null);
+  if(I.chPrayer!=null&&I.chPrayer>=0)add('adhan',I.chPrayer>=3?'ok':'bad','قناة «مواقيت الصلاة» بصوت',I.chPrayer<3?'القناة صامتة':'',I.chPrayer<3?['channel','صلّح']:null);
+  if(I.exact===false)add('adhan','bad','المنبه الدقيق مقفول','الأذان يتأخر دقائق',['exact','اسمح']);else add('adhan','ok','المنبه الدقيق');
+  if(sdk>=34)add('adhan',I.fsi===false?'warn':'ok','شاشة الأذان فوق القفل',I.fsi===false?'الأذان يشتغل بس الشاشة ما تطلع':'',I.fsi===false?['fsi','اسمح']:null);
+  add('adhan',I.bat===false?'bad':'ok','مستثنى من توفير البطارية',I.bat===false?'الجوال ممكن يوقف الأذان':'',I.bat===false?['bat','اسمح']:null);
+  if(I.bgr)add('adhan','bad','التطبيق مقيّد بالخلفية','الأذان ما يشتغل والتطبيق مسكّر',['app','افتح']);
+  var dnd=+I.dnd||0;if(dnd===3||(dnd===2&&I.dndAlarm===false))add('adhan','warn','وضع «عدم الإزعاج» يكتم المنبهات','الأذان ما بيطلع له صوت',['dnd','افتح']);
+  else if(dnd>1)add('adhan','info','وضع «عدم الإزعاج» شغال','المنبهات مسموحة — الأذان يطلع');
+  var ac=V.ac!=null?V.ac:I.v_ac,amx=V.amax!=null?V.amax:I.v_amax;
+  if(ac!=null)add('adhan',ac>0?'ok':amx?'warn':'bad','صوت المنبه (الأذان)',ac>0?ar(ac)+' من '+ar(V.am||I.v_am||''):amx?'صفر — زاد بيرفعه وقت الأذان':'صفر — الأذان بيطلع بدون صوت');
+  var A=DG.ad||{};var adN=A.n!=null?A.n:I.adN;if(adN!=null)add('adhan',adN?'ok':'warn','ملف الأذان',adN?esc(adN)+(A.f||I.adF?' · الفجر: '+esc(A.f||I.adF):''):'ما اخترت أذان — بيشتغل صوت المنبه العادي',adN?null:['adhan','اختر']);
+  var days=I.maxAdhan?Math.floor((I.maxAdhan-now)/864e5):0;
+  add('adhan',I.remAdhan>0?(days>=3?'ok':'warn'):'bad','تنبيهات صلاة مجدولة: '+ar(I.remAdhan||0),I.remAdhan>0?'تكفي '+ar(days)+' يوم':'ما فيه شي مجدول — فعّل الأذان من الإشعارات',I.remAdhan>0?null:['adhan','فعّل']);
+  if(I.next)add('adhan',I.next>now?'ok':'warn','التنبيه الجاي',esc(I.nextTitle||'')+' — '+dgDT(I.next));
+  if(I.ps)add('adhan','info','وضع توفير الطاقة شغال','ممكن يأخّر التنبيهات شوي');
+  // times
+  var T=null;try{T=todayTimes(0)}catch(e){}var ks=['f','r','d','a','s','m','i'],okT=!!T&&ks.every(function(k){return T[k]&&isFinite(T[k].getTime())});
+  if(okT)for(var j=1;j<ks.length;j++)if(T[ks[j]]<T[ks[j-1]])okT=false;
+  add('times',isFinite(+S.city.lat)&&isFinite(+S.city.lng)?'ok':'bad','الموقع: '+esc(S.city.n||''),'',null);
+  add('times',okT?'ok':'bad','مواقيت اليوم محسوبة صح',okT?'الفجر '+hm(T.f)+' · الظهر '+hm(T.d)+' · المغرب '+hm(T.m):'فيه وقت ناقص أو بغير ترتيب — غيّر المدينة',okT?null:['city','الموقع']);
+  var H=null;try{H=hijri(new Date())}catch(e){}add('times',H&&H.d&&H.m&&H.y?'ok':'bad','التاريخ الهجري',H?hStr(H):'');
+  // sound
+  if(V.mm){var pc=V.mc/V.mm;add('sound',pc===0?'bad':pc<.35?'warn':'ok','صوت الوسائط (القرآن والأدعية)',ar(Math.round(pc*100))+'٪',pc<.35?['vol','ارفع']:null)}
+  if(V.boost!=null)add('sound','info','قوة الصوت',['عادي','عالي','أعلى','أقصى'][V.boost]||'');
+  // net
+  var N=I.net;if(N)add('net',N.on&&N.valid?'ok':N.on?'warn':'bad','الإنترنت',!N.on?'ما فيه اتصال':(N.type==='wifi'?'واي فاي':N.type==='cell'?'بيانات الجوال':N.type==='vpn'?'VPN':'متصل')+(N.valid?'':' · الاتصال ما يوصل للنت')+(N.metered?' · محدود':''),N.on?null:['wifi','افتح']);
+  if(N&&N.ds===3)add('net','warn','موفّر البيانات شغال على زاد','التحميل والتشغيل بالخلفية يوقف',['data','اسمح']);
+  var feat={};DGSRC.forEach(function(x){var r=dgSrcRow(x);(feat[x[2]]=feat[x[2]]||[]).push(r)});
+  Object.keys(DGF).forEach(function(f){var L=feat[f]||[],okN=L.filter(function(r){return r.st==='ok'}).length,wait=L.some(function(r){return r.st==='wait'});
+    add('net',okN?'ok':wait?'wait':'bad',DGF[f],okN?(okN<L.length?'شغال (بعض المصادر ما ترد)':''):wait?'يفحص…':'ولا مصدر يوصل')});
+  (R.net=R.net||[]);DGSRC.forEach(function(x){var r=dgSrcRow(x);r.sub=1;if(r.st==='bad')r.st='info';R.net.push(r)});
+  // play
+  if(DG.play)DG.play.forEach(function(p){add('play',p.st,'تشغيل من '+p.n,p.d)});
+  // links
+  if(DG.lk&&DG.lk.res){var B=DG.lk.bad||[];add('links',B.length?'warn':'ok','روابط الأدعية: '+ar(DG.lk.n-B.length)+' من '+ar(DG.lk.n)+' تشتغل',B.length?'خربانة: '+B.slice(0,25).map(function(b){return esc(b.n)}).join('، ')+(B.length>25?' …':''):'')}
+  else if(DG.lk)add('links','wait','يفحص روابط الأدعية',ar(DG.lk.d||0)+' من '+ar(DG.lk.n));
+  // files
+  var fr=I.free||0;if(fr)add('files',fr<300*1048576?'warn':'ok','المساحة الفاضية',dgMB(fr));
+  var dd=DG.dd;if(dd&&dd.files)add('files','info','أدعية محمّلة',ar(Object.keys(dd.files).length)+' · '+dgMB(dd.bytes));
+  var qd=DG.qd;if(qd&&qd.files!=null)add('files','info','تلاوة محمّلة ('+esc(recName())+')',ar(typeof qd.files==='number'?qd.files:Object.keys(qd.files||{}).length)+' ملف · '+dgMB(qd.bytes));
+  add('files',tqReady()?'ok':'info','نموذج مايك ترتيل',tqReady()?'محمّل':'مو محمّل');
+  var lsOk=true,lsN=0;try{localStorage.setItem('zad.t','1');localStorage.removeItem('zad.t');lsN=(localStorage.getItem('zad.v1')||'').length}catch(e){lsOk=false}
+  add('files',lsOk?'ok':'bad','حفظ الإعدادات',lsOk?ar(Math.round(lsN/1024))+' ك.ب':'التخزين ما يحفظ — الإعدادات تضيع');
+  var mafOk=window.MAF&&MAF.x&&MAF.x.length>500;add('files',mafOk?'ok':window.MAF?'bad':'wait','بيانات المفاتيح',mafOk?ar(MAF.x.length)+' نص':window.MAF?'ما تحمّلت':'يحمّل…');
+  add('files',window.QURAN?(QURAN.length===114?'ok':'bad'):'wait','بيانات القرآن',window.QURAN?ar(QURAN.length)+' سورة':'يحمّل…');
+  // perms
+  if(I.mic!=null)add('perm',I.mic?'ok':'info','المايك (التسميع والاستوديو)',I.mic?'مسموح':'مو مسموح — ينطلب أول ما تستخدمه');
+  if(I.locP!=null)add('perm',I.locP?'ok':'info','الموقع',(I.locP?'مسموح':'مو مسموح')+(I.locOn===false?' · الموقع مسكّر بالجوال':''));
+  // device
+  var wv=(navigator.userAgent.match(/Chrome\/([\d.]+)/)||[])[1]||'';
+  add('dev','info',esc(I.model||'')+' · أندرويد API '+ar(sdk||''),'زاد '+APP_VN+(I.vc?' (#'+ar(I.vc)+')':'')+(wv?' · WebView '+ar(wv.split('.')[0]):''));
+  if(wv&&+wv.split('.')[0]<90)add('dev','warn','WebView قديم','حدّث «Android System WebView» من المتجر');
+  return R}
+function diagPaint(){var b=$('#dgBody');if(!b)return;var R=dgRows(),probs=[];
+  DGSEC.forEach(function(s){(R[s[0]]||[]).forEach(function(r){if((r.st==='bad'||r.st==='warn')&&!r.sub)probs.push(r)})});
+  function row(r){return '<div class="sw"'+(r.sub?' style="opacity:.8;font-size:13px"':'')+'><span>'+dgIc(r.st)+' '+r.t+(r.d?'<div class="mu">'+r.d+'</div>':'')+'</span>'+(r.fix?'<button class="small"'+(r.fix[0]==='bat'?' id="dgBat"':'')+' data-fix="'+r.fix[0]+'">'+r.fix[1]+'</button>':'')+'</div>'}
+  var waiting=DGSEC.some(function(s){return (R[s[0]]||[]).some(function(r){return r.st==='wait'&&!r.sub})});
+  var h='<div class="card" style="margin:0 0 10px;text-align:center"><div style="font-size:18px;font-weight:700">'+(probs.length?'⚠️ فيه '+ar(probs.length)+' '+(probs.length===1?'مشكلة':'مشاكل'):waiting?'⏳ يفحص…':'✅ كل شي مضبوط')+'</div>'+
+    (probs.length?'<div class="mu" style="margin-top:4px">اضغط الزر جنب كل مشكلة عشان تصلحها</div>':'')+'</div>';
+  if(probs.length)h+=probs.map(row).join('');
+  DGSEC.forEach(function(s){var L=R[s[0]]||[],bad=L.filter(function(r){return (r.st==='bad'||r.st==='warn')&&!r.sub}).length;
+    var extra='';
+    if(s[0]==='play')extra=(L.length?'':'<div class="mu">يشغّل ٢٠ ثانية من كل مصدر ويتأكد إن الصوت يمشي وما ينقطع</div>')+(DG.confirm?'<div class="mu" style="margin-top:6px">بيوقف اللي يشتغل الحين ويشغّل أصوات حوالي دقيقة ونص — خل الشاشة مفتوحة</div><button class="btn" style="width:100%;margin-top:6px" id="dgPlayGo">▶︎ ابدأ</button>':'<button class="btn o" style="width:100%;margin-top:6px" id="dgPlay"'+(DG.playing?' disabled':'')+'>'+(DG.playing?'⏳ يجرّب… '+esc(DG.playing):'▶︎ جرّب التشغيل')+'</button>');
+    if(s[0]==='links')extra=(L.length?'':'<div class="mu">يفحص كل روابط الأدعية والزيارات ('+ar(DG.lkN||(DG.lkN=dgLinkList().L.length))+' رابط) — ياخذ دقيقتين تقريباً'+(DG.info&&DG.info.net&&DG.info.net.metered?' · يصرف شوية بيانات':'')+'</div>')+'<button class="btn o" style="width:100%;margin-top:6px" id="dgLinks"'+(DG.lk&&!DG.lk.res?' disabled':'')+'>'+(DG.lk&&!DG.lk.res?'⏳ يفحص…':'🔎 افحص كل الروابط')+'</button>';
+    if(s[0]==='adhan')extra='<button class="btn o" style="width:100%;margin-top:6px" id="dgAdhan">⏰ أذان تجريبي بعد دقيقة</button><div class="mu" style="margin-top:4px">سكّر الشاشة وانتظر — إذا سمعت الأذان فالأذان المجدول شغال'+(DG.adhanAt?' · موعده '+hm(new Date(DG.adhanAt)):'')+'</div>';
+    var open=bad||s[0]==='play'||s[0]==='links'||DG.openS===s[0];
+    h+='<details'+(open?' open':'')+' data-sec="'+s[0]+'" style="margin-top:8px"><summary style="font-weight:700;cursor:pointer;padding:6px 0">'+s[1]+' '+(bad?'<span style="color:#c0392b">· '+ar(bad)+'</span>':L.some(function(r){return r.st==='wait'})?'⏳':L.length?'✅':'')+'</summary>'+L.filter(function(r){return !((r.st==='bad'||r.st==='warn')&&!r.sub)}).map(row).join('')+extra+'</details>'});
+  h+='<button class="btn o" style="width:100%;margin-top:12px" id="dgAgain">🔄 أعد الفحص</button><button class="btn" style="width:100%;margin-top:8px" id="dgShare">📤 أرسل التقرير</button>';
+  var y=($('#sheet .shbox')||{}).scrollTop||0;b.innerHTML=h;var bx=$('#sheet .shbox');if(bx)bx.scrollTop=y}
+function dgClick(e){var t=e.target,id=t.id,f=t.dataset&&t.dataset.fix;
+  if(f){if(f==='bat'){try{NATIVE.openBattery()}catch(x){}return}if(f==='fsi'){try{NATIVE.openFsi()}catch(x){}return}
+    if(f==='vol'){try{NATIVE.volSet(JSON.stringify({up:'m'}))}catch(x){}setTimeout(function(){dgInfo();diagPaint()},600);return}
+    if(f==='adhan'){closeSheet();location.hash='#notif';return}if(f==='city'){closeSheet();location.hash='#set';return}
+    if(NATIVE.openSet){try{NATIVE.openSet(f)}catch(x){}}else if(f==='notif'||f==='channel'){try{NATIVE.openFsi()}catch(x){}}else toast('حدّث التطبيق عشان يشتغل هالزر');return}
+  var sm=t.closest&&t.closest('summary');if(sm){var d=sm.parentNode;DG.openS=d.open?'':d.dataset.sec;return}
+  if(id==='dgPlay'&&!DG.playing){if(DA.on||PL.on){DG.confirm=1;diagPaint()}else diagPlay();return}
+  if(id==='dgPlayGo'){DG.confirm=0;diagPlay();return}
+  if(id==='dgLinks'&&!(DG.lk&&!DG.lk.res)){dgLinks();return}
+  if(id==='dgAgain'){dgInfo();dgSrc();diagPaint();return}
+  if(id==='dgAdhan'){DG.adhanAt=Date.now()+60000;try{NATIVE.askNotif()}catch(x){}schedule({id:9998,t:DG.adhanAt,kind:'adhan',fajr:false,title:'🩺 تجربة الأذان المجدول',text:'إذا سمعته فالأذان شغال ✅',go:'pray',pk:'',dk:'',fade:false,keys:true});toast('⏰ بعد دقيقة — سكّر الشاشة وانتظر');diagPaint();return}
+  if(id==='dgShare'){try{NATIVE.shareText(diagText())}catch(x){toast('ما قدر يرسل')}}}
+function diagPlay(){var L=[['duas','duas.org'],['ia','العتبة العلوية'],['rafed','رافد'],['qr','تلاوة القرآن']],i=0;DG.play=[];DG.abort=0;
+  if(DA.on||PL.on){try{NATIVE.qCtl('stop')}catch(e){}PL.on=false;DA.on=false}
+  (function step(){if(i>=L.length||DG.abort){DG.playing=0;try{NATIVE.qCtl('stop')}catch(e){}DA.on=false;diagPaint();return}
+    var x=L[i++],u=x[0]==='qr'?aUrl(2,282):DGSRC.filter(function(z){return z[0]===x[0]})[0][3]();DG.playing=x[1];diagPaint();
     try{NATIVE.qPlay(JSON.stringify({url:u,title:'🩺 تجربة '+x[1],artist:'زاد',spd:1}))}catch(e){}
-    setTimeout(function(){var ok=false;try{var j=JSON.parse(NATIVE.qState());ok=!!(j.on&&(j.pos||0)>1500)}catch(e){}
-      DG.play.push([x[1],ok]);try{NATIVE.qCtl('stop')}catch(e){}setTimeout(function(){if($('#dgShare'))diagPaint();step()},800)},9000)})()}
-window.onDProbe=function(j){try{DG.probe=JSON.parse(j||'{}')}catch(e){}if($('#dgShare'))diagPaint()};
-function diagText(){var I=DG.info||{},P=DG.probe||{};var t=['🩺 فحص زاد '+APP_VN+' — '+(I.model||'')+' API '+(I.sdk||''),
-  'إشعارات '+dgOk(I.notif)+' · قناة '+I.chPrayer+' · منبه دقيق '+dgOk(I.exact)+' · ملء الشاشة '+dgOk(I.fsi)+' · بطارية '+dgOk(I.bat),
-  'مجدول: '+(I.rem||0)+' (صلاة '+(I.remAdhan||0)+') · الجاي '+dgDT(I.next)+' · آخر أذان '+dgDT(I.maxAdhan)+' · fired '+(I.fired||0)];
-  DGSRC.forEach(function(x){t.push(x[0]+': '+(P[x[0]]||'—'))});
-  (DG.play||[]).forEach(function(x){t.push('تشغيل '+x[0]+': '+(x[1]?'✅':'❌'))});
-  if(DG.adhanAt)t.push('أذان تجريبي مجدول '+hm(new Date(DG.adhanAt))+' (قول لي إذا سمعته)');return t.join('\n')}
+    var t0=Date.now(),first=0,maxP=0,lastP=-1,lastMove=Date.now(),stalls=0,stalled=false,early=false,drops=0,n=0;
+    (function tick(){if(!$('#dgBody')){DG.playing=0;try{NATIVE.qCtl('stop')}catch(e){}return}if(DG.abort){DG.play.push({n:x[1],st:'wait',d:'انقطعت التجربة (الشاشة تسكّرت)'});step();return}
+      var j={};try{j=JSON.parse(NATIVE.qState())}catch(e){}var p=j.pos||0;drops=Math.max(drops,j.drops||0);
+      if(!j.on&&n>1){early=true}else{if(p>0&&!first)first=Date.now()-t0;if(p>lastP+300){lastP=p;lastMove=Date.now();stalled=false}else if(first&&!j.paused&&Date.now()-lastMove>4000&&!stalled){stalled=true;stalls++}maxP=Math.max(maxP,p)}
+      n++;if(!early&&Date.now()-t0<20000){setTimeout(tick,1000);return}
+      try{NATIVE.qCtl('stop')}catch(e){}
+      var ok=maxP>=8000&&(!early||maxP>15000)&&stalls===0;var d=!first?'ما بدأ الصوت أبد':'بدأ بعد '+ar(Math.round(first/100)/10)+' ث · مشى '+ar(Math.round(maxP/1000))+' ث'+(stalls?' · وقف '+ar(stalls)+' مرة':'')+(drops?' · انقطع ورجع '+ar(drops)+' مرة':'')+(early&&maxP<15000?' · وقف بروحه':'');
+      DG.play.push({n:x[1],st:ok?(drops?'warn':'ok'):first?'warn':'bad',d:d});setTimeout(step,800)})()})()}
+function dgLinkList(){var seen={},L=[],names=[];
+  function addT(tr,nm){(tr||[]).forEach(function(t){if(typeof t[0]!=='string'||/^(content|file):/.test(t[0]))return;var u=daNet(t[0]);if(seen[u])return;seen[u]=1;names.push(nm+(t[1]?' · '+t[1]:''));L.push([String(L.length),u])})}
+  DAUD.forEach(function(d){var nm=d[0].charAt(0)==='#'?(d[3]||('نص '+d[0].slice(1))):d[0].replace(/^=/,'');addT(d[1],nm)});
+  try{addT(RDAYS,'أدعية أيام رمضان')}catch(e){}
+  return {L:L,names:names}}
+function dgLinks(){var x=dgLinkList(),L=x.L;DG.lk={n:L.length,d:0,names:x.names};diagPaint();
+  try{NATIVE.dProbe(JSON.stringify({t:'links',l:L}))}catch(e){DG.lk=null;toast('حدّث التطبيق عشان يشتغل الفحص')}}
+window.onDProbeP=function(d,n,tag){if(tag==='links'&&DG.lk&&!DG.lk.res){DG.lk.d=d;var s=$('#dgLinks');if(s)s.textContent='⏳ يفحص… '+ar(d)+' من '+ar(n)}};
+window.onDProbe=function(j,tag){var o={};try{o=JSON.parse(j||'{}')}catch(e){}
+  if(tag==='links'){if(!DG.lk)return;DG.lk.res=o;DG.lk.bad=[];Object.keys(o).forEach(function(k){if(!/^ok/.test(o[k]))DG.lk.bad.push({n:DG.lk.names[+k]||k,r:o[k]})});}
+  else DG.probe=o;diagPaint()};
+document.addEventListener('visibilitychange',function(){if(!$('#dgBody'))return;if(document.hidden){if(DG.playing)DG.abort=1}else{dgInfo();diagPaint()}});
+function diagText(){var R=dgRows(),t=['🩺 فحص زاد '+APP_VN+' — '+((DG.info||{}).model||'')+' API '+((DG.info||{}).sdk||''),'المدينة: '+(S.city.n||'')];
+  DGSEC.forEach(function(s){var L=R[s[0]]||[];if(!L.length)return;t.push('','['+s[1]+']');L.forEach(function(r){t.push(dgIc(r.st)+' '+r.t.replace(/<[^>]*>/g,'')+(r.d?' — '+String(r.d).replace(/<[^>]*>/g,''):''))})});
+  var P=DG.probe||{};t.push('','[raw]');DGSRC.forEach(function(x){t.push(x[0]+': '+(P[x[0]]||'—'))});
+  if(DG.lk&&DG.lk.bad&&DG.lk.bad.length){t.push('','[روابط خربانة]');DG.lk.bad.forEach(function(b){t.push(b.n+' — '+b.r)})}
+  if(DG.adhanAt)t.push('','أذان تجريبي مجدول '+hm(new Date(DG.adhanAt))+' (قول لي إذا سمعته)');return t.join('\n')}
 window.onDDlSz=function(j){DSZ.on=0;try{var o=JSON.parse(j||'{}');S.dSz=S.dSz||{};Object.keys(o).forEach(function(k){S.dSz[k]=o[k]});save()}catch(e){}if($('#ddlSt'))ddlSheet()};
 
 function duaQuery(n){return String(n||'').replace(/\(.*?\)/g,'').replace(/[«»]/g,'').replace(/—.*$/,'').trim()}
@@ -2621,7 +2718,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=78,APP_VN='2.67',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=79,APP_VN='2.68',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

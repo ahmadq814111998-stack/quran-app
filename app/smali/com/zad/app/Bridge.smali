@@ -466,6 +466,15 @@
     return-void
 .end method
 
+.method public openSet(Ljava/lang/String;)V
+    .registers 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+    iget-object v0, p0, Lcom/zad/app/Bridge;->act:Lcom/zad/app/MainActivity;
+    invoke-static {v0, p1}, Lcom/zad/app/Diag;->open(Landroid/content/Context;Ljava/lang/String;)V
+    return-void
+.end method
+
 .method public volInfo()Ljava/lang/String;
     .registers 2
     .annotation runtime Landroid/webkit/JavascriptInterface;
