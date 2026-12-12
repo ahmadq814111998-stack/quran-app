@@ -42,3 +42,15 @@ async def rag():
         print('raghaib', r, 'OK' if r==['Thu Dec 10 2026'] else 'BAD')
         await b.close()
 asyncio.run(rag())
+# 2.74: full year from the Sistani 1448 calendar; minor events (5th field 1) stay out of notifications/upcoming
+async def full():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome');pg=await b.new_page(timezone_id='Asia/Kuwait')
+        await pg.goto(URL);await pg.wait_for_timeout(600)
+        r=await pg.evaluate("""(()=>{var E=zadTest.EV;var bad=E.filter(function(e){return !(e[0]>=1&&e[0]<=12&&e[1]>=1&&e[1]<=30&&typeof e[2]=='string'&&[0,1,2].indexOf(e[3])>=0)});
+          var g=function(m,d){return E.filter(function(e){return e[0]===m&&e[1]===d}).map(function(e){return e[2]}).join('|')};
+          return {n:E.length,bad:bad.length,r10:g(4,10),r8:g(4,8),s7:g(2,7),q8:g(3,8)}})()""")
+        print(r); ok=r['bad']==0 and 'العسكري' in r['r10'] and 'العسكري' not in r['r8'] and 'الحسن المجتبى' in r['s7'] and 'المهدي' in r['q8']
+        print('full year', 'OK' if ok else 'BAD')
+        await b.close()
+asyncio.run(full())
