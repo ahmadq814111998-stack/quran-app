@@ -242,6 +242,7 @@ if(!S||typeof S!=='object'||Array.isArray(S))S={};
 for(var k in DEF) if(S[k]==null||(typeof DEF[k]==='object'&&typeof S[k]!=='object')) S[k]=JSON.parse(JSON.stringify(DEF[k]));
 if(!isFinite(+S.city.lat)||!isFinite(+S.city.lng)||S.city.lat===''||S.city.lng==='')S.city=JSON.parse(JSON.stringify(DEF.city));
 ['adj','notif'].forEach(function(k){for(var j in DEF[k])if(S[k][j]==null)S[k][j]=DEF[k][j]});
+if(S.hCal==null){S.hCal='s';if(S.hOff==-1)S.hOff=0}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 function ar(x){x=String(x);return S.digits?x.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]}):x}
@@ -294,22 +295,25 @@ var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','ا�
 var GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var hFmt=null;try{hFmt=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});var tp=hFmt.formatToParts(new Date(2024,2,12));if(!tp.some(function(p){return p.type==='month'&&p.value==='9'}))hFmt=null}catch(e){hFmt=null}
 function tabular(date){var jd=Math.floor(date.getTime()/864e5)+2440588-0;/* civil algorithm */var l=jd-1948440+10632,n=Math.floor((l-1)/10631);l=l-10631*n+354;var j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;var m=Math.floor(24*l/709),d=l-Math.floor(709*m/24),y=30*n+j-30;return {y:y,m:m,d:d}}
-function hijri(date){var x=new Date(date.getFullYear(),date.getMonth(),date.getDate()+(+S.hOff||0),12);if(hFmt){var o={};hFmt.formatToParts(x).forEach(function(p){if(p.type==='day')o.d=+p.value;if(p.type==='month')o.m=+p.value;if(p.type==='year')o.y=parseInt(p.value)});if(o.d&&o.m&&o.y)return o}return tabular(x)}
+/* Shia calendar (2.70): month starts announced/forecast by the office of Sayyid al-Sistani (sistani.org ahelleh1448hj.pdf, Najaf sighting). Umm al-Qura was one day ahead all of 1448. Outside the table → Umm al-Qura. */
+var SHC=[[1448,1,'2026-06-17'],[1448,2,'2026-07-16'],[1448,3,'2026-08-15'],[1448,4,'2026-09-13'],[1448,5,'2026-10-13'],[1448,6,'2026-11-12'],[1448,7,'2026-12-11'],[1448,8,'2027-01-10'],[1448,9,'2027-02-09'],[1448,10,'2027-03-10'],[1448,11,'2027-04-09'],[1448,12,'2027-05-08']].map(function(r){var p=r[2].split('-');return [r[0],r[1],new Date(+p[0],+p[1]-1,+p[2],12).getTime()]});
+function shiaH(x){var t=new Date(x.getFullYear(),x.getMonth(),x.getDate(),12).getTime();for(var i=SHC.length-1;i>=0;i--){if(SHC[i][2]<=t){var dn=Math.round((t-SHC[i][2])/864e5);if(i<SHC.length-1?true:dn<29)return {y:SHC[i][0],m:SHC[i][1],d:dn+1};return null}}return null}
+function hijri(date){var x=new Date(date.getFullYear(),date.getMonth(),date.getDate()+(+S.hOff||0),12);if(S.hCal!=='u'){var sh=shiaH(x);if(sh)return sh}if(hFmt){var o={};hFmt.formatToParts(x).forEach(function(p){if(p.type==='day')o.d=+p.value;if(p.type==='month')o.m=+p.value;if(p.type==='year')o.y=parseInt(p.value)});if(o.d&&o.m&&o.y)return o}return tabular(x)}
 function hStr(h){return ar(h.d)+' '+HM[h.m-1]+' '+ar(h.y)+' هـ'}
 function gStr(d){return WD[d.getDay()]+' '+ar(d.getDate())+' '+GM[d.getMonth()]+' '+ar(d.getFullYear())}
 /* occasions: [month, day, text, type 1=joy 2=mourn 0=other] */
-var EV=[[1,1,'رأس السنة الهجرية وبداية موسم عاشوراء',2],[1,10,'يوم عاشوراء — استشهاد الإمام الحسين (ع)',2],[1,25,'شهادة الإمام علي بن الحسين السجاد (ع)',2],
-[2,7,'شهادة الإمام الحسن المجتبى (ع) — رواية، ومولد الإمام الكاظم (ع)',2],[2,20,'أربعين الإمام الحسين (ع)',2],[2,28,'وفاة النبي محمد (ص) وشهادة الإمام الحسن (ع)',2],[2,30,'شهادة الإمام علي بن موسى الرضا (ع)',2],
+var EV=[[1,1,'رأس السنة الهجرية وبداية موسم عاشوراء',2],[1,2,'وصول الإمام الحسين (ع) إلى كربلاء',2],[1,10,'يوم عاشوراء — استشهاد الإمام الحسين (ع)',2],[1,25,'شهادة الإمام علي بن الحسين السجاد (ع)',2],
+[2,7,'شهادة الإمام الحسن المجتبى (ع) — على رواية',2],[2,7,'مولد الإمام موسى الكاظم (ع)',1],[2,20,'أربعين الإمام الحسين (ع)',2],[2,28,'وفاة النبي محمد (ص) وشهادة الإمام الحسن (ع)',2],[2,30,'شهادة الإمام علي بن موسى الرضا (ع)',2],
 [3,1,'هجرة النبي (ص) وليلة المبيت',0],[3,8,'شهادة الإمام الحسن العسكري (ع)',2],[3,9,'بداية إمامة الإمام المهدي (عج)',1],[3,17,'مولد النبي محمد (ص) والإمام جعفر الصادق (ع)',1],
-[4,8,'مولد الإمام الحسن العسكري (ع)',1],
+[4,8,'مولد الإمام الحسن العسكري (ع)',1],[4,10,'وفاة السيدة فاطمة المعصومة (ع)',2],
 [5,5,'مولد السيدة زينب (ع)',1],[5,13,'شهادة السيدة فاطمة الزهراء (ع) — الرواية الأولى',2],
-[6,3,'شهادة السيدة فاطمة الزهراء (ع)',2],[6,20,'مولد السيدة فاطمة الزهراء (ع)',1],
-[7,1,'مولد الإمام محمد الباقر (ع)',1],[7,3,'شهادة الإمام علي الهادي (ع)',2],[7,10,'مولد الإمام محمد الجواد (ع)',1],[7,13,'مولد أمير المؤمنين علي بن أبي طالب (ع)',1],[7,15,'وفاة السيدة زينب (ع)',2],[7,25,'شهادة الإمام موسى الكاظم (ع)',2],[7,27,'المبعث النبوي الشريف',1],
+[6,3,'شهادة السيدة فاطمة الزهراء (ع) — الرواية المشهورة',2],[6,13,'وفاة السيدة أم البنين (ع)',2],[6,20,'مولد السيدة فاطمة الزهراء (ع)',1],
+[7,1,'مولد الإمام محمد الباقر (ع)',1],[7,3,'شهادة الإمام علي الهادي (ع)',2],[7,10,'مولد الإمام محمد الجواد (ع)',1],[7,13,'مولد أمير المؤمنين علي بن أبي طالب (ع)',1],[7,15,'وفاة السيدة زينب (ع)',2],[7,25,'شهادة الإمام موسى الكاظم (ع)',2],[7,26,'وفاة أبي طالب (ع) عمّ النبي (ص)',2],[7,27,'المبعث النبوي الشريف',1],
 [8,3,'مولد الإمام الحسين (ع)',1],[8,4,'مولد أبي الفضل العباس (ع)',1],[8,5,'مولد الإمام علي بن الحسين السجاد (ع)',1],[8,11,'مولد علي الأكبر (ع)',1],[8,15,'مولد الإمام المهدي المنتظر (عج)',1],
 [9,1,'بداية شهر رمضان المبارك',1],[9,10,'وفاة السيدة خديجة الكبرى (ع)',2],[9,15,'مولد الإمام الحسن المجتبى (ع)',1],[9,19,'ليلة القدر الأولى وضربة أمير المؤمنين (ع)',2],[9,21,'شهادة أمير المؤمنين (ع) وليلة القدر الثانية',2],[9,23,'ليلة القدر الثالثة',0],
-[10,1,'عيد الفطر المبارك',1],[10,25,'شهادة الإمام جعفر الصادق (ع)',2],
-[11,1,'مولد السيدة فاطمة المعصومة (ع)',1],[11,11,'مولد الإمام علي بن موسى الرضا (ع)',1],[11,30,'شهادة الإمام محمد الجواد (ع)',2],
-[12,1,'زواج أمير المؤمنين والسيدة الزهراء (ع)',1],[12,7,'شهادة الإمام محمد الباقر (ع)',2],[12,9,'يوم عرفة وشهادة مسلم بن عقيل (ع)',2],[12,10,'عيد الأضحى المبارك',1],[12,15,'مولد الإمام علي الهادي (ع)',1],[12,18,'عيد الغدير الأغر',1],[12,24,'يوم المباهلة',1]];
+[10,1,'عيد الفطر المبارك',1],[10,8,'ذكرى هدم قبور أئمة البقيع (ع)',2],[10,25,'شهادة الإمام جعفر الصادق (ع)',2],
+[11,1,'مولد السيدة فاطمة المعصومة (ع)',1],[11,11,'مولد الإمام علي بن موسى الرضا (ع)',1],[11,25,'يوم دحو الأرض',0],[11,30,'شهادة الإمام محمد الجواد (ع)',2],
+[12,1,'زواج أمير المؤمنين والسيدة الزهراء (ع)',1],[12,7,'شهادة الإمام محمد الباقر (ع)',2],[12,8,'يوم التروية وخروج الإمام الحسين (ع) من مكة',0],[12,9,'يوم عرفة وشهادة مسلم بن عقيل (ع)',2],[12,10,'عيد الأضحى المبارك',1],[12,15,'مولد الإمام علي الهادي (ع)',1],[12,18,'عيد الغدير الأغر',1],[12,24,'يوم المباهلة',1],[12,25,'نزول سورة هل أتى في أهل البيت (ع)',1]];
 function evOn(h,date){var r=EV.filter(function(e){return e[0]===h.m&&e[1]===h.d});
   // last-day events (day 30) when month has 29 days
   if(date&&!r.length){var t=new Date(date);t.setDate(t.getDate()+1);var h2=hijri(t);if(h2.d===1&&h.d===29)r=EV.filter(function(e){return e[0]===h.m&&e[1]===30})}
@@ -2484,11 +2488,11 @@ R.cal=function(){
   days.forEach(function(x){var e=evOn(x.h,x.d);e.forEach(function(z){evs.push([x,z])});var cls=e.length?(e.some(function(z){return z[3]===2})?' e2':' e1'):'';html+='<div class="d'+cls+(x.d.toDateString()===today.toDateString()?' today':'')+'">'+ar(x.h.d)+'<small>'+ar(x.d.getDate())+'</small></div>'});
   html+='</div></div>';
   html+='<div class="card"><h2>مناسبات '+HM[h0.m-1]+'</h2>'+(evs.length?evs.map(function(v){return '<div class="li"><div class="num">'+ar(v[0].h.d)+'</div><div class="t">'+(v[1][3]===2?'🖤 ':'✨ ')+esc(v[1][2])+'<div class="s">'+esc(gStr(v[0].d))+'</div></div></div>'}).join(''):'<div class="empty">لا توجد مناسبات مسجلة</div>')+'</div>';
-  html+='<div class="card"><div class="row"><span>تعديل التاريخ الهجري (رؤية الهلال)</span><select id="hOff2" style="flex:none;width:auto">'+[-2,-1,0,1,2].map(function(o){return '<option value="'+o+'"'+(S.hOff==o?' selected':'')+'>'+(o>0?'+':'')+ar(o)+' يوم</option>'}).join('')+'</select></div></div>';
+  html+='<div class="card">'+'<div class="sw"><span>التقويم</span><select id="hCal2" style="width:auto"><option value="s"'+(S.hCal!=='u'?' selected':'')+'>شيعي (مكتب السيد السيستاني)</option><option value="u"'+(S.hCal==='u'?' selected':'')+'>أم القرى</option></select></div>'+'<div class="row"><span>تعديل التاريخ الهجري (رؤية الهلال)</span><select id="hOff2" style="flex:none;width:auto">'+[-2,-1,0,1,2].map(function(o){return '<option value="'+o+'"'+(S.hOff==o?' selected':'')+'>'+(o>0?'+':'')+ar(o)+' يوم</option>'}).join('')+'</select></div></div>';
   $('#v-cal').innerHTML=html;
 };
 $('#v-cal').addEventListener('click',function(e){if(e.target.id==='cPrev'){var d=new Date(calStart);d.setDate(d.getDate()-2);calStart=monthStart(d);R.cal()}if(e.target.id==='cNext'){var d2=new Date(calStart);d2.setDate(d2.getDate()+31);calStart=monthStart(d2);R.cal()}});
-$('#v-cal').addEventListener('change',function(e){if(e.target.id==='hOff2'){S.hOff=+e.target.value;save();schedule();calStart=null;R.cal()}});
+$('#v-cal').addEventListener('change',function(e){if(e.target.id==='hOff2'){S.hOff=+e.target.value;save();schedule();calStart=null;R.cal()}if(e.target.id==='hCal2'){S.hCal=e.target.value;save();schedule();calStart=null;R.cal()}});
 
 /* ========== Tasbih ========== */
 var ZS=[['اللهُ أَكْبَر',34],['الحَمْدُ لله',33],['سُبْحانَ الله',33]];
@@ -2696,7 +2700,7 @@ R.set=function(){
   html+='<div class="card"><h2>تعديل الأوقات (بالدقائق)</h2><div class="mu" style="margin-bottom:8px">لو مسجدك أو تقويم مرجعك يختلف بدقائق، عدّلها هنا.</div>'+['f','r','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><input type="text" inputmode="numeric" data-adj="'+k+'" value="'+(S.adj[k]||0)+'" style="width:90px;text-align:center"></div>'}).join('')+
     '<div class="sw"><span>الإمساك قبل الفجر</span><select id="imsSel" style="width:auto">'+[5,10,15,20].map(function(m){return '<option'+(S.imsak==m?' selected':'')+' value="'+m+'">'+ar(m)+' دقائق</option>'}).join('')+'</select></div></div>';
   if(NATIVE&&NATIVE.diag)html+='<div class="card"><button class="btn" style="width:100%" id="diagB">🩺 فحص التطبيق على جوالك</button><div class="mu" style="margin-top:6px">يفحص الإشعارات والأذان ومصادر التسجيلات والتشغيل — وترسل لي النتيجة</div></div>';
-  html+='<div class="card"><h2>التاريخ الهجري</h2><div class="sw"><span>تعديل حسب رؤية الهلال</span><select id="hOff" style="width:auto">'+[-2,-1,0,1,2].map(function(o){return '<option value="'+o+'"'+(S.hOff==o?' selected':'')+'>'+(o>0?'+':'')+ar(o)+' يوم</option>'}).join('')+'</select></div><div class="mu">اليوم: '+esc(hStr(hijri(new Date())))+'</div></div>';
+  html+='<div class="card"><h2>التاريخ الهجري</h2>'+'<div class="sw"><span>التقويم</span><select id="hCal" style="width:auto"><option value="s"'+(S.hCal!=='u'?' selected':'')+'>شيعي (مكتب السيد السيستاني)</option><option value="u"'+(S.hCal==='u'?' selected':'')+'>أم القرى</option></select></div>'+'<div class="sw"><span>تعديل حسب رؤية الهلال</span><select id="hOff" style="width:auto">'+[-2,-1,0,1,2].map(function(o){return '<option value="'+o+'"'+(S.hOff==o?' selected':'')+'>'+(o>0?'+':'')+ar(o)+' يوم</option>'}).join('')+'</select></div><div class="mu">اليوم: '+esc(hStr(hijri(new Date())))+'</div></div>';
   html+='<div class="card"><h2>العرض</h2><div class="sw"><span>الوضع الليلي</span><button class="tg'+(S.dark?' on':'')+'" data-st="dark"></button></div><div class="sw"><span>الأرقام العربية (١٢٣)</span><button class="tg'+(S.digits?' on':'')+'" data-st="digits"></button></div><div class="sw"><span>حجم خط القراءة</span><span><button class="small" data-fs="-1">ـأ</button> <b>'+ar(Math.round(S.fs*100))+'٪</b> <button class="small" data-fs="1">أ+</button></span></div></div>';
   $('#v-set').innerHTML=html;
 };
@@ -2705,6 +2709,7 @@ $('#v-set').addEventListener('change',function(e){var t=e.target;
   if(t.id==='citySel'&&t.value!==''){var c=CITIES[+t.value];setCity({n:c[0],lat:c[1],lng:c[2]})}
   if(t.dataset.adj){S.adj[t.dataset.adj]=Math.max(-60,Math.min(60,pInt(t.value)||0));save();schedule();toast('تم')}
   if(t.id==='hOff'){S.hOff=+t.value;save();schedule();calStart=null;R.set()}
+  if(t.id==='hCal'){S.hCal=t.value;save();schedule();calStart=null;R.set()}
   if(t.id==='imsSel'){S.imsak=+t.value;save();schedule()}});
 $('#v-set').addEventListener('click',function(e){if(e.target.id==='diagB'){diagSheet();return}var s=e.target.closest('[data-st]');if(s){S[s.dataset.st]=S[s.dataset.st]?0:1;save();applyTheme();R.set()}
   var f=e.target.closest('[data-fs]');if(f){fontStep(+f.dataset.fs);R.set()}
@@ -2735,7 +2740,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=80,APP_VN='2.69',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=81,APP_VN='2.70',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
