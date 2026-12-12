@@ -165,6 +165,7 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
 .istToday{background:rgba(196,154,60,.14);border-radius:10px;padding-inline:6px}
 .khF{margin:10px 0}.khF label{display:block;font-size:15px;margin-bottom:4px}.khF small{display:block;color:var(--mu);font-size:12px;margin-top:2px}.khBig{font-size:30px;font-weight:700;color:var(--g2)}
 .dmBar{height:6px;background:var(--ln);border-radius:4px;margin-top:6px;overflow:hidden}.dmBar i{display:block;height:100%;background:var(--g)}
+.qzL{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(196,154,60,.15);font-weight:600;font-size:14px}.qzL.hot{background:rgba(192,57,43,.15);color:#c0392b}
 .dmChips .chip{min-width:38px;padding:6px 8px}.dmChips .chip.done{border-color:#2e9e5b;color:#2e9e5b}.dmChips .chip.due{border-color:var(--gold);background:rgba(196,154,60,.15)}
 .dmTxt{font-family:Amiri,serif;font-size:calc(21px*var(--fs));line-height:2.2;text-align:justify}.dmTxt .dw.nt{color:var(--mu);font-size:.8em}.dsep{color:var(--gold);margin:0 4px}
 .dmTxt .dw.ok{color:#2e9e5b}.dmTxt .dw.er{color:#c0392b;text-decoration:underline}.dmHide .dw:not(.ok):not(.er):not(.nt):not(.rv){color:transparent;background:rgba(127,127,127,.18);border-radius:6px;cursor:pointer}
@@ -360,7 +361,7 @@ R.home=function(){
   var html=bannerHtml()+'<div class="card hero"><div class="hd">'+esc(hStr(h))+'</div><div class="gd">'+esc(gStr(d))+' · '+esc(S.city.n)+'</div>';
   if(np){html+='<div class="next"><div><div class="lb">الصلاة القادمة</div><b>'+PNAME[np.k]+'</b></div><div style="text-align:left"><div class="lb" id="cd"></div><b>'+hm(np.t)+'</b></div></div>'}
   ev.forEach(function(e){html+='<div class="ev'+(e[3]===2?' mourn':'')+'">'+(e[3]===2?'🖤 ':'✨ ')+esc(e[2])+'</div>'});
-  html+='</div>';
+  html+=qzLine()+'</div>';
   html+='<div class="card"><h2>مواقيت اليوم</h2>'+timesRows(T,np)+'</div>';
   if(S.q&&S.q.dp&&(S.q.dp.w||S.q.dp.h))html+='<div class="card" data-href="qt/plan" style="cursor:pointer"><h2>🗓️ خطتي اليوم</h2>'+dpSummary().map(function(x){return '<div class="mu" style="margin-top:4px">'+esc(x)+'</div>'}).join('')+'</div>';
   html+='<div class="card"><h2>🌟 آية اليوم</h2><div id="aod"><div class="mu">…</div></div></div>';
@@ -377,7 +378,20 @@ R.home=function(){
 function timesRows(T,np){var rows=[['k','الإمساك',1]].concat(PR.map(function(p){return [p[0],p[1],p[0]==='r'||p[0]==='s']})).concat([['n','منتصف الليل الشرعي',1]]);
   function isNow(k){return np&&np.k===k&&T[k]&&Math.abs(T[k].getTime()-np.t)<60e3}
   return rows.map(function(r){return '<div class="pt'+(r[2]?' sub':'')+(isNow(r[0])?' now':'')+'"><span class="n">'+(isNow(r[0])?'● ':'')+r[1]+'</span><span>'+hm(T[r[0]])+'</span></div>'}).join('')}
-function tick(){var el=$('#cd');if(!el)return;var np=nextPrayer();if(!np)return;var s=Math.max(0,Math.round((np.t-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);el.textContent='بعد '+ar((h?h+' س ':'')+m+' د')}
+// v2.69 «متى تصير قضاء»: Fajr → sunrise, Dhuhr+Asr → sunset, Maghrib+Isha → shar'i midnight
+var QZP=[['f',['f'],'f','r','صلاة الفجر'],['da',['d','a'],'d','s','الظهر والعصر'],['mi',['m','i'],'m','n','المغرب والعشاء']];
+if(S.qz===undefined)S.qz=20;
+function qzNow(){var now=Date.now();for(var off=-1;off<=0;off++){var T=todayTimes(off),day=new Date();day.setDate(day.getDate()+off);var pl=S.pl[dkey(day)]||{};
+  for(var j=0;j<QZP.length;j++){var q=QZP[j],a=T[q[2]],b=T[q[3]];if(!a||!b||now<a.getTime()||now>=b.getTime())continue;var left=q[1].filter(function(k){return !pl[k]});
+    if(left.length)return {n:left.length===q[1].length?q[4]:'صلاة '+PNAME[left[0]],end:b,ms:b.getTime()-now}}}return null}
+function qzLeft(ms){var m=Math.max(1,Math.round(ms/60000)),h=Math.floor(m/60);return ar((h?h+' س ':'')+(m%60?m%60+' د':'')).trim()}
+function qzLine(){var z=qzNow();return z?'<div class="qzL'+(z.ms<30*60e3?' hot':'')+'" id="qzL">⏳ باقي '+qzLeft(z.ms)+' وتصير '+esc(z.n)+' قضاء ('+hm(z.end)+')</div>':''}
+function qzCard(T){return '<div class="card"><h2>⏳ متى تصير الصلاة قضاء</h2>'+qzLine()+
+  '<div class="pt"><span class="n">الفجر</span><span>'+hm(T.r)+' <span class="mu">(الشروق)</span></span></div>'+
+  '<div class="pt"><span class="n">الظهر والعصر</span><span>'+hm(T.s)+' <span class="mu">(الغروب)</span></span></div>'+
+  '<div class="pt"><span class="n">المغرب والعشاء</span><span>'+hm(T.n)+' <span class="mu">(منتصف الليل)</span></span></div>'+
+  '<div class="mu" style="margin-top:6px">آخر وقت الظهر بمقدار أداء العصر قبل الغروب، وآخر وقت المغرب بمقدار أداء العشاء قبل منتصف الليل. من أخّر المغرب والعشاء بعذر (نوم أو نسيان) لبعد منتصف الليل يرجع لرأي مرجعه.</div></div>'}
+function tick(){var el=$('#cd');if(!el)return;var np=nextPrayer();if(!np)return;var s=Math.max(0,Math.round((np.t-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);el.textContent='بعد '+ar((h?h+' س ':'')+m+' د');var q=$('#qzL'),z=qzNow();if(q){if(z)q.outerHTML=qzLine();else q.remove()}}
 setInterval(function(){if($('#v-home').classList.contains('on')){var np=nextPrayer(),dk=dkey();if((tick.k&&np&&tick.k!==np.k)||(tick.dk&&tick.dk!==dk)){R.home()}tick.k=np&&np.k;tick.dk=dk;tick()}},20000);
 $('#v-home').addEventListener('click',function(e){if(e.target.closest('[data-dayall]')){dTab='day';dSel=0;go('duas');return}var b=e.target.closest('[data-fav]');if(b)openFav(b.dataset.fav);var w=e.target.closest('[data-wk]');if(w)openWeekday(+w.dataset.wk)});
 
@@ -396,7 +410,7 @@ function logCard(){syncDone();var ks=['f','d','a','m','i'],td=new Date(),tk=dkey
 R.pray=function(){
   var T=todayTimes(),np=nextPrayer(),T2=todayTimes(1);
   var html='<div class="card"><div class="row"><div><b>'+esc(S.city.n)+'</b><div class="mu">'+ar(S.city.lat.toFixed(3))+'، '+ar(S.city.lng.toFixed(3))+'</div></div><button class="btn o" style="flex:none" data-href="set">تغيير</button></div></div>';
-  html+='<div class="card"><h2>اليوم — '+esc(gStr(new Date()))+'</h2>'+timesRows(T,np)+'</div>';
+  html+='<div class="card"><h2>اليوم — '+esc(gStr(new Date()))+'</h2>'+timesRows(T,np)+'</div>'+qzCard(T);
   html+='<div class="card"><h2>🔔 الأذان والتنبيهات</h2><div class="chips" style="margin-bottom:10px">'+['f','d','a','m','i'].map(function(k){return '<span class="chip">'+PNAME[k]+': '+['إيقاف','تنبيه','أذان 🔊'][S.notif[k]||0]+'</span>'}).join('')+'</div><button class="btn" style="width:100%" data-href="notif">⚙️ إعدادات الأذان والتذكيرات</button></div>';
   html+=logCard();
   html+='<div class="card"><h2>بكرة</h2>'+timesRows(T2,null)+'</div>';
@@ -453,6 +467,8 @@ function schedule(extra){
     ks.forEach(function(k,j){var m=S.notif[k];if(!m||!T[k])return;var t=T[k].getTime();
       add({id:1000+o*10+j,t:t,kind:m===2?'adhan':'prayer',fajr:k==='f',title:'حان الآن وقت صلاة '+PNAME[k],text:'الله أكبر — '+S.city.n,go:'pray',pk:k,dk:dkey(day),fade:!!S.fade,keys:!!S.akeys});
       if(S.pre)add({id:2000+o*10+j,t:t-S.pre*60e3,kind:'note',title:'باقي '+S.pre+' دقيقة على صلاة '+PNAME[k],text:'وقت '+PNAME[k]+' '+hm(T[k]),go:'pray'})});
+    if(S.qz){QZP.forEach(function(q,j){var end=T[q[3]];if(!end||!T[q[2]])return;var et=end.getTime(),tt=et-S.qz*60e3;if(tt<T[q[2]].getTime())return;
+      add({id:7500+o*5+j,t:tt,kind:'note',title:'⏳ باقي '+ar(S.qz)+' دقيقة وتصير '+q[4]+' قضاء',text:'آخر وقتها '+hm(end)+' — إذا صليت اضغط ✅ وما يجيك',go:'pray',chk:q[1].join(','),cdk:dkey(day),pk:q[1].length===1?q[1][0]:'',dk:q[1].length===1?dkey(day):''})})}
     if(o===0&&!window.QURAN&&!schedule.q){schedule.q=1;needQ().then(function(){schedule()})}
     var ax=aodFor(day),evs=evOn(h,day).map(function(e){return e[2]}).join(' · '),du=wd===4?'ليلة الجمعة: دعاء كميل':wd===2?'ليلة الأربعاء: دعاء التوسل':wd===5?'الجمعة: الندبة · السمات':'دعاء يوم '+WD[wd];
     if(h.m===9)du='شهر رمضان: دعاء الافتتاح والسحر';
@@ -551,6 +567,7 @@ R.notif=function(){var ai=NATIVE&&NATIVE.adhanInfo?adhanInfo():{};
   var html='<div class="card" style="text-align:center"><button class="btn" style="width:100%" id="ntRec">⚡ الإعداد المقترح</button><div class="mu" style="margin-top:6px;line-height:1.7">أذان للفجر والظهر والمغرب · تنبيه للعصر والعشاء · قبل الوقت ١٠ دقايق · الأذان الشيعي · تذكيرات الأدعية الأساسية</div></div>'+
     '<div class="card"><h2>🕌 الصلاة</h2>'+['f','d','a','m','i'].map(function(k){return '<div class="sw"><span>'+PNAME[k]+'</span><span class="seg">'+MODES.map(function(m){return '<button class="'+(S.notif[k]===m[0]?'on':'')+'" data-nm="'+k+':'+m[0]+'">'+m[1]+'</button>'}).join('')+'</span></div>'}).join('')+
     '<div class="sw"><span>تنبيه قبل الوقت</span><select id="preSel2" style="width:auto">'+[0,5,10,15,20,30].map(function(m){return '<option value="'+m+'"'+(S.pre==m?' selected':'')+'>'+(m?ar(m)+' دقيقة':'بدون')+'</option>'}).join('')+'</select></div>'+
+    '<div class="sw"><span>⏳ تذكير قبل ما تصير الصلاة قضاء<div class="mu">ما يجيك إذا سجّلت إنك صليت</div></span><select id="qzSel" style="width:auto">'+[0,10,15,20,30,45,60].map(function(m){return '<option value="'+m+'"'+(S.qz==m?' selected':'')+'>'+(m?ar(m)+' دقيقة':'بدون')+'</option>'}).join('')+'</select></div>'+
     '<div class="mu" style="margin-top:6px">«أذان» يشغّل الأذان كامل حتى لو الجوال مقفول، ويطلع لك زر «إيقاف الأذان». «تنبيه» إشعار بصوت التنبيه العادي.</div></div>';
   html+='<div class="card"><h2>🔊 صوت الأذان</h2>'+
     '<div class="sw"><span>الأذان<div class="mu">'+esc(ai.n||'صوت المنبه حق الجوال')+'</div></span><span><button class="small" data-ap="n">📂 اختر</button> <button class="small" data-at="n">▶︎ جرّب</button></span></div>'+
@@ -586,7 +603,7 @@ $('#v-notif').addEventListener('click',function(e){var t=e.target;
   if(t.id==='batB'&&NATIVE&&NATIVE.openBattery)NATIVE.openBattery();
   if(t.id==='diagB2'){diagSheet();return}
   if(t.id==='ntTest'){if(NATIVE&&NATIVE.setReminders){try{NATIVE.askNotif()}catch(z){}schedule({id:9999,t:Date.now()+5000,kind:'note',title:'🔔 تجربة',text:'الإشعارات شغالة ✅',go:'notif'});toast('بيوصلك إشعار بعد ٥ ثواني')}else toast('يشتغل داخل تطبيق الأندرويد')}});
-$('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}if(t.dataset.drl){S.drT.layl=+t.value;save();schedule()}});
+$('#v-notif').addEventListener('change',function(e){var t=e.target;if(t.id==='preSel2'){S.pre=+t.value;save();schedule()}if(t.id==='qzSel'){S.qz=+t.value;save();schedule()}if(t.dataset.drt){S.drT[t.dataset.drt]=t.value;save();schedule()}if(t.dataset.drl){S.drT.layl=+t.value;save();schedule()}});
 document.addEventListener('visibilitychange',function(){if($('#v-qibla').classList.contains('on')){if(document.hidden)stopCompass();else R.qibla()}if(!document.hidden&&syncDone()&&$('#v-pray').classList.contains('on'))try{R.pray()}catch(e){}if(!document.hidden&&$('#v-notif').classList.contains('on'))try{R.notif()}catch(e){}if(!document.hidden&&NATIVE&&NATIVE.adhanStop){try{if(adhanInfo().playing&&location.hash.indexOf('notif')<0)NATIVE.adhanStop()}catch(e){}}});
 
 /* ========== Quran (Tarteel-style: mushaf pages, per-ayah audio, recitation check, hifz, progress) ========== */
@@ -2718,7 +2735,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=79,APP_VN='2.68',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=80,APP_VN='2.69',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

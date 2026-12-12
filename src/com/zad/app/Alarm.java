@@ -115,6 +115,23 @@ public class Alarm extends BroadcastReceiver {
         try { return Widget.prayed(c, new JSONArray(p(c).getString("rem", "[]")), pk); } catch (Throwable t) { return false; }
     }
 
+    /** every pk prayed on day dk: the app's log (rem item kind "pl" for that dk) or a native «✅ صليت» not yet merged. */
+    static boolean allPrayed(Context c, String[] pks, String dk) {
+        try {
+            JSONArray a = new JSONArray(p(c).getString("rem", "[]")); JSONObject pl = null;
+            for (int k = 0; k < a.length(); k++) { JSONObject x = a.getJSONObject(k); if ("pl".equals(x.optString("kind")) && dk.equals(x.optString("dk"))) { pl = x; break; } }
+            String v = pl == null ? "" : pl.optString("v"), seen = pl == null ? "," : "," + pl.optString("ns") + ",";
+            JSONArray d = new JSONArray(p(c).getString("done", "[]"));
+            for (String pk : pks) {
+                if (v.contains(pk)) continue;
+                boolean ok = false;
+                for (int k = 0; k < d.length() && !ok; k++) { String e = d.optString(k); if ((e + "|").startsWith(pk + "|" + dk + "|") && !seen.contains("," + e + ",")) ok = true; }
+                if (!ok) return false;
+            }
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
     static PendingIntent doneIntent(Context c, String pk, String dk, int nid) {
         Intent in = new Intent(c, Alarm.class).setAction("com.zad.app.DONE").putExtra("pk", pk).putExtra("dk", dk).putExtra("nid", nid);
         return PendingIntent.getBroadcast(c, 5000 + nid, in, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
@@ -123,6 +140,8 @@ public class Alarm extends BroadcastReceiver {
     static void fire(Context c, JSONObject o) {
         String kind = o.optString("kind", "note");
         if (!"adhan".equals(kind) && !"prayer".equals(kind) && !"note".equals(kind)) return; // widget-only items (time/wd/pl/tick)
+        String chk = o.optString("chk", "");
+        if (!chk.isEmpty() && allPrayed(c, chk.split(","), o.optString("cdk", ""))) return;   // «تصير قضاء» reminder: already prayed
         if ("adhan".equals(kind) && System.currentTimeMillis() - o.optLong("t") < 10 * 60000L) {
             try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray"), o.optString("pk", ""), o.optString("dk", ""), o.optBoolean("fade"), o.optBoolean("keys", true)); return; }
             catch (Throwable ignored) { kind = "prayer"; }
