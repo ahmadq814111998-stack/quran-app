@@ -46,6 +46,15 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable sleepR = new Runnable() { public void run() { stopAll(); } };
     final Runnable nextR = new Runnable() { public void run() { startAyah(); } };
+    // 2.67: a streamed dua that drops mid-way (network hiccup / server closes the connection) resumes where it stopped
+    int retries = 0, resumeMs = 0, lastPos = 0, lastDur = 0;
+    android.net.wifi.WifiManager.WifiLock wifi;
+    final Runnable retryR = new Runnable() { public void run() { if (mp != null) startAyah(); } };
+    final Runnable posR = new Runnable() { public void run() {
+        try { if (mp != null && prepared && mp.isPlaying()) { lastPos = mp.getCurrentPosition(); int d = mp.getDuration(); if (d > 0) lastDur = d; if (retries > 0 && lastPos > resumeMs0 + 60000) retries = 0; } } catch (Exception ignored) {}
+        if (single != null) h.postDelayed(this, 2000);
+    } };
+    int resumeMs0 = 0;
     final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { if (!paused) togglePause(); }
     };
@@ -66,7 +75,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         try {
             JSONObject o = new JSONObject();
             o.put("on", true); o.put("paused", x.paused); o.put("s", x.s); o.put("a", x.a); o.put("single", x.single != null);
-            try { if (x.mp != null && x.prepared) { o.put("pos", x.mp.getCurrentPosition()); o.put("dur", x.mp.getDuration()); } } catch (Exception ignored) {}
+            try { if (x.mp != null && x.prepared) { o.put("pos", x.mp.getCurrentPosition()); o.put("dur", x.mp.getDuration()); }
+                  else if (x.single != null) { o.put("pos", Math.max(x.resumeMs, x.lastPos)); o.put("dur", x.lastDur); o.put("buf", x.retries > 0); } } catch (Exception ignored) {}
             o.put("sleep", x.sleepSurahEnd ? -1 : (x.sleepAt > 0 ? Math.max(0, (x.sleepAt - System.currentTimeMillis()) / 60000 + 1) : 0));
             return o.toString();
         } catch (Exception e) { return "{\"on\":false}"; }
@@ -102,6 +112,10 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     void load(JSONObject o) throws Exception {
         rec = o.optString("rec", rec); recName = o.optString("recName", "");
         single = o.has("url") ? o.getString("url") : null; title1 = o.optString("title", "");
+        retries = 0; resumeMs = 0; resumeMs0 = 0; lastPos = 0; lastDur = 0;
+        h.removeCallbacks(retryR); h.removeCallbacks(posR);
+        if (single != null) h.postDelayed(posR, 2000);
+        wifiLock(single == null || single.startsWith("http"));
         JSONArray c = o.optJSONArray("counts"); if (c != null) { counts = new int[c.length()]; for (int k = 0; k < c.length(); k++) counts[k] = c.getInt(k); }
         JSONArray n = o.optJSONArray("names"); if (n != null) { names = new String[n.length()]; for (int k = 0; k < n.length(); k++) names[k] = n.getString(k); }
         s = startS = o.optInt("s", 1); a = startA = o.optInt("a", 1);
@@ -132,6 +146,15 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         }
     }
 
+    void wifiLock(boolean on) {
+        try {
+            if (on) {
+                if (wifi == null) { wifi = ((android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createWifiLock(3, "zad:aud"); wifi.setReferenceCounted(false); }
+                if (!wifi.isHeld()) wifi.acquire();
+            } else if (wifi != null && wifi.isHeld()) wifi.release();
+        } catch (Throwable ignored) {}
+    }
+
     void setSleep(int m) {
         h.removeCallbacks(sleepR);
         sleepSurahEnd = m == -1;
@@ -145,7 +168,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         else if ("prev".equals(cmd)) skip(-1);
         else if ("stop".equals(cmd)) stopAll();
         else if (cmd.startsWith("sleep:")) { try { setSleep(Integer.parseInt(cmd.substring(6))); } catch (Exception ignored) {} }
-        else if (cmd.startsWith("seek:")) { try { if (mp != null && prepared) mp.seekTo(Integer.parseInt(cmd.substring(5))); } catch (Exception ignored) {} }
+        else if (cmd.startsWith("seek:")) { try { int v = Integer.parseInt(cmd.substring(5)); if (mp != null && prepared) mp.seekTo(v); else if (single != null && retries > 0) { resumeMs = resumeMs0 = lastPos = v; } } catch (Exception ignored) {} }
         else if (cmd.startsWith("spd:")) { try { spd = Float.parseFloat(cmd.substring(4)); applySpeed(); } catch (Exception ignored) {} }
     }
 
@@ -185,13 +208,21 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
 
     @Override public void onPrepared(MediaPlayer m) {
         prepared = true;
+        if (resumeMs > 0) {
+            final int to = resumeMs; resumeMs = 0;
+            m.setOnSeekCompleteListener(new MediaPlayer.OnSeekCompleteListener() { public void onSeekComplete(MediaPlayer x) {
+                x.setOnSeekCompleteListener(null);
+                if (x == mp && !paused) { try { x.start(); } catch (Exception ignored) {} if (spd != 1f) applySpeed(); }
+            } });
+            try { m.seekTo(to); return; } catch (Exception e) { m.setOnSeekCompleteListener(null); }
+        }
         if (paused) return;
         m.start();
         if (spd != 1f) applySpeed();
     }
 
     @Override public void onCompletion(MediaPlayer m) {
-        if (single != null) { stopAll(); return; }
+        if (single != null) { if (!streamRetry(m, false)) stopAll(); return; }
         if (bas) { bas = false; startAyah(); return; }
         if (rep == 0 || repLeft > 1) {               // repeat this ayah
             if (repLeft > 1) repLeft--;
@@ -216,7 +247,26 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         startAyah();
     }
 
+    /** Early end of a streamed single track → reopen the URL and seek back (≤6 tries, reset after 1 min of good play). */
+    boolean streamRetry(MediaPlayer m, boolean err) {
+        if (single == null || !single.startsWith("http") || retries >= 6) return false;
+        int pos = lastPos, dur = lastDur;
+        try { if (prepared) { pos = Math.max(pos, m.getCurrentPosition()); int d = m.getDuration(); if (d > 0) dur = d; } } catch (Exception ignored) {}
+        if (dur > 0 && pos >= dur - 4000) return false;     // really finished
+        if (dur <= 0 && !err) return false;                 // unknown length: only an error means a drop
+        if (pos <= 0 && err && retries >= 2) return false;  // never started: bad link, give up sooner
+        if (retries > 0 && pos <= resumeMs0 + 5000) return false;  // no progress since last retry (VBR duration estimate past the real end)
+        retries++;
+        lastPos = pos; if (dur > 0) lastDur = dur;
+        resumeMs = Math.max(0, pos - 2000); resumeMs0 = resumeMs;
+        prepared = false;
+        h.removeCallbacks(retryR); h.postDelayed(retryR, 1500L * retries);
+        refresh();
+        return true;
+    }
+
     @Override public boolean onError(MediaPlayer m, int what, int extra) {
+        if (streamRetry(m, true)) return true;
         js("window.onQErr&&onQErr()");
         stopAll();
         return true;
@@ -237,8 +287,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         if (mp == null) return;
         paused = !paused;
         try {
-            if (paused) { if (mp.isPlaying()) mp.pause(); }
-            else { am.requestAudioFocus(this, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); if (prepared) mp.start(); }
+            if (paused) { if (mp.isPlaying()) mp.pause(); wifiLock(false); }
+            else { wifiLock(single == null || single.startsWith("http")); am.requestAudioFocus(this, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); if (prepared) mp.start(); }
         } catch (Exception ignored) {}
         js("window.onQState&&onQState('" + (paused ? "pause" : "play") + "')");
         refresh();
@@ -252,6 +302,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
 
     void stopAll() {
         h.removeCallbacksAndMessages(null);
+        wifiLock(false); wifi = null;
         Vol.release(le); le = null;
         try { if (mp != null) { mp.release(); } } catch (Exception ignored) {}
         mp = null;

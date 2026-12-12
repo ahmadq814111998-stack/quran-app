@@ -1,6 +1,1 @@
-{
- "versionCode": 77,
- "versionName": "2.66",
- "notes": "📖 استوديو التلاوة: الآيات صارت داخل الاستوديو — اقرأ منها وإنت تسجّل (الأعلى والغاشية، قصار السور، الرحمن، الملك).",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
-}
+{"versionCode":78,"versionName":"2.67","notes":"إصلاح الأدعية والزيارات اللي تشتغل شوي وتوقف: إذا انقطع الاتصال يرجع يكمّل من نفس المكان","apk":"https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"}

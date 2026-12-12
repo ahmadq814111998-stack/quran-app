@@ -1556,8 +1556,8 @@ function daStop(){if(NAUD){if(DA.on)try{NATIVE.qCtl('stop')}catch(e){}}else $('#
 function daSeek(d){if(!DA.on)return;if(NAUD){try{NATIVE.qCtl(d>0?'next':'prev')}catch(e){}}else{var au=$('#aud');au.currentTime=Math.max(0,au.currentTime+d*15)}}
 function fmtT(ms){var s=Math.floor((ms||0)/1000);return ar(Math.floor(s/60)+':'+('0'+s%60).slice(-2))}
 function daTick(){clearTimeout(DA.t);var el=$('#daBar');if(!el||!DA.on)return;var pos=0,dur=0;
-  if(NAUD){try{var j=JSON.parse(NATIVE.qState());if(!j.on||!j.single){DA.on=false;daPaint();return}DA.paused=!!j.paused;pos=j.pos||0;dur=j.dur||0}catch(e){}}else{var au=$('#aud');pos=au.currentTime*1000;dur=(au.duration||0)*1000}
-  var pr=$('#daProg');if(pr)pr.style.width=(dur?pos/dur*100:0)+'%';var tm=$('#daTime');if(tm)tm.textContent=fmtT(pos)+' / '+fmtT(dur);
+  if(NAUD){try{var j=JSON.parse(NATIVE.qState());if(!j.on||!j.single){DA.on=false;daPaint();return}DA.paused=!!j.paused;DA.buf=!!j.buf;pos=j.pos||0;dur=j.dur||0}catch(e){}}else{var au=$('#aud');pos=au.currentTime*1000;dur=(au.duration||0)*1000}
+  var pr=$('#daProg');if(pr)pr.style.width=(dur?pos/dur*100:0)+'%';var tm=$('#daTime');if(tm)tm.textContent=(DA.buf?'⏳ يرجّع الاتصال… ':'')+fmtT(pos)+' / '+fmtT(dur);
   DA.t=setTimeout(daTick,1000)}
 function daPaint(){var el=$('#daBar');if(!el)return;var tr=duaAudio(curT&&curT.n);el.style.display='block';
   if(!tr){el.innerHTML='<div class="row" style="align-items:center"><span class="mu" style="flex:1">ما فيه تسجيل لهذا الدعاء</span><button class="small" data-da="add">📂 أضف تسجيل من جوالك</button></div>';return}
@@ -2621,7 +2621,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=77,APP_VN='2.66',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=78,APP_VN='2.67',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
