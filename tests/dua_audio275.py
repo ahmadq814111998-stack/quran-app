@@ -16,7 +16,7 @@ async def main():
             ok&=bool(good); print('PASS' if good else 'FAIL',x,len(r or []),(r or [['','']])[0][1])
         # links reuse existing tracks with «الدعاء · القارئ» labels
         lab=await pg.evaluate("zadTest.duaAudio(MAF.x[97][1],97).map(function(t){return t[1]}).join(' | ')")
-        good='زيارة الحسين' in lab and 'دعاء كميل · ' in lab; ok&=good; print('PASS' if good else 'FAIL','labels',lab)
+        good='زيارة الحسين' in lab and 'دعاء كميل، ' in lab; ok&=good; print('PASS' if good else 'FAIL','labels',lab)
         # reader bar for a linked «أعمال» item shows the select with labels
         await pg.evaluate("location.hash='t/35/0/'+encodeURIComponent('أعمال ليلة الجمعة')"); await pg.wait_for_timeout(900)
         sel=await pg.evaluate("(function(){var s=document.getElementById('daSel');return s?[].map.call(s.options,function(o){return o.textContent}).join(' | '):''})()")
