@@ -1672,7 +1672,7 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['#154',[['ziyarat/ziarat-warisa.mp3',''],['https://static.rafed.net/MP3Files/doaa/ziarat/s-jafer-almosavei/ziarat-wares.mp3','السيد جعفر الموسوي']],0,'زيارة وارث'],
  ['#217',[['https://static.rafed.net/MP3Files/al-retha/halwaji/1430/ziarat3/ziyarat-alhamezeh.mp3',AH]],0,'زيارة حمزة'],
  ['#227',[['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-alemam-ali/Ziarate-AlImam-Ali(10).mp3','محسن فرهمند آزاد']],0,'زيارة أمير المؤمنين الرابعة'],
- ['#249',[['https://sawtalhoda.com/audio/uploaded/files/maktaba_iza3ia/06-monasabat/08-sha3ban/zeyarat/amir-lka3bi.mp3','أمير الكعبي']],0,'الزيارة الرجبية للحسين'],
+ ['#249',[['https://sawtalhoda.com/audio/uploaded/files/maktaba_iza3ia/06-monasabat/08-sha3ban/zeyarat/amir-lka3bi.mp3','أمير الكعبي'],['https://static.rafed.net/MP3Files/doaa/ziarat/meitham-kadhem/04208-zyarh_alamam_alhsyn_e_fy_awl_ywm_mn_rjb.mp3','ميثم كاظم']],0,'الزيارة الرجبية للحسين'],
  ['#591',[['https://static.rafed.net/MP3Files/doaa/adeeye/hazin/hazin-abazar-halwaji.mp3',AH],['https://static.rafed.net/MP3Files/doaa/adeeye/hazin/10252-dea_alhzyn.mp3','وليد المزيدي']],0,'دعاء الحزين'],
  ['#597',[[IA(14740,1132),'ميثم كاظم']],0,'دعاء التوبة (الصحيفة)'],
  // v2.49: the surahs printed inside Mafatih → full-surah mp3 (mp3quran.net, Mishary Alafasy; server8 redirects to cdn.mp3quran.net)
@@ -1697,9 +1697,18 @@ var DAUD=[ // [match (normalized label contains), [[path, reciter], ...]] — al
  ['دعاء الليله السابعه والعشرين',[['Ramdhan Special/Ram27night.mp3','']]],
  ['دعاء الليله الثامنه والعشرين',[['Ramdhan Special/Ram28night.mp3','']]],
  ['دعاء الليله التاسعه والعشرين',[['Ramdhan Special/Ram29night.mp3','']]],
+ // 2.75: more Mafatih items (Rafed og:audio / imamali voice_download links read from each page; duas.org listing)
+ ['#218',[['https://static.rafed.net/MP3Files/al-retha/halwaji/1430/ziarat3/ziyarat-shohada-ohod.mp3',AH]],0,'زيارة شهداء أحد'],
+ ['#232',[[IA(14699,1073),'زيارة الغدير · أمير الحسيني',0,'أمير الحسيني'],[IA(14698,1072),'ليلة ويوم شهادته · الشيخ شبّر معلّة',0,'الشيخ شبّر معلّة']],0,'زيارات أمير المؤمنين المخصوصة'],
+ ['#148',[[IA(14699,1073),'زيارة الغدير · أمير الحسيني',0,'أمير الحسيني']],0,'زيارة أمير المؤمنين يوم الغدير'],
+ ['#147',[['Misc Duas/Dahwulardh.mp3','']],0,'دعاء يوم دحو الأرض'],
+ ['#274',[['https://static.rafed.net/MP3Files/doaa/ziarat/ziarat-jame-saghire/04999-alzyarh_aljameh_alsghyrh.mp3','الجامعة الصغيرة · محمد باقر النجفي',0,'محمد باقر النجفي']],0,'الزيارات الجامعة'],
  ['دعاء الليله الثلاثين',[['Ramdhan Special/Ram30night.mp3','']]]];
 DAUD.forEach(function(d){if(d[2])d[1].parts=1});
 var DAUDX={};DAUD.forEach(function(d){if(d[0].charAt(0)==='#')DAUDX[+d[0].slice(1)]=d[1]});
+// 2.75: «أعمال» items (day plan) get the duas/ziyarat they contain, each track labelled «الدعاء · القارئ» (max 3 reciters each)
+var DXL={35:[['دعاء كميل','دعاء كميل']],36:[['دعاء الندبه','دعاء الندبة'],['دعاء السمات','دعاء السمات']],91:[['#249','زيارة الحسين']],92:[['#249','زيارة الحسين']],97:[['#249','زيارة الحسين'],['دعاء كميل','دعاء كميل']],106:[['الجوشن الكبير','الجوشن الكبير']],108:[['زياره ليالي القدر','زيارة الحسين ليلة القدر'],['الجوشن الكبير','الجوشن الكبير']],119:[['زياره ليالي القدر','زيارة الحسين ليلة القدر'],['الجوشن الكبير','الجوشن الكبير']],120:[['زياره ليالي القدر','زيارة الحسين ليلة القدر'],['الجوشن الكبير','الجوشن الكبير']],274:[['الجامعه الكبيره','الجامعة الكبيرة']]};
+Object.keys(DXL).forEach(function(x){var out=(DAUDX[x]||[]).slice();DXL[x].forEach(function(l){var d=null;DAUD.forEach(function(e){if(!d&&e[0]===l[0])d=e});if(!d)return;d[1].slice(0,3).forEach(function(t){var rc=t[3]||t[1]||'';out.push([t[0],l[1]+(rc?' · '+rc:''),0,rc])})});if(out.length)DAUDX[x]=out});
 var DAUD_N=DAUD.filter(function(d){return d[0].charAt(0)!=='#'}).map(function(d){var ex=d[0].charAt(0)==='=';return [normAr(d[0].replace(/^=/,'').replace(/\(.*?\)/g,' ')),d[1],ex]});
 function duaKey(name){return normAr(duaQuery(name))}
 function duaAudio(name,x){if(x==null&&curT&&curT.n===name)x=curT.x;var my=(S.myAud||{})[duaKey(name)];var base=null;var n=normAr(String(name||'').replace(/ﷺ/g,' ').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'').trim();if(!n)n=normAr(String(name||'').replace(/[()«»]/g,' ')).trim();if(n)for(var i=0;i<DAUD_N.length;i++)if(DAUD_N[i][2]?n===DAUD_N[i][0]:n.indexOf(DAUD_N[i][0])>=0){base=DAUD_N[i][1];break}if(!base&&x!=null&&DAUDX[x])base=DAUDX[x];if(my){var r=[[my.u,'تسجيلك: '+my.n,1]].concat(base||[]);if(base&&base.parts)r.parts=1;return r}return base}
@@ -2878,7 +2887,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=85,APP_VN='2.74',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=86,APP_VN='2.75',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
