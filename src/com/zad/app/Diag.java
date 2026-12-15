@@ -95,7 +95,20 @@ public class Diag {
     }
 
     /** Settings pages for the «صلّح» buttons. */
+    /** video mode: keep the screen on and hide the system bars */
+    static void awake(final Context c, final boolean on) {
+        if (!(c instanceof android.app.Activity)) return;
+        final android.app.Activity a = (android.app.Activity) c;
+        a.runOnUiThread(new Runnable() { public void run() { try {
+            if (on) a.getWindow().addFlags(128); else a.getWindow().clearFlags(128);   // FLAG_KEEP_SCREEN_ON
+            android.view.View v = a.getWindow().getDecorView();
+            int f = android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+            v.setSystemUiVisibility(on ? v.getSystemUiVisibility() | f : v.getSystemUiVisibility() & ~f);
+        } catch (Throwable ignored) {} } });
+    }
+
     public static void open(Context c, String which) {
+        if ("awake1".equals(which) || "awake0".equals(which)) { awake(c, "awake1".equals(which)); return; }
         String pkg = c.getPackageName(); android.net.Uri u = android.net.Uri.parse("package:" + pkg);
         android.content.Intent i = null;
         try {
