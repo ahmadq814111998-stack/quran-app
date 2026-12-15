@@ -162,6 +162,7 @@ C=[
 ]
 VOL={'k2':'٢','k3':'٣','k4':'٤','k5':'٥','k6':'٦','k7':'٧'}
 DI=re.compile('[ً-ْٰـ‌-‏ٓ]')
+from tools_kabair_fahm import F as FAHM
 def ar(n): return ''.join('٠١٢٣٤٥٦٧٨٩'[int(c)] for c in str(n))
 def tidy(t):
     t=re.sub('[‌-‏﻿]','',t)
@@ -197,7 +198,8 @@ def build(D):
             else:
                 q=ix[(k,i)];tx=cut(re.sub(r'\s+',' ',q['arabicText']),a,b);ref='الكافي ج'+VOL[k]+'، باب '+bab+'، ح'+ar(q['URL'].rstrip('/').split('/')[-1])
             H.append([sp,tidy(tx)+(' …' if b and k!='nh' and b not in ('في النار',) else '.'),ref]+([1] if len(h)>6 else []))
-        out.append(dict(g=g,t=t,d=d,v=v,h=H,r=r))
+        e,x,w,q=FAHM[t]
+        out.append(dict(g=g,t=t,d=d,v=v,h=H,e=e,x=x,w=[list(z) for z in w],q=[q[0],q[1],q[2]],r=r))
     order=[G1,G2,G3,G4,G5,G6,G7,G8];out.sort(key=lambda x:order.index(x['g']))
     return out
 def spoken(sp): return sp.replace('(ص)','صَلَّى اللهُ عَلَيْهِ وَآلِهِ').replace('(ع)','عَلَيْهِ السَّلَامُ' if 'أَحَدُ' not in sp else 'عَلَيْهِمَا السَّلَامُ')
@@ -206,7 +208,7 @@ def clips(it):
     o=[('d',it['t'] and it['d'])]
     for j,h in enumerate(it['h']):
         if len(h)<4: o.append(('h%d'%j,'قَالَ '+spoken(h[0]).rstrip('؟')+': '+spoken(h[1]).replace(' …','.')))
-    o.append(('r',it['r']));return o
+    o+=[('e',it['e']),('x',it['x']),('r',it['r'])];return o
 def hid(t): return hashlib.sha1(t.encode()).hexdigest()[:10]
 if __name__=='__main__':
     o=build(sys.argv[1]);m={}

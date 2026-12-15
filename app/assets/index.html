@@ -189,7 +189,7 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
 .stRec{width:100%;font-size:20px;padding:16px}.stRec.on{background:#c0392b}.stTime{font-size:40px;font-weight:700;color:var(--g2);font-variant-numeric:tabular-nums}
 .stMeter{height:10px;background:var(--ln);border-radius:6px;overflow:hidden;margin:8px 0 12px}.stMeter i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .1s}
 .stF{margin:10px 0}.stQ{font-family:AmiriQ,Amiri;font-size:23px;line-height:2.3;text-align:justify;margin-top:10px;max-height:62vh;overflow-y:auto;padding:4px 2px}.stSu{font-family:Amiri;font-weight:700;text-align:center;color:var(--g2);font-size:19px;margin:10px 0 2px;border-top:1px solid var(--ln);padding-top:6px}.stSu:first-child{border:0}.stBs{text-align:center;font-size:21px}.stAn{color:var(--g2);font-size:19px}.stAdv summary{font-weight:700;margin-top:10px;cursor:pointer}.stF input[type=range]{width:100%;accent-color:var(--g)}
-.kbBar{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:4;padding:10px}.rd-bar.kbR{position:static}.kbL{font-weight:700;color:var(--gold);font-size:15px;margin:14px 0 2px;display:flex;align-items:center;gap:8px}.kbL button{margin-right:auto;min-width:44px;min-height:36px}.kbS{border-radius:10px;padding:2px 8px;margin:0 -8px;scroll-margin-top:190px}.kbS.on{background:rgba(196,154,60,.18)}.kbV{font-family:AmiriQ,Amiri,serif;color:var(--g2);text-align:center}.kbRf{font-size:13px;margin:-8px 0 8px}
+.kbBar{position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:4;padding:10px}.rd-bar.kbR{position:static}.kbL{font-weight:700;color:var(--gold);font-size:15px;margin:14px 0 2px;display:flex;align-items:center;gap:8px}.kbL button{margin-right:auto;min-width:44px;min-height:36px}.kbS{border-radius:10px;padding:2px 8px;margin:0 -8px;scroll-margin-top:190px}.kbS.on{background:rgba(196,154,60,.18)}.kbV{font-family:AmiriQ,Amiri,serif;color:var(--g2);text-align:center}.kbW{padding:7px 0;border-bottom:1px dashed var(--ln);line-height:1.8}.kbW b{font-family:Amiri,serif;font-size:calc(18px*var(--fs));color:var(--g2);margin-left:6px}.kbRf{font-size:13px;margin:-8px 0 8px}
 .bkV{font-size:.68em;color:var(--mu);font-family:system-ui,sans-serif}
 .bkSub{text-align:center;margin:-6px 0 12px;line-height:1.8}.bkSec{font-weight:700;color:var(--gold);padding:10px 4px 4px}.bkSn{font-family:Amiri,serif;font-size:15px;line-height:1.8}.bkH .bkP{font-size:calc(18px*var(--fs));margin:4px 0 0}
 .mushaf .tr{display:block;direction:ltr;text-align:left;text-align-last:left;font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:calc(14px*var(--fs));line-height:1.6;color:var(--mu);margin:2px 0 10px;cursor:default}
@@ -2122,7 +2122,7 @@ function dmRender(){var el=$('#v-dmem'),N=DM.segs.length;if(!N){el.innerHTML='<d
   for(var i=pg*20;i<Math.min(N,pg*20+20);i++){var mi=e&&!stale?e.m[i]:null;html+='<button class="chip'+(i===DM.i?' on':'')+(mi?(mi.at<=dmDay()?' due':' done'):'')+'" data-dms="'+i+'">'+ar(i+1)+'</button>'}
   html+=(pg<pN-1?'<button class="chip" data-dmp="'+(pg+1)+'">←</button>':'')+'</div></div>';
   html+='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>'+(DM.chain?'🔗 من المقطع '+ar(Math.max(0,DM.i-4)+1)+' لين '+ar(DM.i+1):'المقطع '+ar(DM.i+1)+' من '+ar(N))+(m?(isDue?'، 🔁 مراجعة':'، ✅ محفوظ'):'')+'</b></div>'+
-    '<div class="chips" style="margin:8px 0">'+[['r','📖 اقرأ'],['h','🙈 أخفِ'],['f','🔤 أول حرف']].map(function(o){return '<button class="chip'+(DM.mode===o[0]?' on':'')+'" data-dmm="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'+
+    '<div class="chips" style="margin:8px 0">'+[['r','📖 اقرأ'],['h','🙈 أخفِ'],['f','📝 أول حرف']].map(function(o){return '<button class="chip'+(DM.mode===o[0]?' on':'')+'" data-dmm="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div>'+
     '<div class="dmTxt'+(DM.mode==='h'?' dmHide':'')+'" id="dmT">'+dmTxt()+'</div>'+
     '<div id="dmSt" class="mu" style="min-height:22px;margin-top:8px">'+(DM.on?'<span class="dot"></span> يسمعك… اقرأ من حفظك':esc(DM.msg))+'</div><div id="dmPart" class="mu" style="min-height:18px"></div>'+
     '<div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">'+(DM.on?'<button class="btn" id="dmStop" style="flex:1">⏹ وقّف</button>':'<button class="btn" id="dmRec" style="flex:1">🎙️ سمّع</button>')+(DM.chain?'':'<button class="btn o" id="dmOk" style="flex:1">✅ حفظته</button>')+'</div>'+
@@ -2414,18 +2414,21 @@ $('#v-bk').addEventListener('click',function(e){var t=e.target,f=t.closest('[dat
 
 /* ---------- 📕 الذنوب الكبيرة (2.77, spec docs/specs/v277-kabair.md): b_kab.js BK.kab=[{g,t,d,v:['s:a'],h:[[speaker,text,ref,textOnly?]],r,a:{d|h0..|r: clip hash}}]
    Player = one playlist for the whole book (kbAll: index ↔ chapter+section), so the native item number alone tells where we are. Verses always come from the chosen reciter. */
-var KBU='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/audio/kab/',KBNOTE='الأحاديث من كتاب الكافي ونهج البلاغة، والتعريفات والنصايح من إعداد زاد. الآيات بصوت القارئ اللي مختاره، والباقي صوت آلي (كمبيوتر).';
+var KBU='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/audio/kab/',KBNOTE='الأحاديث من كتاب الكافي ونهج البلاغة، والتعريفات والشرح والأمثلة من إعداد زاد. الآيات بصوت القارئ اللي مختاره، والباقي صوت آلي (كمبيوتر).';
 var KB={on:false,paused:false,k:-1,t0:0,all:null};
 function kbSecs(i){var x=BK.kab[i],o=[{k:'d',l:'📖 شنو معناه؟',p:x.d,c:x.a.d}];
   x.v.forEach(function(v){var z=v.split(':'),s=+z[0],a=+z[1];o.push({k:'v',l:'🕋 سورة '+QURAN[s-1][0]+'، آية '+ar(a),p:QURAN[s-1][2][a-1],s:s,a:a})});
   x.h.forEach(function(h,j){o.push({k:'h',l:'💬 '+h[0],p:h[1],rf:h[2],c:x.a['h'+j]})});
-  o.push({k:'r',l:'🌱 شلون أتركه؟',p:x.r,c:x.a.r});return o}
+  o.push({k:'e',l:'💡 فهّمني',p:x.e,c:x.a.e});o.push({k:'w',l:'📝 معاني الكلمات',p:x.w.map(function(z){return z[0]+': '+z[1]}).join('، '),w:x.w});
+  o.push({k:'x',l:'🏠 مثال من حياتنا',p:x.x,c:x.a.x});o.push({k:'r',l:'🌱 شلون أتركه؟',p:x.r,c:x.a.r});return o}
 function kbAll(){if(!KB.all){KB.all=[];BK.kab.forEach(function(x,i){kbSecs(i).forEach(function(q,j){if(q.s||q.c)KB.all.push({i:i,j:j,q:q,t:x.t})})})}return KB.all}
 function kbFind(i,j){var A=kbAll();for(var k=0;k<A.length;k++)if(A[k].i===i&&A[k].j>=j||A[k].i>i)return k;return 0}
 function kbUrl(q){if(q.s)return aUrl(q.s,q.a);var f=ddlHas('kab/'+q.c);return f?'file://'+DDL.dir+'/'+f:KBU+q.c+'.mp3'}
-function kbBody(i){return kbSecs(i).map(function(q,j){return '<div class="kbS" id="kb'+j+'"><div class="kbL"><span>'+esc(q.l)+'</span>'+(q.s||q.c?'<button class="small" data-kbp="'+j+'" aria-label="اسمع من هني">▶︎</button>':'')+'</div><p class="bkP'+(q.k==='v'?' kbV':'')+'">'+(q.k==='v'?'﴿'+esc(q.p)+'﴾':esc(q.p))+'</p>'+(q.rf?'<div class="mu kbRf">📚 '+esc(q.rf)+'</div>':'')+'</div>'}).join('')}
-function kbHome(el){var last='',h='<div class="card kbBar" id="kbBar"></div><div class="card"><div class="mu" style="line-height:1.8">'+ar(BK.kab.length)+' باب. كل باب: معنى الذنب، آياته، أحاديثه، وشلون تتركه. هذا كتاب مختصر من إعداد زاد، مو نص كتاب السيد دستغيب.</div><div id="kbDl"></div></div><div class="card">';
-  BK.kab.forEach(function(x,i){if(x.g!==last){h+='<div class="bkSec">'+esc(x.g)+'</div>';last=x.g}h+='<div class="li" data-href="bk/kb/'+i+'"><div class="num">'+ar(i+1)+'</div><div class="t">'+esc(x.t)+'</div><span class="mu">‹</span></div>'});
+function kbBody(i){return kbSecs(i).map(function(q,j){return '<div class="kbS" id="kb'+j+'"><div class="kbL"><span>'+esc(q.l)+'</span>'+(q.s||q.c?'<button class="small" data-kbp="'+j+'" aria-label="اسمع من هني">▶︎</button>':'')+'</div>'+(q.w?q.w.map(function(z){return '<div class="kbW"><b>'+esc(z[0])+'</b> '+esc(z[1])+'</div>'}).join('')+'</div>':'<p class="bkP'+(q.k==='v'?' kbV':'')+'">'+(q.k==='v'?'﴿'+esc(q.p)+'﴾':esc(q.p))+'</p>'+(q.rf?'<div class="mu kbRf">📚 '+esc(q.rf)+'</div>':'')+'</div>')}).join('')+kbQuiz(i)}
+/* one «هل فهمت؟» question per chapter; S.bk.kbQ[title]=1 when answered right */
+function kbQuiz(i,pick){var x=BK.kab[i],q=x.q,ok=pick===q[2];return '<div class="kbS" id="kbQz"><div class="kbL"><span>🧠 هل فهمت؟</span>'+((S.bk.kbQ||{})[x.t]?'<span>✅</span>':'')+'</div><div class="g14Qt">'+esc(q[0])+'</div>'+q[1].map(function(a,j){return '<button class="g14O'+(pick!=null&&j===pick?(ok?' ok':' er'):'')+'" data-kbq="'+j+'"'+(ok?' disabled':'')+'>'+esc(a)+'</button>'}).join('')+(pick!=null?'<div class="g14Ex">'+(ok?'✅ صح عليك':'❌ لا، ارجع لـ«💡 فهّمني» وجرّب مرة ثانية')+'</div>':'')+'</div>'}
+function kbHome(el){var last='',h='<div class="card kbBar" id="kbBar"></div><div class="card"><div class="mu" style="line-height:1.8">'+ar(BK.kab.length)+' باب. كل باب: معنى الذنب، آياته، أحاديثه، شرح مبسّط، مثال، وشلون تتركه. فهمت '+ar(BK.kab.filter(function(x){return (S.bk.kbQ||{})[x.t]}).length)+' من '+ar(BK.kab.length)+' 🧠<br>هذا كتاب مختصر من إعداد زاد، مو نص كتاب السيد دستغيب.</div><div id="kbDl"></div></div><div class="card">';
+  BK.kab.forEach(function(x,i){if(x.g!==last){h+='<div class="bkSec">'+esc(x.g)+'</div>';last=x.g}h+='<div class="li" data-href="bk/kb/'+i+'"><div class="num">'+ar(i+1)+'</div><div class="t">'+esc(x.t)+'</div>'+((S.bk.kbQ||{})[x.t]?'<span title="فهمته">✅</span>':'')+'<span class="mu">‹</span></div>'});
   el.innerHTML=h+'</div><div class="mu" style="text-align:center;padding:0 8px 14px">'+KBNOTE+'</div>';BK.cur=null;kbPaint();kbDlPaint();if(!KB.on)kbSync()}
 function kbView(){var h=(location.hash||'').slice(1).split('/');return h[0]==='bk'&&h[1]==='kb'?(h[2]!=null&&h[2]!==''?+h[2]:-1):null}
 /* other players call this when they take over */
@@ -2450,7 +2453,7 @@ function kbPaint(){var el=$('#kbBar');if(!KB.on)$$('.kbS.on').forEach(function(e
   if(!KB.on){var c=S.bk.kb||0;el.innerHTML='<div class="row" style="gap:6px"><button class="btn" data-kb="go" style="flex:1">▶︎ '+(v>=0?'اسمع الباب':'اسمع الكتاب'+(c?' من «'+esc(BK.kab[c]?BK.kab[c].t:'')+'»':''))+'</button>'+(v<0&&c?'<button class="small" data-kb="first">من الأول</button>':'')+'</div>';return}
   el.innerHTML='<div class="row" style="gap:6px;align-items:center"><button class="small" data-kb="prev" aria-label="المقطع السابق">⏮</button><button class="btn" data-kb="tog" style="flex:none;padding:8px 16px" aria-label="تشغيل أو إيقاف">'+(KB.paused?'▶︎':'⏸')+'</button><button class="small" data-kb="next" aria-label="المقطع التالي">⏭</button><button class="small" data-kb="stop" aria-label="إنهاء">⏹</button><span class="sp"></span><button class="small" data-kb="spd">'+ar(String(sp)).replace('.','٫')+'×</button><button class="small" data-kb="sl">⏲'+(KB.sl?' '+ar(KB.sl):'')+'</button></div>'+(x?'<div class="mu" style="margin-top:6px"'+(v!==x.i?' data-href="bk/kb/'+x.i+'"':'')+'>🔊 '+esc(x.t)+'، '+esc(x.q.l.replace(/^\S+ /,''))+(v!==x.i?' ‹':'')+'</div>':'')}
 /* offline copy of the narration (uses DDl like the duas; verses stay streamed unless the surah is downloaded) */
-function kbFiles(){var o=[];BK.kab.forEach(function(x){for(var k in x.a)o.push({f:dFile('kab/'+x.a[k]),u:KBU+x.a[k]+'.mp3',n:'الذنوب الكبيرة: '+x.t,z:Math.round((BK.kabMB||20)*1e6/170)})});return o}
+function kbFiles(){var o=[];BK.kab.forEach(function(x){for(var k in x.a)o.push({f:dFile('kab/'+x.a[k]),u:KBU+x.a[k]+'.mp3',n:'الذنوب الكبيرة: '+x.t,z:Math.round((BK.kabMB||20)*1e6/270)})});return o}
 function kbDlPaint(){var el=$('#kbDl');if(!el||!NATIVE||!NATIVE.dDl)return;if(!DDL.ld)ddlLoad();var A=kbFiles(),n=A.filter(function(x){return !DDL.files[x.f]}).length;
   el.innerHTML='<div class="row" style="align-items:center;gap:6px;margin-top:8px"><span class="mu" style="flex:1">'+(n?(DDL.busy?'⬇️ يتحمّل… باقي '+ar(n)+' مقطع':'تبي تسمعه بدون نت؟ (تقريباً '+ar(BK.kabMB)+' ميغا)'):'✅ الصوت محمّل (الآيات تحتاج نت إلا السور اللي محمّلها)')+'</span>'+(DDL.busy&&n?'':'<button class="small" data-kb="'+(n?'dl':'rm')+'">'+(n?'⬇️ حمّل':'🗑️')+'</button>')+'</div>'}
 window.onDDl=(function(prev){return function(st){prev.apply(null,arguments);if(st===2||st<0)kbDlPaint()}})(window.onDDl);
@@ -2459,7 +2462,8 @@ window.onQState=(function(prev){return function(st){if(!KB.on&&st!=='stop')kbSyn
 function kbSync(){if(!NAUD)return;var j={};try{j=JSON.parse(NATIVE.qState())}catch(e){return}if(j.on&&j.list){DA.on=false;PL.on=false;KB.on=true;KB.paused=!!j.paused;var ch=KB.k!==j.li;KB.k=j.li;if(ch)kbShow();else kbPaint()}else if(KB.on&&Date.now()-KB.t0>3000)kbOff()}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)kbSync()});
 $('#aud').addEventListener('ended',function(){if(!KB.on||NAUD)return;if(KB.k+1>=kbAll().length){kbOff();return}KB.k++;kbJs();kbShow()});
-document.addEventListener('click',function(e){var p=e.target.closest('[data-kbp]');if(p){var v=kbView();if(v>=0)kbPlay(kbFind(v,+p.dataset.kbp));return}
+document.addEventListener('click',function(e){var z=e.target.closest('[data-kbq]');if(z){var n=kbView(),c=+z.dataset.kbq;if(n>=0){if(c===BK.kab[n].q[2]){S.bk.kbQ=S.bk.kbQ||{};S.bk.kbQ[BK.kab[n].t]=1;save()}$('#kbQz').outerHTML=kbQuiz(n,c)}return}
+  var p=e.target.closest('[data-kbp]');if(p){var v=kbView();if(v>=0)kbPlay(kbFind(v,+p.dataset.kbp));return}
   var b=e.target.closest('[data-kb]');if(!b)return;var k=b.dataset.kb,w=kbView();
   if(k==='go')kbPlay(kbFind(w>=0?w:(S.bk.kb||0),0));else if(k==='first')kbPlay(0);else if(k==='tog')kbToggle();else if(k==='stop')kbStop();else if(k==='next')kbSkip(1);else if(k==='prev')kbSkip(-1);
   else if(k==='spd'){var L=[1,1.25,1.5,0.75],s=L[(L.indexOf(S.bk.kbSpd||1)+1)%L.length];S.bk.kbSpd=s;save();if(NAUD)try{NATIVE.qCtl('spd:'+s)}catch(x){}else $('#aud').playbackRate=s;kbPaint()}
@@ -2588,7 +2592,7 @@ function stReport(an){var l=an.level,f0=an.f0,o=[];
   o.push(['🎚️','مستوى التسجيل: '+(l<-30?'واطي':l>-14?'عالي':'زين')+' ('+ar(Math.round(l))+' dBFS)']);
   o.push(['🗣️','طبقة صوتك: '+(f0<140?'عميقة':f0>220?'حادة':'متوسطة')+' (~'+ar(Math.round(f0))+' هرتز)']);
   o.push(['🌫️','الكتمة: '+(an.mud>2?'واضحة':an.mud>-1?'خفيفة':'ما فيه')]);
-  o.push(['🔤','وضوح الحروف: '+(an.pres<-10?'ضعيف':an.pres<-5?'متوسط':'زين')]);
+  o.push(['📝','وضوح الحروف: '+(an.pres<-10?'ضعيف':an.pres<-5?'متوسط':'زين')]);
   o.push(['🐍','صفير السين والصاد: '+(an.sib>-10?'عالي':an.sib>-16?'متوسط':'قليل')]);
   o.push(['📈','الفرق بين الهادي والعالي: '+(an.dr>18?'كبير':an.dr>12?'متوسط':'قليل')+' ('+ar(Math.round(an.dr))+' dB)']);
   o.push(['🏛️','صدى المكان: '+(an.decay<12?'فيه صدى':'قليل')]);
@@ -2951,7 +2955,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=88,APP_VN='2.77',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=89,APP_VN='2.78',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

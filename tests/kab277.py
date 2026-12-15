@@ -44,13 +44,17 @@ async def main():
         # section button
         await E("location.hash='bk/kb/34'"); await pg.wait_for_timeout(500); await pg.click('[data-kbp="2"]'); await pg.wait_for_timeout(200)
         ok(await E("(function(){var x=zadTest.kbAll()[zadTest.KB.k];return x.i===34&&x.j===2})()"),'▶︎ on a section')
+        # 2.78 explain layer: 💡 + example read aloud, words text only, quiz
+        await E("location.hash='bk/kb/35'"); await pg.wait_for_timeout(500); tx=await pg.inner_text('#v-bk'); ok(all(s in tx for s in ('💡 فهّمني','🏠 مثال','📝 معاني','🧠 هل فهمت')),'explain sections'); ok(await pg.locator('.kbW').count()==3,'hard words')
+        await pg.locator('#kbQz').scroll_into_view_if_needed(); await pg.click('[data-kbq="0"]'); ok('❌' in await pg.inner_text('#kbQz'),'wrong answer'); await pg.click('[data-kbq="1"]'); ok('✅' in await pg.inner_text('#kbQz') and await E("zadTest.S.bk.kbQ['الغيبة']")==1,'right answer saved')
+        await E("document.querySelector('.kbW').scrollIntoView();window.scrollBy(0,-260)"); await pg.wait_for_timeout(200); await pg.screenshot(path=SH+'kb_fahm.png')
         # text-only hadith has no play button
-        await E("location.hash='bk/kb/1'"); await pg.wait_for_timeout(500); ok(await pg.locator('.kbS').count()-await pg.locator('[data-kbp]').count()==1,'long hadith is text only')
+        await E("location.hash='bk/kb/1'"); await pg.wait_for_timeout(500); ok(await pg.locator('.kbS').count()-await pg.locator('[data-kbp]').count()==3,'long hadith, words and quiz are text only')
         # dua takes over
         await E("location.hash='fav/%D8%AF%D8%B9%D8%A7%D8%A1 %D9%83%D9%85%D9%8A%D9%84'"); await pg.wait_for_timeout(1200)
         if await pg.locator('[data-da^="p"]').count(): await pg.click('[data-da^="p"] >> nth=0'); ok(not await E("zadTest.KB.on"),'dua takes over')
         # offline
-        await E("location.hash='bk/kb'"); await pg.wait_for_timeout(600); await pg.click('[data-kb="dl"]'); d=await E("__dl"); ok(len(d)>=165 and all(re.match(r'd[0-9a-f]{8}\.mp3$',x[0]) for x in d) and len({x[0] for x in d})==len(d),'download list %d'%len(d))
+        await E("location.hash='bk/kb'"); await pg.wait_for_timeout(600); await pg.click('[data-kb="dl"]'); d=await E("__dl"); ok(len(d)==270 and all(re.match(r'd[0-9a-f]{8}\.mp3$',x[0]) for x in d) and len({x[0] for x in d})==len(d),'download list %d'%len(d))
         await E("window.__files={};__files[__dl[0][0]]=50000;onDDl(2,1,1,1,1,__dl[0][0])"); await pg.wait_for_timeout(100); await pg.click('[data-kb="first"]') if await pg.locator('[data-kb="first"]').count() else await pg.click('[data-kb="go"]'); u=await E("calls.filter(function(x){return x[0]==='play'}).pop()[1].list[0].u"); ok(u.startswith('file:///x/d/d'),'plays downloaded file '+u)
         # search + share
         await E("location.hash='lib'"); await pg.wait_for_timeout(400); await pg.fill('#bkQ','النميمة'); await pg.wait_for_timeout(1800); ok('الذنوب الكبيرة' in await pg.inner_text('#bkRes'),'search finds the book')
