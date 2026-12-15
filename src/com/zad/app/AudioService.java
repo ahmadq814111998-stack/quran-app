@@ -38,6 +38,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     float spd = 1f;
     boolean bas, paused, prepared, sleepSurahEnd, transientLoss;
     String single = null, title1 = "";
+    // 2.77 playlist («الذنوب الكبيرة»): list = [{u:url}|{s,a}, t:title], li = current item; every item plays as `single`
+    JSONArray list = null; int li = 0, badItems = 0;
     long sleepAt = 0;
     MediaPlayer mp;
     android.media.audiofx.LoudnessEnhancer le;   // «قوة الصوت» gain (Vol)
@@ -75,6 +77,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         try {
             JSONObject o = new JSONObject();
             o.put("on", true); o.put("paused", x.paused); o.put("s", x.s); o.put("a", x.a); o.put("single", x.single != null); o.put("drops", x.drops);
+            if (x.list != null) { o.put("list", true); o.put("li", x.li); }
             try { if (x.mp != null && x.prepared) { o.put("pos", x.mp.getCurrentPosition()); o.put("dur", x.mp.getDuration()); }
                   else if (x.single != null) { o.put("pos", Math.max(x.resumeMs, x.lastPos)); o.put("dur", x.lastDur); o.put("buf", x.retries > 0); } } catch (Exception ignored) {}
             o.put("sleep", x.sleepSurahEnd ? -1 : (x.sleepAt > 0 ? Math.max(0, (x.sleepAt - System.currentTimeMillis()) / 60000 + 1) : 0));
@@ -112,10 +115,12 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     void load(JSONObject o) throws Exception {
         rec = o.optString("rec", rec); recName = o.optString("recName", "");
         single = o.has("url") ? o.getString("url") : null; title1 = o.optString("title", "");
+        list = o.optJSONArray("list"); badItems = 0;
+        if (list != null) { li = Math.max(0, Math.min(o.optInt("i", 0), list.length() - 1)); pickItem(); }
         drops = 0; retries = 0; resumeMs = 0; resumeMs0 = 0; lastPos = 0; lastDur = 0;
         h.removeCallbacks(retryR); h.removeCallbacks(posR);
         if (single != null) h.postDelayed(posR, 2000);
-        wifiLock(single == null || single.startsWith("http"));
+        wifiLock(list != null || single == null || single.startsWith("http"));
         JSONArray c = o.optJSONArray("counts"); if (c != null) { counts = new int[c.length()]; for (int k = 0; k < c.length(); k++) counts[k] = c.getInt(k); }
         JSONArray n = o.optJSONArray("names"); if (n != null) { names = new String[n.length()]; for (int k = 0; k < n.length(); k++) names[k] = n.getString(k); }
         s = startS = o.optInt("s", 1); a = startA = o.optInt("a", 1);
@@ -144,6 +149,26 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
             });
             ms.setActive(true);
         }
+    }
+
+    /** current playlist item → single/title1 (verses use the chosen reciter, downloaded file first) */
+    void pickItem() throws Exception {
+        JSONObject x = list.getJSONObject(li);
+        single = x.has("s") ? url(x.getInt("s"), x.getInt("a")) : x.getString("u");
+        title1 = x.optString("t", title1);
+    }
+
+    /** play playlist item k; false when there is none */
+    boolean goItem(int k) {
+        if (list == null || k < 0 || k >= list.length()) return false;
+        h.removeCallbacks(retryR);
+        retries = 0; resumeMs = 0; resumeMs0 = 0; lastPos = 0; lastDur = 0;
+        li = k;
+        try { pickItem(); } catch (Exception e) { return false; }
+        wifiLock(true);
+        js("window.onQItem&&onQItem(" + li + ")");
+        startAyah();
+        return true;
     }
 
     void wifiLock(boolean on) {
@@ -192,7 +217,10 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
             if (single != null && (single.startsWith("content:") || single.startsWith("file:"))) mp.setDataSource(this, android.net.Uri.parse(single));
             else mp.setDataSource(single != null ? single : (bas ? url(1, 1) : url(s, a)));
             mp.prepareAsync();
-        } catch (Exception e) { js("window.onQErr&&onQErr()"); stopAll(); return; }
+        } catch (Exception e) {
+            if (list != null && ++badItems < 3 && goItem(li + 1)) return;   // e.g. a downloaded clip that was deleted meanwhile
+            js("window.onQErr&&onQErr()"); stopAll(); return;
+        }
         if (!bas && single == null) js("window.onQAyah&&onQAyah(" + s + "," + a + ")");
         refresh();
     }
@@ -222,7 +250,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     }
 
     @Override public void onCompletion(MediaPlayer m) {
-        if (single != null) { if (!streamRetry(m, false)) stopAll(); return; }
+        if (single != null) { if (!streamRetry(m, false)) { badItems = 0; if (!goItem(li + 1)) stopAll(); } return; }
         if (bas) { bas = false; startAyah(); return; }
         if (rep == 0 || repLeft > 1) {               // repeat this ayah
             if (repLeft > 1) repLeft--;
@@ -252,10 +280,10 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         if (single == null || !single.startsWith("http") || retries >= 6) return false;
         int pos = lastPos, dur = lastDur;
         try { if (prepared) { pos = Math.max(pos, m.getCurrentPosition()); int d = m.getDuration(); if (d > 0) dur = d; } } catch (Exception ignored) {}
-        if (dur > 0 && pos >= dur - 4000) return false;     // really finished
+        if (dur > 0 && pos >= dur - (list != null ? Math.min(4000, dur / 10 + 300) : 4000)) return false;     // really finished
         if (dur <= 0 && !err) return false;                 // unknown length: only an error means a drop
-        if (pos <= 0 && err && retries >= 2) return false;  // never started: bad link, give up sooner
-        if (retries > 0 && pos <= resumeMs0 + 5000) return false;  // no progress since last retry (VBR duration estimate past the real end)
+        if (pos <= 0 && err && retries >= (list != null ? 5 : 2)) return false;  // never started: bad link, give up sooner
+        if (retries > 0 && pos <= resumeMs0 + 5000 && !(list != null && err)) return false;  // no progress since last retry (VBR duration estimate past the real end)
         retries++; drops++;
         lastPos = pos; if (dur > 0) lastDur = dur;
         resumeMs = Math.max(0, pos - 2000); resumeMs0 = resumeMs;
@@ -267,6 +295,8 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
 
     @Override public boolean onError(MediaPlayer m, int what, int extra) {
         if (streamRetry(m, true)) return true;
+        // playlist: one dead item must not end the book, but stop after 3 in a row (no internet)
+        if (list != null && ++badItems < 3 && goItem(li + 1)) return true;
         js("window.onQErr&&onQErr()");
         stopAll();
         return true;
@@ -275,6 +305,14 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
     final Runnable repR = new Runnable() { public void run() { if (mp != null && !paused) { mp.seekTo(0); mp.start(); } } };
 
     void skip(int d) {
+        if (list != null) {
+            int pos = 0; try { if (mp != null && prepared) pos = mp.getCurrentPosition(); } catch (Exception ignored) {}
+            paused = false; badItems = 0;
+            if (d < 0 && pos > 3000) goItem(li);
+            else if (!goItem(li + d)) { if (d > 0) { stopAll(); return; } goItem(0); }
+            if (mp != null) js("window.onQState&&onQState('play')");
+            return;
+        }
         if (single != null) { try { if (mp != null && prepared) mp.seekTo(Math.max(0, mp.getCurrentPosition() + d * 15000)); } catch (Exception ignored) {} return; }
         bas = false; repLeft = rep;
         if (d > 0) { a++; if (s >= 1 && s <= counts.length && a > counts[s - 1]) { s++; a = 1; } if (s > 114) { stopAll(); return; } }
@@ -288,7 +326,7 @@ public class AudioService extends Service implements MediaPlayer.OnCompletionLis
         paused = !paused;
         try {
             if (paused) { if (mp.isPlaying()) mp.pause(); wifiLock(false); }
-            else { wifiLock(single == null || single.startsWith("http")); am.requestAudioFocus(this, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); if (prepared) mp.start(); }
+            else { wifiLock(list != null || single == null || single.startsWith("http")); am.requestAudioFocus(this, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); if (prepared) mp.start(); }
         } catch (Exception ignored) {}
         js("window.onQState&&onQState('" + (paused ? "pause" : "play") + "')");
         refresh();
