@@ -74,7 +74,7 @@ public class Adhan {
         try {
             if (shOut != null) try { shOut.close(); } catch (Throwable ignored) {}
             String n = fname == null ? "zad.mp3" : fname.replaceAll("[^A-Za-z0-9._-]", "_");
-            if (!(n.endsWith(".mp3") || n.endsWith(".wav"))) n = n + ".mp3";
+            if (!(n.endsWith(".mp3") || n.endsWith(".wav") || n.endsWith(".json"))) n = n + ".mp3";
             java.io.File dir = new java.io.File(a.getCacheDir(), "share"); dir.mkdirs();
             java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File o : old) o.delete();
             shName = n; shOut = new java.io.FileOutputStream(new java.io.File(dir, n));
@@ -95,7 +95,7 @@ public class Adhan {
                 Intent i = new Intent(Intent.ACTION_SEND).setType(ImgProvider.mime(name)).putExtra(Intent.EXTRA_STREAM, u)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(android.content.ClipData.newRawUri("", u));
-                Intent ch = Intent.createChooser(i, "مشاركة التلاوة"); ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent ch = Intent.createChooser(i, name.endsWith(".json") ? "نسخة زاد الاحتياطية" : "مشاركة التلاوة"); ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 a.startActivity(ch);
                 AudioService.js("window.onShareFile&&onShareFile(1)");
             } catch (Throwable t) { AudioService.js("window.onShareFile&&onShareFile(0)"); }
@@ -139,7 +139,83 @@ public class Adhan {
         } });
     }
 
+    // ---------- 💾 backup file (2.80): JS writes cache/share/<name>.json with shareBegin/shareChunk, then openSet('bksave') ----------
+    public static synchronized void backupSave(final Activity a) {
+        boolean ok = shOut != null;
+        try { if (shOut != null) shOut.close(); } catch (Throwable t) { ok = false; }
+        shOut = null;
+        if (!ok) { bkJs("onBkSaved", "0"); return; }
+        final String name = shName;
+        a.runOnUiThread(new Runnable() { public void run() {
+            try {
+                a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, name), 0x36);
+            } catch (Throwable t) { bkJs("onBkSaved", "0"); }
+        } });
+    }
+
+    public static void backupPick(final Activity a) {
+        a.runOnUiThread(new Runnable() { public void run() {
+            try { a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 0x37); }
+            catch (Throwable t) { bkJs("onBkFile", "null"); }
+        } });
+    }
+
+    /** Result kept until the page confirms it got it: the app can be killed while the file picker is open. */
+    static volatile String bkPend = null;
+    static void bkJs(String fn, String arg) {
+        bkPend = "if(window." + fn + "){ZadApp.openSet('bkack');" + fn + "(" + arg + ")}";
+        AudioService.js(bkPend);
+    }
+    static void backupPending(boolean ack) {
+        if (ack) { bkPend = null; return; }
+        String p = bkPend; if (p != null) AudioService.js(p);
+    }
+
+    /** "wt" truncates an overwritten older backup (plain "w" may leave its tail). */
+    static java.io.OutputStream bkOut(Activity a, Uri u) throws Exception {
+        try { java.io.OutputStream o = a.getContentResolver().openOutputStream(u, "wt"); if (o != null) return o; } catch (Throwable ignored) {}
+        return a.getContentResolver().openOutputStream(u);
+    }
+
+    static final int BK_MAX = 8 << 20;
+
+    /** 0x36: copy the prepared file to the place the user chose; 0x37: read the chosen file and hand its text to JS. */
+    static void backupResult(final Activity a, final int code, Uri u0) {
+        final Uri u = u0;
+        new Thread(new Runnable() { public void run() {
+            byte[] buf = new byte[65536]; int n;
+            if (code == 0x36) {
+                boolean ok = false;
+                try {
+                    java.io.File f = null;   // shareBegin leaves one file there; its name (shName) is gone if the app was killed
+                    java.io.File[] fs = new java.io.File(a.getCacheDir(), "share").listFiles();
+                    if (fs != null) for (java.io.File x : fs) if (x.getName().endsWith(".json")) f = x;
+                    if (f == null) throw new Exception("no file");
+                    try (java.io.InputStream in = new java.io.FileInputStream(f); java.io.OutputStream os = bkOut(a, u)) {
+                        while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                    }
+                    ok = f.length() > 0;
+                } catch (Throwable ignored) {}
+                if (!ok) try { android.provider.DocumentsContract.deleteDocument(a.getContentResolver(), u); } catch (Throwable ignored) {}   // no empty backup left behind
+                bkJs("onBkSaved", ok ? "1" : "0");
+                return;
+            }
+            String txt = null;
+            try (java.io.InputStream in = a.getContentResolver().openInputStream(u)) {
+                java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+                while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > BK_MAX) throw new Exception("big"); }
+                txt = b.toString("UTF-8");
+            } catch (Throwable t) { txt = null; }
+            bkJs("onBkFile", txt == null ? "null" : JSONObject.quote(txt));
+        } }).start();
+    }
+
     public static void onResult(Activity a, int code, int res, Intent data) {
+        if (code == 0x36 || code == 0x37) {
+            if (res == Activity.RESULT_OK && data != null && data.getData() != null) backupResult(a, code, data.getData());
+            return;
+        }
         if (code == 0x35) {
             String key = pendingDua; pendingDua = null;
             if (res != Activity.RESULT_OK || data == null || data.getData() == null || key == null) return;

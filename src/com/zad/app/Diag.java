@@ -109,6 +109,9 @@ public class Diag {
 
     public static void open(Context c, String which) {
         if ("awake1".equals(which) || "awake0".equals(which)) { awake(c, "awake1".equals(which)); return; }
+        if ("bksave".equals(which)) { Adhan.backupSave((android.app.Activity) c); return; }
+        if ("bkpend".equals(which) || "bkack".equals(which)) { Adhan.backupPending("bkack".equals(which)); return; }
+        if ("bkpick".equals(which)) { Adhan.backupPick((android.app.Activity) c); return; }
         String pkg = c.getPackageName(); android.net.Uri u = android.net.Uri.parse("package:" + pkg);
         android.content.Intent i = null;
         try {

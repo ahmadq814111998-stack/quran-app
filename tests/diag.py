@@ -25,7 +25,7 @@ async def main():
         chk('فيه' in t and 'مشاكل' in t,'verdict counts problems: '+t[:80].replace('\n',' '))
         chk('عدم الإزعاج' in t and 'صامتة' in t and 'ما اخترت أذان' in t,'DnD / silent channel / no adhan file flagged')
         chk(await pg.locator('#dgBat').count()==1,'battery fix button')
-        await pg.click('[data-fix=channel]'); await pg.click('[data-fix=dnd]'); os_=await pg.evaluate('__os'); chk(os_==['channel','dnd'],'fix buttons → openSet %s'%os_)
+        await pg.click('[data-fix=channel]'); await pg.click('[data-fix=dnd]'); os_=await pg.evaluate("__os.filter(function(x){return x!=='bkpend'})"); chk(os_==['channel','dnd'],'fix buttons → openSet %s'%os_)
         pr=await pg.evaluate('__pr'); chk(len(pr)==1 and len(pr[0])==11,'source probe sent (%d)'%len(pr[0]))
         node1=await pg.evaluate("document.getElementById('sheet')===document.getElementById('sheet')&&(window.__n=document.getElementById('sheet'),1)")
         await pg.evaluate("onDProbe(JSON.stringify({duas:'err|900|HTTP 404',ia:'ok|1200|-1|text/html',rafed:'html|300|900|text/html',hoda:'err|15000|SocketTimeoutException',arch:'ok|2000|41000000|video/mp4',qr:'err|1|x',qm:'err|1|x',mq:'ok|500|1|audio/mpeg',adh:'ok|1|1|a',adg:'ok|1|1|a',upd:'json|100|120|text/plain'}),'src')"); await pg.wait_for_timeout(100)

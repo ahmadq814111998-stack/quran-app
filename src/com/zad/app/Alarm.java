@@ -137,16 +137,31 @@ public class Alarm extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c, 5000 + nid, in, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000);
     }
 
+    /** ringing, phone call or internet call (WhatsApp…). AudioManager mode needs no permission. */
+    static boolean inCall(Context c) {
+        try {
+            int m = ((android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE)).getMode();
+            return m == 1 /* RINGTONE */ || m == 2 /* IN_CALL */ || m == 3 /* IN_COMMUNICATION */;
+        } catch (Throwable t) { return false; }
+    }
+
     static void fire(Context c, JSONObject o) {
         String kind = o.optString("kind", "note");
         if (!"adhan".equals(kind) && !"prayer".equals(kind) && !"note".equals(kind)) return; // widget-only items (time/wd/pl/tick)
         String chk = o.optString("chk", "");
         if (!chk.isEmpty() && allPrayed(c, chk.split(","), o.optString("cdk", ""))) return;   // «تصير قضاء» reminder: already prayed
+        String text = o.optString("text");
+        if ("adhan".equals(kind) && o.optBoolean("cq", true) && inCall(c)) {          // in a call → quiet notification + vibration
+            kind = "prayer"; text = text + "، الأذان بدون صوت لأنك بمكالمة";
+            try { ((android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE)).vibrate(new long[]{0, 500, 300, 500}, -1,
+                    new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build()); // without a usage Android 10+ ignores background vibration
+            } catch (Throwable ignored) {}
+        }
         if ("adhan".equals(kind) && System.currentTimeMillis() - o.optLong("t") < 10 * 60000L) {
             try { AdhanService.start(c, o.optString("title"), o.optString("text"), o.optBoolean("fajr"), o.optString("go", "pray"), o.optString("pk", ""), o.optString("dk", ""), o.optBoolean("fade"), o.optBoolean("keys", true)); return; }
             catch (Throwable ignored) { kind = "prayer"; }
         }
-        notify(c, o.optInt("id"), o.optString("title"), o.optString("text"), "prayer".equals(kind) || "adhan".equals(kind) ? "prayer" : "remind", o.optString("go", ""), o.optString("pk", ""), o.optString("dk", ""));
+        notify(c, o.optInt("id"), o.optString("title"), text, "prayer".equals(kind) || "adhan".equals(kind) ? "prayer" : "remind", o.optString("go", ""), o.optString("pk", ""), o.optString("dk", ""));
     }
 
     public static void schedule(Context c) {

@@ -27,6 +27,7 @@ public class ImgProvider extends ContentProvider {
         if (n == null) return "application/octet-stream";
         if (n.endsWith(".mp3")) return "audio/mpeg";
         if (n.endsWith(".wav")) return "audio/wav";
+        if (n.endsWith(".json")) return "application/json";
         return "image/png";
     }
     @Override public ParcelFileDescriptor openFile(Uri u, String mode) throws java.io.FileNotFoundException {
