@@ -109,7 +109,7 @@ public class Updater {
                     if (pk != null && pk.versionCode > myCode(c)) { ok = true; break; }
                 } catch (Exception ignored) {}
             }
-            if (!ok) throw new IOException("ما وصل الملف الجديد للحين — جرّب بعد دقايق");
+            if (!ok) throw new IOException("ما وصل الملف الجديد للحين — جرّب بعد دقائق");
             state = "installing";
             if (p(c).getBoolean("viewInstall", false) && viewInstall(c)) return;   // this phone blocks session self-updates
             PackageInstaller pi = c.getPackageManager().getPackageInstaller();
