@@ -10,6 +10,10 @@ txt=open(src,encoding='utf-8-sig').read()
 txt=txt.split('#META#Header#End#',1)[-1]
 # obvious source typos (letters split from their word), checked by hand against the context
 FIX={'tb':[('كيف يبقون ال يوم القيامة','كيف يبقون إلى يوم القيامة'),('في ال أرحام','في الأرحام')]}
+# spelling slips found by tools_tafsir_spell.py (unique misspelt word next to a very common word, not in the
+# hunspell-ar dictionary) and kept only after reading each one in context; whole-word replace
+import os as _os
+SP=json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'tafsir_fixes.json'),encoding='utf-8'))
 def clean(t):
     t=re.sub(r'\s*\n~~',' ',t)
     t=re.sub(r'\s*PageV\w+P\w+\s*',' ',t)
@@ -19,6 +23,7 @@ def clean(t):
     t=re.sub(r'^#\s?','',t,flags=re.M)                  # paragraph marks
     t=re.sub(r'\s#\s',' \n',t)                          # mid-line # = hemistich / heading separator
     for a,b in FIX.get(tid,[]): t=t.replace(a,b)
+    for a,b in SP.get(tid,[]): t=re.sub(r'(?<![\u0621-\u064A])'+re.escape(a)+r'(?![\u0621-\u064A])',b,t)
     t=re.sub(r'[ \t]+',' ',t)
     t=re.sub(r' *\n *','\n',t);t=re.sub(r'\n{2,}','\n\n',t)
     return t.strip()
