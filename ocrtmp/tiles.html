@@ -1,0 +1,4 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>tiles</title><style>body{margin:0;background:#fff}img{display:block;width:var(--w);height:auto}div{font:20px sans-serif;background:#000;color:#fff;padding:4px}</style></head><body><script>
+var q=new URLSearchParams(location.search),a=+q.get('from'),b=+q.get('to'),w=+(q.get('w')||1000);document.documentElement.style.setProperty('--w',w+'px');var n=0;
+for(var i=a;i<=b;i++){var d=document.createElement('div');d.textContent='PAGE '+i;document.body.appendChild(d);var im=new Image();im.onload=im.onerror=function(){if(++n>b-a)document.title='done'};im.src='https://sites.dlib.nyu.edu/viewer/api/image/books/princeton_aco002911/'+i+'/full/'+w+',/0/default.jpg';document.body.appendChild(im)}
+</script></body></html>
