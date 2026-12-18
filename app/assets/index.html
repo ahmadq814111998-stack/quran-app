@@ -66,6 +66,9 @@ nav button.on{color:var(--g2);font-weight:700}body.dark nav button.on{color:var(
 .ttl{font-family:Amiri;font-weight:700;font-size:calc(24px*var(--fs));text-align:center;color:var(--g2);margin:6px 0 12px}body.dark .ttl{color:var(--gold)}
 .dua{font-family:Amiri;font-size:calc(22px*var(--fs));line-height:2.1;color:var(--dua);text-align:center;margin:0 0 4px}
 .dua span{display:block;padding:3px 0;border-bottom:1px solid rgba(196,154,60,.12)}
+.dua span.daNear{background:rgba(196,154,60,.08);border-radius:8px}.dua span.daNow{background:rgba(196,154,60,.2);border-radius:8px;box-shadow:inset -4px 0 0 var(--gold);transition:background .3s}
+.dua span{position:relative}.dfChip{position:absolute;left:6px;top:50%;transform:translateY(-50%);font:600 13px system-ui,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--tx,inherit);z-index:2}
+.small.dfB{white-space:nowrap;padding:7px 8px}.small.dfB.on{border-color:var(--gold);background:rgba(196,154,60,.18);font-weight:700}
 .note{font-size:calc(14px*var(--fs));line-height:1.9;color:var(--mu);background:rgba(196,154,60,.07);border-radius:10px;padding:8px 12px;margin:10px 0;text-align:justify}
 .mark{outline:2px solid var(--gold);border-radius:8px}
 .quran{font-family:AmiriQ,Amiri,serif;font-size:calc(25px*var(--fs));line-height:2.35;text-align:justify;text-align-last:center}
@@ -273,7 +276,7 @@ function save(){if(RST)return;try{localStorage.setItem(KEY,JSON.stringify(S))}ca
 
 function ar(x){x=String(x);return S.digits?x.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]}):x}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2200)}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},arguments[1]||2200)}
 function loadJs(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 var loaded={};
 function need(name,check){if(check())return Promise.resolve();if(!loaded[name])loaded[name]=loadJs(name);return loaded[name]}
@@ -1719,7 +1722,7 @@ R.text=function(a){
   var el=$('#v-text');el.innerHTML='<div class="empty">جاري التحميل…</div>';
   needMaf().then(function(){
     var X=MAF.x[xi];if(!X){el.innerHTML='<div class="empty">غير موجود</div>';return}
-    var name=label||X[1];curT={x:xi,p:pi,n:name};if($('#v-text').classList.contains('on'))$('#htitle').textContent=name.length>28?name.slice(0,28)+'…':name;
+    var name=label||X[1];curT={x:xi,p:pi,n:name,st:label&&!hq?pi:0};if($('#v-text').classList.contains('on'))$('#htitle').textContent=name.length>28?name.slice(0,28)+'…':name;
     var fav=S.favs.some(function(f){return f.x===xi&&f.p===pi});
     var html='<div class="rd-bar"><button class="small" data-fs="-1">ـأ</button><button class="small" data-fs="1">أ+</button><span class="sp"></span><button class="small" id="favB">'+(fav?'⭐ محفوظ':'☆ حفظ')+'</button>'+(X[3].slice(pi).some(function(q){return q.charAt(0)==='*'})?'<button class="small" data-href="dmem/'+xi+'/'+pi+'/'+encodeURIComponent(name)+'">🧠 احفظه</button>':'')+(pi>0?'<button class="small" id="fromTop">من البداية</button>':'')+'</div>';
     html+='<div class="card" id="daBar" style="display:none;position:sticky;top:104px;z-index:3;padding:10px"></div>';
@@ -1730,7 +1733,7 @@ R.text=function(a){
     el.innerHTML=html;
     if(hq){var tgt=$('#p'+pi);if(tgt)highlight(tgt,hq)}
     setTimeout(function(){var t=$('#p'+pi);if(pi>0&&t){t.scrollIntoView({block:'start'});window.scrollBy(0,-110)}else window.scrollTo(0,0)},60);
-    S.last.d={x:xi,p:pi,n:name};save();daPaint();
+    S.last.d={x:xi,p:pi,n:name};save();DF.key='';daPaint();
   });
 };
 
@@ -1889,14 +1892,14 @@ DAUD.forEach(function(d){if(d[2])d[1].parts=1});
 var DAUDX={};DAUD.forEach(function(d){if(d[0].charAt(0)==='#')DAUDX[+d[0].slice(1)]=d[1]});
 // 2.75: «أعمال» items (day plan) get the duas/ziyarat they contain, each track labelled «الدعاء، القارئ» (max 3 reciters each)
 var DXL={35:[['دعاء كميل','دعاء كميل']],36:[['دعاء الندبه','دعاء الندبة'],['دعاء السمات','دعاء السمات']],91:[['#249','زيارة الحسين']],92:[['#249','زيارة الحسين']],97:[['#249','زيارة الحسين'],['دعاء كميل','دعاء كميل']],106:[['الجوشن الكبير','الجوشن الكبير']],108:[['زياره ليالي القدر','زيارة الحسين ليلة القدر'],['الجوشن الكبير','الجوشن الكبير']],119:[['زياره ليالي القدر','زيارة الحسين ليلة القدر'],['الجوشن الكبير','الجوشن الكبير']],120:[['زياره ليالي القدر','زيارة الحسين ليلة القدر'],['الجوشن الكبير','الجوشن الكبير']],274:[['الجامعه الكبيره','الجامعة الكبيرة']]};
-Object.keys(DXL).forEach(function(x){var out=(DAUDX[x]||[]).slice();DXL[x].forEach(function(l){var d=null;DAUD.forEach(function(e){if(!d&&e[0]===l[0])d=e});if(!d)return;d[1].slice(0,3).forEach(function(t){var rc=t[3]||t[1]||'';out.push([t[0],l[1]+(rc?'، '+rc:''),0,rc])})});if(out.length)DAUDX[x]=out});
+Object.keys(DXL).forEach(function(x){var out=(DAUDX[x]||[]).slice();DXL[x].forEach(function(l){var d=null;DAUD.forEach(function(e){if(!d&&e[0]===l[0])d=e});if(!d)return;d[1].slice(0,3).forEach(function(t){var rc=t[3]||t[1]||'';out.push([t[0],l[1]+(rc?'، '+rc:''),0,rc,1])})});if(out.length)DAUDX[x]=out});
 var DAUD_N=DAUD.filter(function(d){return d[0].charAt(0)!=='#'}).map(function(d){var ex=d[0].charAt(0)==='=';return [normAr(d[0].replace(/^=/,'').replace(/\(.*?\)/g,' ')),d[1],ex]});
 function duaKey(name){return normAr(duaQuery(name))}
 function duaAudio(name,x){if(x==null&&curT&&curT.n===name)x=curT.x;var my=(S.myAud||{})[duaKey(name)];var base=null;var n=normAr(String(name||'').replace(/ﷺ/g,' ').replace(/\(.*?\)/g,' ')).replace(/[«»]/g,'').trim();if(!n)n=normAr(String(name||'').replace(/[()«»]/g,' ')).trim();if(n)for(var i=0;i<DAUD_N.length;i++)if(DAUD_N[i][2]?n===DAUD_N[i][0]:n.indexOf(DAUD_N[i][0])>=0){base=DAUD_N[i][1];break}if(!base&&x!=null&&DAUDX[x])base=DAUDX[x];if(my){var r=[[my.u,'تسجيلك: '+my.n,1]].concat(base||[]);if(base&&base.parts)r.parts=1;return r}return base}
 var DA={on:false,paused:false,url:'',t:null};
 function daNet(p){if(/^https?:/.test(p))return p;return DAB+p.split('/').map(encodeURIComponent).join('/')}
 function daUrl(p){if(/^(content|file):/.test(p))return p;var f=ddlHas(p);if(f)return 'file://'+DDL.dir+'/'+f;return daNet(p)}
-function daPlay(track,title){kbOff();if(NAUD){PL.on=false;PL.paused=false;$$('#mus .a.play').forEach(function(x){x.classList.remove('play')});try{paintBar()}catch(e){}}else stopPlay();DA.on=true;DA.paused=false;DA.t0=Date.now();DA.key=duaKey(curT&&curT.n);DA.title=title||'';DA.url=daUrl(track[0]);var art=track[1]||'duas.org';S.duaRec=track[1]||'';save();
+function daPlay(track,title){kbOff();if(NAUD){PL.on=false;PL.paused=false;$$('#mus .a.play').forEach(function(x){x.classList.remove('play')});try{paintBar()}catch(e){}}else stopPlay();DA.on=true;DA.paused=false;DA.t0=Date.now();DA.key=duaKey(curT&&curT.n);DA.x=curT?curT.x:-1;DA.st=curT?curT.st:0;DA.tp=track[0];(function(){var T=duaAudio(curT&&curT.n);DA.part=!!((track[4]||(T&&T.parts))&&!track[2])})();DF.dur=0;DF.lp=-1;DF.sk=0;DA.title=title||'';DA.url=daUrl(track[0]);var art=track[1]||'duas.org';S.duaRec=track[1]||'';save();
   if(NAUD){if(!S.q.notifAsked){S.q.notifAsked=1;save();try{NATIVE.askNotif()}catch(e){}}lowVolHint();try{NATIVE.qPlay(JSON.stringify({url:DA.url,title:title,artist:art,spd:1}))}catch(e){toast('تعذر التشغيل')}}
   else{var au=$('#aud');au.src=DA.url;au.play().catch(function(){toast('تعذر التشغيل — تأكد من الإنترنت');daStop()})}
   daPaint();daTick()}
@@ -1906,15 +1909,53 @@ function daSeek(d){if(!DA.on)return;if(NAUD){try{NATIVE.qCtl(d>0?'next':'prev')}
 function fmtT(ms){var s=Math.floor((ms||0)/1000);return ar(Math.floor(s/60)+':'+('0'+s%60).slice(-2))}
 function daTick(){clearTimeout(DA.t);var el=$('#daBar');if(!el||!DA.on)return;var pos=0,dur=0;
   if(NAUD){try{var j=JSON.parse(NATIVE.qState());if(!j.on||!j.single||j.list){DA.on=false;daPaint();return}DA.paused=!!j.paused;DA.buf=!!j.buf;pos=j.pos||0;dur=j.dur||0}catch(e){}}else{var au=$('#aud');pos=au.currentTime*1000;dur=(au.duration||0)*1000}
-  var pr=$('#daProg');if(pr)pr.style.width=(dur?pos/dur*100:0)+'%';var tm=$('#daTime');if(tm)tm.textContent=(DA.buf?'⏳ يرجّع الاتصال… ':'')+fmtT(pos)+' / '+fmtT(dur);
-  DA.t=setTimeout(daTick,1000)}
+  var pr=$('#daProg');if(pr)pr.style.width=(dur>0?pos/dur*100:0)+'%';var tm=$('#daTime');if(tm)tm.textContent=(DA.buf?'⏳ يرجّع الاتصال… ':'')+fmtT(pos)+' / '+fmtT(dur>0?dur:0);
+  var fo=dfOn();if(fo)dfTick(pos,dur);DA.t=setTimeout(daTick,fo?500:1000)}
 function daPaint(){var el=$('#daBar');if(!el)return;var tr=duaAudio(curT&&curT.n);el.style.display='block';
   if(!tr){el.innerHTML='<div class="row" style="align-items:center"><span class="mu" style="flex:1">ما فيه تسجيل لهذا الدعاء</span><button class="small" data-da="add">📂 أضف تسجيل من جوالك</button></div>';return}
-  var mine=DA.on&&(!DA.key||DA.key===duaKey(curT&&curT.n));el.innerHTML=(DA.on&&!mine?'<div class="row" style="align-items:center;margin-bottom:6px"><span class="mu" style="flex:1">🔊 يشتغل الحين: '+esc(DA.title||'')+'</span><button class="small" data-da="stop">⏹</button></div>':'')+'<div class="row" style="align-items:center;gap:6px">'+(mine?'<button class="small" data-da="back">⏪ ١٥</button><button class="btn" data-da="tog" style="flex:none;padding:8px 14px">'+(DA.paused?'▶︎':'⏸')+'</button><button class="small" data-da="fwd">١٥ ⏩</button><button class="small" data-da="stop">⏹</button><span class="mu" id="daTime" style="flex:1;text-align:left"></span>':
+  var mine=DA.on&&(!DA.key||DA.key===duaKey(curT&&curT.n));if(!mine||(curT&&DA.x!==curT.x))dfClear();el.innerHTML=(DA.on&&!mine?'<div class="row" style="align-items:center;margin-bottom:6px"><span class="mu" style="flex:1">🔊 يشتغل الحين: '+esc(DA.title||'')+'</span><button class="small" data-da="stop">⏹</button></div>':'')+'<div class="row" style="align-items:center;gap:6px">'+(mine?'<button class="small" data-da="back">⏪ ١٥</button><button class="btn" data-da="tog" style="flex:none;padding:8px 14px">'+(DA.paused?'▶︎':'⏸')+'</button><button class="small" data-da="fwd">١٥ ⏩</button><button class="small" data-da="stop">⏹</button><button class="small dfB'+(S.daFol!==0?' on':'')+'" data-da="fol" aria-pressed="'+(S.daFol!==0)+'">🔦 تتبّع</button><span class="mu" id="daTime" style="flex:1;text-align:left"></span>':
    (tr.length>2?(function(){var k=daPickIdx(tr);return '<button class="btn" data-da="p'+k+'" style="flex:1">▶︎ استمع'+(!tr[k][2]&&ddlHas(tr[k][0])?' ✅':'')+'</button><select id="daSel" aria-label="القارئ" style="flex:1;min-width:0">'+tr.map(function(t,i){return '<option value="'+i+'"'+(i===k?' selected':'')+'>🎙️ '+esc(t[1]||'قارئ '+ar(i+1))+(!t[2]&&ddlHas(t[0])?' ✅':'')+'</option>'}).join('')+'</select>'})():tr.map(function(t,i){var loc=!t[2]&&ddlHas(t[0]);return '<button class="btn'+(i?' o':'')+'" data-da="p'+i+'" style="flex:1">▶︎ استمع'+(t[1]?' — '+esc(t[1]):'')+(loc?' ✅':'')+'</button>'}).join(''))+(NATIVE&&NATIVE.dDl&&(tr.length>2?!tr[daPickIdx(tr)][2]&&!ddlHas(tr[daPickIdx(tr)][0]):daDlTracks(tr).length)?'<button class="small" data-da="dl" title="تحميل للاستماع بدون نت">⬇️</button>':'')+'<button class="small" data-da="'+(tr[0][2]?'rm':'add')+'" title="تسجيلك">'+(tr[0][2]?'🗑️':'📂')+'</button>')+'</div>'+(DA.on?'<div class="bar" style="margin-top:8px"><i id="daProg" style="width:0"></i></div>':'');
   if(mine)daTick()}
+/* ---- v2.91: النص يتبع صوت القارئ (spec docs/specs/v291-dua-follow.md) ---- */
+var DF={key:'',L:[],F:[],C:0,hold:0,auto:0,cur:-1,dur:0,lp:-1,sk:0,warn:0};
+function dfOn(){return S.daFol!==0&&DA.on&&!!curT&&DA.x===curT.x&&$('#v-text').classList.contains('on')&&!document.hidden}
+function dfLen(t){return Math.max(1,(String(t).replace(/[\u064B-\u0652\u0670\u0640]/g,'').match(/[\u0621-\u064A]/g)||[]).length)}
+function dfBuild(){var st=DA.st||0,k=curT.x+'/'+st+'/'+(DA.tp||'');if(DF.key===k&&DF.L.length&&DF.L[0].isConnected)return;DF.key=k;DF.L=[];DF.F=[];DF.C=0;DF.cur=-1;
+  $$('#v-text [data-p]').forEach(function(d){if(+d.dataset.p<st)return;$$('.dua span',d).forEach(function(sp){DF.L.push(sp);DF.F.push(DF.C);DF.C+=dfLen(sp.firstChild?sp.firstChild.textContent:'')})})}
+function dfRec(){var r=(S.daSync||{})[DA.tp];return r&&r.n===DF.C&&r.st===(DA.st||0)?r:null}
+function dfPts(dur){var r=dfRec(),a=r?r.a.slice():[];if(DA.part&&!a.length)return null;var lead=Math.min(25000,dur*0.03);
+  if(DA.part){var pt=a.slice(),R=14/1000;if(pt.length>1){var f=pt[0],l=pt[pt.length-1];if(l[0]>f[0])R=Math.max(4,Math.min(30,(l[1]-f[1])/(l[0]-f[0])*1000))/1000}
+    var l2=pt[pt.length-1];pt.push([l2[0]+(DF.C-l2[1])/R,DF.C]);if(pt[0][1]>0)pt.unshift([Math.max(0,pt[0][0]-pt[0][1]/R),0]);return pt}
+  if(!a.length||a[0][0]>lead)a.unshift([a.length&&a[0][0]<=lead?0:lead,0]);if(a[a.length-1][0]<dur&&a[a.length-1][1]<DF.C)a.push([dur,DF.C]);return a}
+function dfT2C(t,pt){if(t<=pt[0][0])return pt[0][1];for(var i=1;i<pt.length;i++)if(t<=pt[i][0]){var a=pt[i-1],b=pt[i];return a[1]+(b[1]-a[1])*(b[0]>a[0]?(t-a[0])/(b[0]-a[0]):1)}return pt[pt.length-1][1]}
+function dfC2T(c,pt){if(c<=pt[0][1])return pt[0][0];for(var i=1;i<pt.length;i++)if(c<=pt[i][1]){var a=pt[i-1],b=pt[i];return a[0]+(b[0]-a[0])*(b[1]>a[1]?(c-a[1])/(b[1]-a[1]):0)}return pt[pt.length-1][0]}
+function dfLine(c){var lo=0,hi=DF.F.length-1;while(lo<hi){var m=(lo+hi+1)>>1;if(DF.F[m]<=c)lo=m;else hi=m-1}return lo}
+function dfClear(){$$('#v-text .daNow,#v-text .daNear').forEach(function(x){x.classList.remove('daNow','daNear')});DF.cur=-1}
+function dfTick(pos,dur){if(DA.buf||!(dur>0)||!isFinite(dur))return;dfBuild();if(!DF.L.length)return;
+  if(!DF.dur||Math.abs(dur-DF.dur)>DF.dur*0.15)DF.dur=dur;dur=DF.dur;
+  if(DF.lp>=0&&pos<DF.lp-10000&&Date.now()-DF.sk>4000&&!DF.back){DF.back=1;return}DF.back=0;DF.lp=pos;
+  var pt=dfPts(dur);if(!pt){dfClear();if(!DF.warn){DF.warn=1;toast('🔦 هالتسجيل جزء من الصفحة — دوس على السطر اللي يقراه القارئ وبعدها النص يمشي معاه',6000)}return}
+  var i=dfLine(dfT2C(pos,pt)),exact=!!dfRec();if(i===DF.cur&&DF.ex===exact)return;dfClear();DF.cur=i;DF.ex=exact;var sp=DF.L[i];sp.classList.add(exact?'daNow':'daNear');
+  if(!exact){if(DF.L[i+1])DF.L[i+1].classList.add('daNear');if(!DF.tip){DF.tip=1;toast('🔦 النص يمشي مع الصوت — إذا سبق أو تأخر دوس على السطر اللي يقراه القارئ',6500)}}
+  if(DA.paused||Date.now()<DF.hold)return;var r=sp.getBoundingClientRect(),vh=window.innerHeight;if(r.top<190||r.bottom>vh-40){DF.auto=Date.now()+1200;window.scrollBy({top:r.top-Math.max(200,vh*0.35),behavior:'smooth'})}}
+function dfPos(){var pos=0;if(NAUD){try{var j=JSON.parse(NATIVE.qState());pos=j.pos||0;if(!j.dur||j.dur<0||j.buf)pos=-1}catch(e){pos=-1}}else{var au=$('#aud');pos=au.readyState>0?au.currentTime*1000:-1}return pos}
+function dfAnchor(t,c){S.daSync=S.daSync||{};var r=dfRec()||{a:[]};var a=r.a.filter(function(p){if(Math.abs(p[0]-t)<3000)return false;return !((p[0]<t&&p[1]>=c)||(p[0]>t&&p[1]<=c))});
+  if(a.length>=20){var nb=0;a.forEach(function(p,k){if(Math.abs(p[0]-t)<Math.abs(a[nb][0]-t))nb=k});a.splice(nb,1)}a.push([Math.round(t),c]);a.sort(function(x,y){return x[0]-y[0]});S.daSync[DA.tp]={a:a,n:DF.C,st:DA.st||0,t:Date.now()};
+  var ks=Object.keys(S.daSync);if(ks.length>80){ks.sort(function(x,y){return S.daSync[x].t-S.daSync[y].t});ks.slice(0,ks.length-80).forEach(function(k){delete S.daSync[k]})}save()}
+function dfSeek(ms){ms=Math.max(0,Math.round(ms));DF.sk=Date.now();DF.lp=-1;if(NAUD){try{NATIVE.qCtl('seek:'+ms)}catch(e){}}else{$('#aud').currentTime=ms/1000}}
+function dfMenu(){var has=!!dfRec(),on=S.daFol!==0;sheet('<div style="font-weight:700;margin-bottom:6px">🔦 النص يتبع صوت القارئ</div><div class="mu" style="margin-bottom:10px">السطر اللي يقراه القارئ يتلوّن وتنزل الصفحة معاه. التوقيت تقريبي: إذا سبق أو تأخر دوس على السطر اللي يقراه القارئ الحين وينضبط — والضبط ينحفظ لهالتسجيل.<br>⏩ تبي تشغّل من سطر معيّن؟ دوس عليه وبعدين «شغّل من هني».</div>'+
+  '<button class="btn" style="width:100%;margin-bottom:8px" data-dfm="tog">'+(on?'⏸ وقّف التتبّع':'🔦 شغّل التتبّع')+'</button>'+(has?'<button class="btn o" style="width:100%" data-dfm="reset">↺ امسح الضبط (رجّع تلقائي)</button>':''))}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-dfm]');if(!b)return;if(b.dataset.dfm==='tog'){S.daFol=S.daFol!==0?0:1;save();if(!S.daFol)dfClear();toast(S.daFol?'🔦 التتبّع شغّال':'التتبّع موقّف')}else{if(S.daSync)delete S.daSync[DA.tp];save();DF.cur=-1;toast('↺ رجع تلقائي')}closeSheet();daPaint()});
+['touchstart','touchmove','wheel'].forEach(function(ev){window.addEventListener(ev,function(e){if(ev==='touchmove')DF.mv=Date.now();if(!e.target.closest||!e.target.closest('#daBar'))DF.hold=Date.now()+6000},{passive:true})});
+$('#v-text').addEventListener('click',function(e){var ch=e.target.closest('.dfChip');if(ch){e.stopPropagation();var t=+ch.dataset.t,und=ch.dataset.u;if(und){S.daSync=S.daSync||{};if(und==='-')delete S.daSync[DA.tp];else S.daSync[DA.tp]=JSON.parse(und);save()}ch.remove();DF.cur=-1;DF.hold=0;dfSeek(t);toast('⏩ يشغّل من هالسطر');return}
+  var sp=e.target.closest('.dua span');if(!sp||!dfOn()||Date.now()-(DF.mv||0)<400)return;var sel=window.getSelection&&String(window.getSelection());if(sel)return;dfBuild();var i=DF.L.indexOf(sp);if(i<0)return;
+  var pos=dfPos();if(pos<0){toast('انتظر شوي يبدأ الصوت');return}var prev=(S.daSync||{})[DA.tp];var und=prev?JSON.stringify(prev):'-';
+  var dur=DF.dur;var ptOld=dur?dfPts(dur):null;dfAnchor(pos,DF.F[i]);DF.cur=-1;DF.hold=0;
+  $$('#v-text .dfChip').forEach(function(x){x.remove()});if(ptOld){var tgt=dfC2T(DF.F[i],ptOld);var c=document.createElement('button');c.className='dfChip';c.textContent='⏩ لا، شغّل من هني';c.dataset.t=String(Math.round(tgt));c.dataset.u=und;sp.appendChild(c);setTimeout(function(){c.remove()},5000)}
+  toast('🎯 انضبط — النص يمشي من هالسطر',2600)},true);
 window.onQState=(function(prev){return function(st){if(DA.on){if(st==='stop'&&Date.now()-(DA.t0||0)<1500)return;DA.on=st!=='stop';DA.paused=st==='pause';daPaint();return}prev(st)}})(window.onQState);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-da]');if(!b)return;var k=b.dataset.da;
+  if(k==='fol'){dfMenu();return}
   if(k==='tog')daToggle();else if(k==='stop')daStop();else if(k==='back')daSeek(-1);else if(k==='fwd')daSeek(1);
   else if(k==='add'){if(NATIVE&&NATIVE.pickDua){NATIVE.pickDua(duaKey(curT.n))}else toast('يشتغل داخل تطبيق الأندرويد')}
   else if(k==='dl'){var nm=duaQuery(curT.n),TR=duaAudio(curT.n)||[];ddlStart((TR.length>2&&!TR[daPickIdx(TR)][2]?[TR[daPickIdx(TR)]].filter(function(t){return !ddlHas(t[0])}):daDlTracks(TR)).map(function(t){return {f:dFile(t[0]),u:daNet(t[0]),n:nm}}))}
@@ -2130,7 +2171,7 @@ $('#v-text').addEventListener('click',function(e){var f=e.target.closest('[data-
   if(e.target.id==='favB'&&curT){var i=-1;S.favs.forEach(function(x,k){if(x.x===curT.x&&x.p===curT.p)i=k});if(i>=0){S.favs.splice(i,1);e.target.textContent='☆ حفظ';toast('انشال من المحفوظات')}else{S.favs.unshift({x:curT.x,p:curT.p,n:curT.n});e.target.textContent='⭐ محفوظ';toast('انحفظ في محفوظاتي')}save()}
   if(e.target.id==='fromTop')window.scrollTo({top:0,behavior:'smooth'});});
 // remember reading position
-window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.contains('on'))return;clearTimeout(R.sh);R.sh=setTimeout(function(){var ps=$$('#v-text [data-p]'),best=0;for(var i=0;i<ps.length;i++){if(ps[i].getBoundingClientRect().top<160)best=+ps[i].dataset.p;else break}S.last.d={x:curT.x,p:best,n:curT.n};save()},400)},{passive:true});
+window.addEventListener('scroll',function(){if(!curT||!$('#v-text').classList.contains('on')||Date.now()<DF.auto)return;clearTimeout(R.sh);R.sh=setTimeout(function(){var ps=$$('#v-text [data-p]'),best=0;for(var i=0;i<ps.length;i++){if(ps[i].getBoundingClientRect().top<160)best=+ps[i].dataset.p;else break}S.last.d={x:curT.x,p:best,n:curT.n};save()},400)},{passive:true});
 
 /* ========== More ========== */
 R.more=function(){
@@ -3210,7 +3251,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=101,APP_VN='2.90',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=102,APP_VN='2.91',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
@@ -3246,7 +3287,7 @@ setTimeout(function(){try{if(NATIVE&&NATIVE.openSet)NATIVE.openSet('bkpend')}cat
 /* boot finished → the restored backup is good */
 try{if(localStorage.getItem('zad.rst')){localStorage.removeItem('zad.rst');toast('✅ رجعت بياناتك')}}catch(e){}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=(location.hash||'#home').slice(1).split('/')[0];if((v==='home'||v==='pray')&&!$('#sheet'))route();schedule();setTimeout(autoUpd,800);setTimeout(hcCheck,1500)}});
-window.zadTest={hcMerge:hcMerge,bkText:bkText,evOn:evOn,EV:EV,ST:ST,stAnalyze:stAnalyze,stAuto:stAuto,stLoad:stLoad,stRender:stRender,stWav:stWav,stMp3:stMp3,BKS:BKS,bkItem:bkItem,KB:KB,kbAll:kbAll,kbFind:kbFind,kbPlay:kbPlay,kbSync:kbSync,KV:KV,kvPages:kvPages,M14:M14,GF:GF,gQ:gQ,G:G,IST:IST,istRule:istRule,khCalc:khCalc,numIn:numIn,khIsDay:khIsDay,khNext:khNext,khFmt:khFmt,DM:DM,dmSegs:dmSegs,dmTok:dmTok,schedule:schedule,duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
+window.zadTest={DF:DF,dfPts:dfPts,dfT2C:dfT2C,DA:DA,hcMerge:hcMerge,bkText:bkText,evOn:evOn,EV:EV,ST:ST,stAnalyze:stAnalyze,stAuto:stAuto,stLoad:stLoad,stRender:stRender,stWav:stWav,stMp3:stMp3,BKS:BKS,bkItem:bkItem,KB:KB,kbAll:kbAll,kbFind:kbFind,kbPlay:kbPlay,kbSync:kbSync,KV:KV,kvPages:kvPages,M14:M14,GF:GF,gQ:gQ,G:G,IST:IST,istRule:istRule,khCalc:khCalc,numIn:numIn,khIsDay:khIsDay,khNext:khNext,khFmt:khFmt,DM:DM,dmSegs:dmSegs,dmTok:dmTok,schedule:schedule,duaAudio:duaAudio,RC:RC,align:align,qn:qn,prayTimes:prayTimes,hijri:hijri,qiblaDir:qiblaDir,S:S,dFile:dFile,ddlItems:ddlItems,DAUD:DAUD};
 })();
 </script>
 </body>
