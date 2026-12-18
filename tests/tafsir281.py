@@ -1,0 +1,35 @@
+# v2.81: الميزان beside الصافي in the tafsir sheet (switch chips, remembered in S.q.tk, ayah paragraph highlighted)
+import asyncio
+from playwright.async_api import async_playwright
+MOCK="window.ZadApp={setReminders:function(j){},askNotif:function(){}}"
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(viewport={'width':400,'height':860},device_scale_factor=2,timezone_id='Asia/Kuwait')
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.add_init_script(MOCK)
+        await pg.route('**/version.json*',lambda r:r.fulfill(status=404,body=''))
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#s/112/2'); await pg.wait_for_timeout(1500)
+        await pg.click('#mus .a[data-k="112:2"]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-as=taf]'); await pg.wait_for_timeout(1000)
+        assert await pg.locator('[data-tk=s].on').count()==1
+        await pg.click('[data-tk=z]'); await pg.wait_for_timeout(1200)
+        t=await pg.inner_text('#sheet'); print('mizan:', t[:160].replace('\n',' '))
+        assert 'الطباطبائي' in t and await pg.locator('[data-tk=z].on').count()==1
+        print('ayah block me', await pg.locator('#tafT .mzA.me').count(), 'para me', await pg.locator('#mzMe').count())
+        assert '"tk":"z"' in await pg.evaluate("localStorage.getItem('zad.v1')")
+        await pg.screenshot(path='/home/claude/zad-work/shots/mizan.png')
+        await pg.click('[data-tf="3"]'); await pg.wait_for_timeout(600)
+        assert await pg.locator('[data-tk=z].on').count()==1
+        print('next para me', await pg.locator('#mzMe').count())
+        r=await pg.evaluate("""(async function(){var bad=[];for(var s=1;s<=114;s++){try{await new Promise(function(ok,no){var e=document.createElement('script');e.src='tafsir_mz/'+('00'+s).slice(-3)+'.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});var T=TAFZ[s];if(T.m.length!==QURAN[s-1][2].length)bad.push(s+':len'+T.m.length);if(T.m.filter(function(x){return x<0}).length)bad.push(s+':miss')}catch(e){bad.push(s+':'+e)}}return bad})()""")
+        print('mizan issues', r); assert not r
+        # a long Baqara block: Ayat al-Kursi
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#s/2/255'); await pg.wait_for_timeout(1500)
+        await pg.click('#mus .a[data-k="2:255"]'); await pg.wait_for_timeout(200)
+        await pg.click('[data-as=taf]'); await pg.wait_for_timeout(1500)
+        print('kursi: chips on z', await pg.locator('[data-tk=z].on').count(), 'para me', await pg.locator('#mzMe').count(), 'ayah me', await pg.locator('#tafT .mzA.me').count())
+        await pg.wait_for_timeout(300); await pg.screenshot(path='/home/claude/zad-work/shots/mizan_kursi.png')
+        print('errors', errs); assert not errs
+        await b.close()
+asyncio.run(main())

@@ -144,7 +144,7 @@ body:has(#v-page.on){padding-bottom:140px}body:has(#v-page.on) .toast{bottom:186
 .fadl{font-family:system-ui;font-size:13px;line-height:1.7;background:rgba(196,154,60,.10);border-radius:12px;padding:6px 10px;margin:-2px 0 10px;cursor:pointer;text-align:right;text-align-last:auto;color:var(--tx)}.fadl b{color:var(--gold)}
 .fadlT{font-family:Amiri,serif;font-size:calc(19px*var(--fs));line-height:2;margin:6px 0}
 .jzg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.jzg button{border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:6px 2px;font:inherit;color:inherit;min-height:56px}.jzg button b{display:block;font-size:16px}.jzg button small{display:block;font-size:10px;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.jzg button.dn{background:rgba(46,158,91,.15);border-color:#2e9e5b}.jzg button.as{border-color:var(--gold)}
-.tafT{font-family:Amiri,serif;font-size:calc(18px*var(--fs));line-height:2;text-align:justify}.tafT b.tq{color:var(--g2);font-weight:700}body.dark .tafT b.tq{color:var(--gold)}.tafT .tn{color:var(--gold);font-weight:700}.tafT .tn.me{background:rgba(196,154,60,.25);border-radius:6px;padding:0 4px}.tafT h3{font-size:1.1em;margin:4px 0;color:var(--gold)}
+.tafT .mzA{color:var(--g2);font-family:"Amiri Quran",Amiri,serif;margin:4px 0;padding:2px 6px;border-radius:8px}.tafT .mzA.me{background:rgba(196,154,60,.18)}.tafT p{margin:0 0 10px}.tafT p.mzMe{border-right:3px solid var(--gold);padding-right:8px}.tafT h3{font-size:1em;margin:10px 0 6px;color:var(--gold)}.tafT{font-family:Amiri,serif;font-size:calc(18px*var(--fs));line-height:2;text-align:justify}.tafT b.tq{color:var(--g2);font-weight:700}body.dark .tafT b.tq{color:var(--gold)}.tafT .tn{color:var(--gold);font-weight:700}.tafT .tn.me{background:rgba(196,154,60,.25);border-radius:6px;padding:0 4px}.tafT h3{font-size:1.1em;margin:4px 0;color:var(--gold)}
 .plan{background:rgba(27,107,82,.08);border-radius:12px;padding:10px;margin-top:10px;line-height:1.8}
 .tj-g{color:#9aa0a6}.tj-m{color:#c8102e}.tj-o{color:#e67e22}.tj-n{color:#139a55}.tj-q{color:#1e6fd9}body.dark .tj-g{color:#7d838a}body.dark .tj-n{color:#3fcf86}body.dark .tj-q{color:#5aa2ff}
 .mushaf.hide .w:not(.ok):not(.rv):not(.er) [class^=tj-]{color:transparent}.w.ok [class^=tj-],.w.er [class^=tj-]{color:inherit}
@@ -921,14 +921,37 @@ function tafHtml(t,a){var D=function(n){return +String(n).replace(/[٠-٩]/g,fun
   h=h.replace(/^#+\s*([^*\n]+)/gm,'<h3>$1</h3>').replace(/\*\*\*?([^*]+?)\*\*\*?/g,'<b class="tq">$1</b>').replace(/\*/g,'').replace(/\n+/g,'<br>');
   h=h.replace(/\(([٠-٩0-9]{1,2})\)/g,'<sup class="mu">($1)</sup>');
   return h.replace(/\u0003(\d+)\u0004/g,function(m,v){v=+v;return '<span class="tn'+(v===a?' me':'')+'" data-tn="'+v+'">﴿'+arD(v)+'﴾</span>'}).replace(/\u0001([\s\S]*?)\u0002/g,'<div class="mu" style="font-family:system-ui;font-size:12px;border-top:1px dashed var(--ln);margin-top:6px;padding-top:4px">حاشية: $1</div>')}
-function tafsirSheet(s,a){sheet('<div class="empty">جاري تحميل التفسير…</div>');
-  needTaf(s).then(function(){var T=TAF[s],bi=T.m[a-1],n=QURAN[s-1][2].length;
-    var txt=bi>=0?T.b[bi]:'';
-    sheet('<div style="font-weight:700">📚 تفسير سورة '+esc(QURAN[s-1][0])+' — آية '+ar(a)+'</div><div class="fadlT" style="color:var(--g2)">'+esc(QURAN[s-1][2][a-1])+' ﴿'+arD(a)+'﴾</div><div class="tafT" id="tafT">'+(txt?tafHtml(txt,a):'<div class="mu">ما فيه تفسير لهالآية.</div>')+'</div>'+
-      '<div class="mu" style="margin-top:8px">📚 تفسير الصافي — الفيض الكاشاني (ت ١٠٩١هـ)، البيانات: Furqan Apps (CC BY-ND 4.0)</div>'+
+/* v2.81: two Shia tafsirs — الصافي (روائي، TAF, tafsir/) and الميزان (شرح مفصّل، TAFZ, tafsir_mz/); choice in S.q.tk */
+var TK={s:{n:'الصافي',d:'روايات أهل البيت',src:'📚 تفسير الصافي — الفيض الكاشاني (ت ١٠٩١هـ)، البيانات: Furqan Apps (CC BY-ND 4.0)'},
+  z:{n:'الميزان',d:'شرح مفصّل',src:'📚 الميزان في تفسير القرآن — العلامة الطباطبائي (ت ١٤٠٢هـ)، النص العربي الأصلي، البيانات: Furqan Apps (CC BY-ND 4.0)'}};
+function needTafZ(s){return need('tafsir_mz/'+('00'+s).slice(-3)+'.js',function(){return window.TAFZ&&TAFZ[s]})}
+function tNorm(x){return String(x).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640ـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A ]/g,' ').replace(/\s+/g,' ').trim()}
+function mzHtml(t,s,a){var ay=tNorm(QURAN[s-1][2][a-1]).split(' '),key=ay.slice(0,Math.min(3,ay.length)).join(' '),hit=0;
+  var parts=String(t).split(/```arabic\n([\s\S]*?)\n```/);var out='';
+  for(var i=0;i<parts.length;i++){if(i%2){var v=parts[i],mm=v.match(/\(([٠-٩0-9]{1,3})\)\s*$/),nn=mm?+String(mm[1]).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}):0;
+      out+='<div class="mzA'+(nn===a?' me':'')+'">'+esc(v.replace(/\s*\([٠-٩0-9]{1,3}\)\s*$/,''))+(nn?' <span class="tn'+(nn===a?' me':'')+'">﴿'+arD(nn)+'﴾</span>':'')+'</div>';continue}
+    parts[i].split(/\n\n+/).forEach(function(pa){pa=pa.trim();if(!pa||/^[*\s]+$/.test(pa))return;
+      var me='';if(!hit&&/^\*\*قوله تعالى/.test(pa)){var q=tNorm(pa.replace(/^\*\*قوله تعالى\s*:?\*\*/,'')).slice(0,key.length+40);if(key&&q.indexOf(key)>=0){hit=1;me=' id="mzMe"'}}
+      var x=esc(pa).replace(/-{3}\s*```\s*footnote([\s\S]*?)```/g,function(m,y){return '\u0001'+y.replace(/\*/g,'').trim()+'\u0002'});
+      if(/^#+\s*/.test(x)){out+='<h3>'+x.replace(/^#+\s*/,'').replace(/\*/g,'')+'</h3>';return}
+      x=x.replace(/\*\*\*?([^*]+?)\*\*\*?/g,'<b class="tq">$1</b>').replace(/\*/g,'').replace(/\n/g,'<br>').replace(/\(([٠-٩0-9]{1,2})\)/g,'<sup class="mu">($1)</sup>')
+        .replace(/\u0001([\s\S]*?)\u0002/g,'<div class="mu" style="font-family:system-ui;font-size:12px;border-top:1px dashed var(--ln);margin-top:6px;padding-top:4px">حاشية: $1</div>');
+      out+='<p'+me+(me?' class="mzMe"':'')+'>'+x+'</p>'})}
+  return out}
+function tafsirSheet(s,a,k){k=k||S.q.tk||'s';if(!TK[k])k='s';sheet('<div class="empty">جاري تحميل التفسير…</div>');
+  (k==='z'?needTafZ(s):needTaf(s)).then(function(){var T=k==='z'?TAFZ[s]:TAF[s],bi=T.m[a-1],n=QURAN[s-1][2].length;
+    var txt=bi>=0?T.b[bi]:'',sameAsPrev=k==='z'&&a>1&&T.m[a-2]===bi;
+    sheet('<div style="font-weight:700">📚 تفسير سورة '+esc(QURAN[s-1][0])+' — آية '+ar(a)+'</div>'+
+      '<div class="chips" style="margin:6px 0">'+Object.keys(TK).map(function(x){return '<button class="chip'+(x===k?' on':'')+'" data-tk="'+x+'">'+TK[x].n+' <span class="mu" style="font-size:11px">('+TK[x].d+')</span></button>'}).join('')+'</div>'+
+      '<div class="fadlT" style="color:var(--g2)">'+esc(QURAN[s-1][2][a-1])+' ﴿'+arD(a)+'﴾</div>'+
+      (sameAsPrev?'<div class="mu" style="font-size:12px">الميزان يفسّر هالآية ضمن مقطع مع الآيات اللي قبلها، وظلّلت لك مكانها.</div>':'')+
+      '<div class="tafT" id="tafT">'+(txt?(k==='z'?mzHtml(txt,s,a):tafHtml(txt,a)):'<div class="mu">ما فيه تفسير لهالآية.</div>')+'</div>'+
+      '<div class="mu" style="margin-top:8px">'+TK[k].src+'</div>'+
       '<div class="row" style="margin-top:10px"><button class="btn o" data-tf="'+(a+1)+'"'+(a>=n?' disabled':'')+'>الآية التالية ←</button><button class="btn o" data-tf="'+(a-1)+'"'+(a<=1?' disabled':'')+'>→ السابقة</button></div>');
-    var me=$('#tafT .tn.me');if(me&&me.offsetTop-$('#tafT').offsetTop>120)setTimeout(function(){me.scrollIntoView({block:'start'})},30);
-    $('#sheet').addEventListener('click',function(e){var b=e.target.closest('[data-tf]');if(b&&!b.disabled)tafsirSheet(s,+b.dataset.tf)});
+    var tt=$('#tafT'),me=$('#mzMe')||$('#tafT .tn.me');
+    if(me&&me.offsetTop-tt.offsetTop>120)setTimeout(function(){me.scrollIntoView({block:'start'})},30);
+    $('#sheet').addEventListener('click',function(e){var b=e.target.closest('[data-tf]');if(b&&!b.disabled){tafsirSheet(s,+b.dataset.tf,k);return}
+      var c=e.target.closest('[data-tk]');if(c&&c.dataset.tk!==k){S.q.tk=c.dataset.tk;save();tafsirSheet(s,a,c.dataset.tk)}});
   }).catch(function(){sheet('<div class="empty">تعذر تحميل التفسير</div>')})}
 /* khatma planner: finish the current khatma by a date; daily target = remaining pages / days left */
 function dayStart(t){var d=new Date(t||Date.now());d.setHours(0,0,0,0);return d.getTime()}
@@ -3071,7 +3094,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=91,APP_VN='2.80',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=92,APP_VN='2.81',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
