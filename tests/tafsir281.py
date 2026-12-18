@@ -30,6 +30,15 @@ async def main():
         await pg.click('[data-as=taf]'); await pg.wait_for_timeout(1500)
         print('kursi: chips on z', await pg.locator('[data-tk=z].on').count(), 'para me', await pg.locator('#mzMe').count(), 'ayah me', await pg.locator('#tafT .mzA.me').count())
         await pg.wait_for_timeout(300); await pg.screenshot(path='/home/claude/zad-work/shots/mizan_kursi.png')
+        # 2.82: every book loads for every surah; Qummi gap → nearest-ayah button
+        r=await pg.evaluate("""(async function(){var bad=[];for(var k of ['qm','fr','tb','mj','sd'])for(var s=1;s<=114;s++){try{await new Promise(function(ok,no){var e=document.createElement('script');e.src='tafsir_x/'+k+'/'+('00'+s).slice(-3)+'.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});var T=TAFX[k][s];if(T.m.length!==QURAN[s-1][2].length)bad.push(k+s+':len')}catch(e){bad.push(k+s)}}return bad})()""")
+        print('openiti issues', r); assert not r
+        for k in ['mj','tb','qm','fr','sd']:
+            await pg.click('[data-tk=%s]'%k); await pg.wait_for_timeout(900)
+            t=await pg.inner_text('#tafT'); print(k, len(t), t[:90].replace('\n',' '))
+        await pg.screenshot(path='/home/claude/zad-work/shots/sadra.png')
+        await pg.click('[data-tk=mj]'); await pg.wait_for_timeout(700)
+        await pg.screenshot(path='/home/claude/zad-work/shots/majma.png')
         print('errors', errs); assert not errs
         await b.close()
 asyncio.run(main())

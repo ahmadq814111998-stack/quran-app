@@ -1,0 +1,1 @@
+window.TAFX=window.TAFX||{};TAFX["fr"]=TAFX["fr"]||{};TAFX["fr"][105]={"b":[],"m":[-1,-1,-1,-1,-1]};
