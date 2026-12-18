@@ -142,7 +142,7 @@ body:has(#v-page.on){padding-bottom:140px}body:has(#v-page.on) .toast{bottom:186
 .empty{text-align:center;color:var(--mu);padding:20px}
 .daychip{display:flex;flex-direction:column;align-items:center;min-width:88px;line-height:1.45;flex:none}.daychip small{font-size:11px;opacity:.8;white-space:nowrap}
 .tabs .chip{white-space:nowrap;flex:none}
-.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);padding:6px 10px;font-size:13px}.seg button.on{background:var(--g);color:#fff}
+.kbO button{flex:1;padding:9px 6px}.kbPgA{display:block;text-align:center;text-decoration:none;margin:0 0 10px;font-size:14px}.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);padding:6px 10px;font-size:13px}.seg button.on{background:var(--g);color:#fff}
 .sjm{font-family:system-ui;font-size:12px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:0 7px;margin:0 2px;cursor:pointer;white-space:nowrap;vertical-align:middle;line-height:1.6}.sjm.w{color:#fff;background:#b03a2e;border-color:#b03a2e}
 .fadl{font-family:system-ui;font-size:13px;line-height:1.7;background:rgba(196,154,60,.10);border-radius:12px;padding:6px 10px;margin:-2px 0 10px;cursor:pointer;text-align:right;text-align-last:auto;color:var(--tx)}.fadl b{color:var(--gold)}
 .fadlT{font-family:Amiri,serif;font-size:calc(19px*var(--fs));line-height:2;margin:6px 0}
@@ -2569,7 +2569,7 @@ $('#v-g14').addEventListener('click',function(e){var t=e.target,b;
 /* ========== 📚 مكتبة أهل البيت (2.59): نهج البلاغة، الصحيفة السجادية، رسالة الحقوق ==========
    routes: #lib (home + search), #bk/<id> (contents), #bk/<id>/<i>[/<q>] (read; q = search words to highlight)
    ids: nk خطب، nt كتب، nh حكم (list only)، sj الصحيفة، hq الحقوق; state S.bk={last:{r,n},marks:[{r,n,t}]} */
-if(!S.bk||typeof S.bk!=='object')S.bk={};if(!S.bk.marks)S.bk.marks=[];
+if(!S.bk||typeof S.bk!=='object')S.bk={};if(!S.bk.marks)S.bk.marks=[];if(S.bk.kbV!==2&&!S.bk.kb&&!/^bk\/kb\/\d/.test((S.bk.last||{}).r||'')&&!S.bk.marks.some(function(m){return /^bk\/kb\/\d/.test(m.r||'')}))S.bk.kbV=2;
 var BKS={nk:{f:'nahj',n:'خطب نهج البلاغة',u:'خطبة'},nt:{f:'nahj',n:'كتب ورسائل نهج البلاغة',u:'كتاب'},nh:{f:'nahj',n:'حكم نهج البلاغة',u:'حكمة'},sj:{f:'sajj',n:'الصحيفة السجادية',u:'دعاء'},hq:{f:'sajj',n:'رسالة الحقوق',u:'حق'},kb:{f:'kab',n:'الذنوب الكبيرة',u:'باب'}};
 function needBK(f){if(f==='kab')return needQ().then(function(){return need('b_kab.js',function(){return window.BK&&BK.kab})});return need('b_'+f+'.js',function(){return window.BK&&(f==='nahj'?BK.nahj:BK.sajj)})}
 /* item i of book id → {t: title, s: subtitle, p: [paragraphs]} */
@@ -2581,7 +2581,7 @@ function bkItem(id,i){var x;if(id==='nk'||id==='nt'){x=BK.nahj[id==='nk'?'k':'t'
 function bkLen(id){return id==='nk'?BK.nahj.k.length:id==='nt'?BK.nahj.t.length:id==='nh'?BK.nahj.h.length:id==='sj'?BK.sajj.length:id==='kb'?BK.kab.length:BK.huq.length}
 function bkIdx(id){if(!BKS[id].ix){var a=[];for(var i=0;i<bkLen(id);i++){var it=bkItem(id,i);a.push(normAr(it.s+' '+it.p.join(' ')))}BKS[id].ix=a}return BKS[id].ix}
 function bkSnip(text,q){var n=normAr(text),k=n.indexOf(q);if(k<0)return text.slice(0,120);var w=text.split(' '),acc=0,start=0;for(var j=0;j<w.length;j++){acc+=normAr(w[j]).length+1;if(acc>k){start=Math.max(0,j-6);break}}return (start>0?'… ':'')+w.slice(start,start+22).join(' ')+' …'}
-R.lib=function(){var el=$('#v-lib'),m=S.bk.marks,l=S.bk.last;
+R.lib=function(){if(S.bk.kbV!==2&&(S.bk.kb||/^bk\/kb\/\d/.test((S.bk.last||{}).r||'')||(S.bk.marks||[]).some(function(m){return /^bk\/kb\/\d/.test(m.r)}))){needBK('kab').then(function(){kbMig();if($('#v-lib').classList.contains('on'))R.lib()});}else if(S.bk.kbV!==2){S.bk.kbV=2;save()}var el=$('#v-lib'),m=S.bk.marks,l=S.bk.last;
   el.innerHTML='<div class="card"><input type="text" id="bkQ" placeholder="🔎 ابحث في الكتب…" value="'+esc(LIB.q||'')+'" autocomplete="off"></div><div id="bkRes"></div>'+
     (l?'<div class="card li" data-href="'+esc(l.r)+'"><div class="num">📖</div><div class="t">كمّل القراءة<div class="mu">'+esc(l.n)+'</div></div><span class="mu">‹</span></div>':'')+
     '<div class="card bkB"><div class="bkT">نهج البلاغة</div><div class="mu">خطب أمير المؤمنين علي (ع) ورسائله وحكمه — جمعه الشريف الرضي</div><div class="grid3" style="margin-top:10px"><button class="tile" data-href="bk/nk"><b>'+ar(241)+'</b>خطبة</button><button class="tile" data-href="bk/nt"><b>'+ar(79)+'</b>كتاب ورسالة</button><button class="tile" data-href="bk/nh"><b>'+ar(470)+'</b>حكمة</button></div></div>'+
@@ -2593,12 +2593,12 @@ R.lib=function(){var el=$('#v-lib'),m=S.bk.marks,l=S.bk.last;
   if(LIB.q)bkSearch(LIB.q)};
 var LIB={q:'',t:null};
 function bkSearch(raw){var box=$('#bkRes');if(!box)return;var q=normAr(raw.trim());if(q.length<2){box.innerHTML='';return}box.innerHTML='<div class="empty">جاري البحث…</div>';
-  Promise.all([needBK('nahj'),needBK('sajj'),needBK('kab')]).then(function(){if(normAr(($('#bkQ')||{}).value||'').trim()!==q)return;var out=[],ws=q.split(' ');
+  Promise.all([needBK('nahj'),needBK('sajj'),needBK('kab')]).then(function(){kbMig();if(normAr(($('#bkQ')||{}).value||'').trim()!==q)return;var out=[],ws=q.split(' ');
     ['kb','sj','hq','nk','nt','nh'].forEach(function(id){bkIdx(id).forEach(function(t,i){if(out.length<60&&ws.every(function(w){return t.indexOf(w)>=0})){var it=bkItem(id,i);out.push({id:id,i:i,it:it,sn:bkSnip(it.p.join(' '),ws[0])})}})});
     box.innerHTML=out.length?'<div class="card"><div class="mu">'+ar(out.length)+(out.length>=60?'+':'')+' نتيجة</div>'+out.map(function(r){return '<div class="li" data-href="bk/'+r.id+'/'+r.i+'/'+encodeURIComponent(q)+'"><div class="t"><b>'+esc(BKS[r.id].f==='nahj'?'نهج البلاغة':BKS[r.id].n)+'، '+esc(r.it.t)+'</b><div class="mu bkSn">'+esc(r.sn)+'</div></div></div>'}).join('')+'</div>':'<div class="empty">ما لقيت شي</div>'}).catch(function(){box.innerHTML='<div class="empty">ما قدرت أحمّل الكتب</div>'})}
 R.bk=function(a){var el=$('#v-bk'),id=a[0],B=BKS[id];if(!B){el.innerHTML='<div class="empty">غير موجود</div>';return}var i=a[1]!=null&&a[1]!==''?+a[1]:-1,q='';try{q=a[2]?decodeURIComponent(a[2]):''}catch(z){}
   el.innerHTML='<div class="empty">جاري التحميل…</div>';$('#htitle').textContent=B.n;
-  needBK(B.f).then(function(){if(!$('#v-bk').classList.contains('on'))return;var N=bkLen(id);
+  needBK(B.f).then(function(){if(id==='kb'&&S.bk.kbV!==2){var o0=BK.kab.filter(function(x){return KBNEW.indexOf(x.t)<0});if(i>=0&&o0[i])i=BK.kab.indexOf(o0[i]);kbMig();if(i>=0)history.replaceState(null,'','#bk/kb/'+i)}if(!$('#v-bk').classList.contains('on'))return;var N=bkLen(id);
     if(i<0||id==='nh'&&!a[1]){return id==='kb'?kbHome(el):bkList(id,el)}
     if(i>=N){el.innerHTML='<div class="empty">غير موجود</div>';return}
     var it=bkItem(id,i),r='bk/'+id+'/'+i,mk=S.bk.marks.some(function(m){return m.r===r}),nm=B.n.replace(/^(خطب|كتب ورسائل|حكم) /,'')+'، '+it.t;
@@ -2636,18 +2636,37 @@ function kbSecs(i){var x=BK.kab[i],o=[{k:'d',l:'📖 شنو معناه؟',p:x.d,
   x.h.forEach(function(h,j){o.push({k:'h',l:'💬 '+h[0],p:h[1],rf:h[2],c:x.a['h'+j]})});
   o.push({k:'e',l:'💡 فهّمني',p:x.e,c:x.a.e});o.push({k:'w',l:'📝 معاني الكلمات',p:x.w.map(function(z){return z[0]+': '+z[1]}).join('، '),w:x.w});
   o.push({k:'x',l:'🏠 مثال من حياتنا',p:x.x,c:x.a.x});o.push({k:'r',l:'🌱 شلون أتركه؟',p:x.r,c:x.a.r});return o}
-function kbAll(){if(!KB.all){KB.all=[];BK.kab.forEach(function(x,i){kbSecs(i).forEach(function(q,j){if(q.s||q.c)KB.all.push({i:i,j:j,q:q,t:x.t})})})}return KB.all}
-function kbFind(i,j){var A=kbAll();for(var k=0;k<A.length;k++)if(A[k].i===i&&A[k].j>=j||A[k].i>i)return k;return 0}
+/* v2.92: «الجزء الأول» = the order of the topics in vol. 1 of Dastgheib's book (content is Zad's own); KBP1 = [label, chapter title(s)] */
+var KBP1=[['المقدمة',['التقوى','ما هي الكبائر؟','الكبائر من كتاب الله','استصغار الذنب','الإصرار على الذنب']],['١',['الشرك بالله']],['٢',['اليأس من رحمة الله']],['٣',['القنوط من رحمة الله']],['٤',['الأمن من مكر الله']],['٥',['قتل النفس المحترمة']],['٦',['عقوق الوالدين']],['٧',['قطيعة الرحم']],['٨',['أكل مال اليتيم']],['٩',['أكل الربا']],['١٠',['الزنا']],['١١',['فعل قوم لوط']],['١٢',['قذف المحصنات']],['١٣',['شرب الخمر']],['١٤',['القمار']],['١٥',['الملاهي وآلات اللهو']],['١٦',['الغناء ولهو الحديث']],['١٧',['الكذب']],['١٨',['اليمين الكاذبة']],['١٩ و٢٠',['شهادة الزور وكتمانها']],['٢١',['نقض العهد وخلف الوعد']],['٢٢',['خيانة الأمانة']],['٢٣',['السرقة']],['٢٤',['الغش والتطفيف']],['٢٥',['أكل الحرام (السحت)']]];
+/* page where each topic starts in vol. 1 (Dar al-Kitab, Qum 1404) — scan in NYU/Princeton Arabic Collections Online; viewer page = book page + 20 */
+var KBPG={'التقوى':6,'ما هي الكبائر؟':13,'الكبائر من كتاب الله':13,'استصغار الذنب':13,'الإصرار على الذنب':13,'الشرك بالله':43,'اليأس من رحمة الله':76,'القنوط من رحمة الله':102,'الأمن من مكر الله':106,'قتل النفس المحترمة':122,'عقوق الوالدين':131,'قطيعة الرحم':153,'أكل مال اليتيم':172,'أكل الربا':178,'الزنا':195,'فعل قوم لوط':219,'قذف المحصنات':226,'شرب الخمر':234,'القمار':255,'الملاهي وآلات اللهو':269,'الغناء ولهو الحديث':275,'الكذب':284,'اليمين الكاذبة':312,'شهادة الزور وكتمانها':324,'نقض العهد وخلف الوعد':338,'خيانة الأمانة':354,'السرقة':377,'الغش والتطفيف':392,'أكل الحرام (السحت)':403};
+function kbPgUrl(p){return 'https://sites.dlib.nyu.edu/viewer/books/princeton_aco002911/'+(p+20)}
+function kbPgBtn(t){var p=KBPG[t];return p?'<a class="btn o kbPgA" href="'+kbPgUrl(p)+'" rel="noopener">📖 اقرأه بكتاب السيد دستغيب، ج١ ص'+ar(p)+(t==='شهادة الزور وكتمانها'?' و'+ar(329):'')+'</a>':''}
+var KBNEW=['التقوى','القنوط من رحمة الله','الملاهي وآلات اللهو','أكل الحرام (السحت)'];
+function kbIx(t){for(var i=0;i<BK.kab.length;i++)if(BK.kab[i].t===t)return i;return -1}
+function kbP1(){var o=[];KBP1.forEach(function(g){g[1].forEach(function(t){var i=kbIx(t);if(i>=0)o.push(i)})});return o}
+function kbOrd(){return S.bk.kbO!=='t'&&!KB.full?kbP1():BK.kab.map(function(x,i){return i})}
+function kbAll(){if(!KB.all){KB.all=[];kbOrd().forEach(function(i){var x=BK.kab[i];kbSecs(i).forEach(function(q,j){if(q.s||q.c)KB.all.push({i:i,j:j,q:q,t:x.t})})})}return KB.all}
+function kbFind(i,j){var A=kbAll(),f=-1;for(var k=0;k<A.length;k++){if(A[k].i===i){if(f<0)f=k;if(A[k].j>=j)return k}}if(f>=0)return f;if(!KB.full&&S.bk.kbO!=='t'){KB.full=1;KB.all=null;return kbFind(i,j)}return 0}
+/* chapters were inserted in 2.92: move saved chapter numbers (last read, bookmarks, play position) by title */
+function kbMig(){if(S.bk.kbV===2||!window.BK||!BK.kab)return;var old=BK.kab.filter(function(x){return KBNEW.indexOf(x.t)<0});
+  function mv(i){var x=old[i];return x?BK.kab.indexOf(x):i}
+  function fix(r){var m=/^bk\/kb\/(\d+)(.*)$/.exec(r||'');return m?'bk/kb/'+mv(+m[1])+m[2]:r}
+  if(S.bk.kb)S.bk.kb=mv(S.bk.kb);if(S.bk.last)S.bk.last.r=fix(S.bk.last.r);(S.bk.marks||[]).forEach(function(m){m.r=fix(m.r)});S.bk.kbV=2;save()}
 function kbUrl(q){if(q.s)return aUrl(q.s,q.a);var f=ddlHas('kab/'+q.c);return f?'file://'+DDL.dir+'/'+f:KBU+q.c+'.mp3'}
-function kbBody(i){return kbSecs(i).map(function(q,j){return '<div class="kbS" id="kb'+j+'"><div class="kbL"><span>'+esc(q.l)+'</span>'+(q.s||q.c?'<button class="small" data-kbp="'+j+'" aria-label="اسمع من هني">▶︎</button>':'')+'</div>'+(q.w?q.w.map(function(z){return '<div class="kbW"><b>'+esc(z[0])+'</b> '+esc(z[1])+'</div>'}).join('')+'</div>':'<p class="bkP'+(q.k==='v'?' kbV':'')+'">'+(q.k==='v'?'﴿'+esc(q.p)+'﴾':esc(q.p))+'</p>'+(q.rf?'<div class="mu kbRf">📚 '+esc(q.rf)+'</div>':'')+'</div>')}).join('')+kbQuiz(i)}
+function kbBody(i){return kbPgBtn(BK.kab[i].t)+kbSecs(i).map(function(q,j){return '<div class="kbS" id="kb'+j+'"><div class="kbL"><span>'+esc(q.l)+'</span>'+(q.s||q.c?'<button class="small" data-kbp="'+j+'" aria-label="اسمع من هني">▶︎</button>':'')+'</div>'+(q.w?q.w.map(function(z){return '<div class="kbW"><b>'+esc(z[0])+'</b> '+esc(z[1])+'</div>'}).join('')+'</div>':'<p class="bkP'+(q.k==='v'?' kbV':'')+'">'+(q.k==='v'?'﴿'+esc(q.p)+'﴾':esc(q.p))+'</p>'+(q.rf?'<div class="mu kbRf">📚 '+esc(q.rf)+'</div>':'')+'</div>')}).join('')+kbQuiz(i)}
 /* one «هل فهمت؟» question per chapter; S.bk.kbQ[title]=1 when answered right */
 function kbQuiz(i,pick){var x=BK.kab[i],q=x.q,ok=pick===q[2];return '<div class="kbS" id="kbQz"><div class="kbL"><span>🧠 هل فهمت؟</span>'+((S.bk.kbQ||{})[x.t]?'<span>✅</span>':'')+'</div><div class="g14Qt">'+esc(q[0])+'</div>'+q[1].map(function(a,j){return '<button class="g14O'+(pick!=null&&j===pick?(ok?' ok':' er'):'')+'" data-kbq="'+j+'"'+(ok?' disabled':'')+'>'+esc(a)+'</button>'}).join('')+(pick!=null?'<div class="g14Ex">'+(ok?'✅ صح عليك':'❌ لا، ارجع لـ«💡 فهّمني» وجرّب مرة ثانية')+'</div>':'')+'</div>'}
-function kbHome(el){var last='',h='<div class="card kbBar" id="kbBar"></div><div class="card"><div class="mu" style="line-height:1.8">'+ar(BK.kab.length)+' باب. كل باب: معنى الذنب، آياته، أحاديثه، شرح مبسّط، مثال، وشلون تتركه. فهمت '+ar(BK.kab.filter(function(x){return (S.bk.kbQ||{})[x.t]}).length)+' من '+ar(BK.kab.length)+' 🧠<br>هذا كتاب مختصر من إعداد زاد، مو نص كتاب السيد دستغيب.</div><div id="kbDl"></div></div><div class="card">';
-  BK.kab.forEach(function(x,i){if(x.g!==last){h+='<div class="bkSec">'+esc(x.g)+'</div>';last=x.g}h+='<div class="li" data-href="bk/kb/'+i+'"><div class="num">'+ar(i+1)+'</div><div class="t">'+esc(x.t)+'</div>'+((S.bk.kbQ||{})[x.t]?'<span title="فهمته">✅</span>':'')+'<span class="mu">‹</span></div>'});
+function kbHome(el){kbMig();var p1=S.bk.kbO!=='t',last='',h='<div class="card kbBar" id="kbBar"></div><div class="card"><div class="mu" style="line-height:1.8">'+ar(BK.kab.length)+' باب. كل باب: معنى الذنب، آياته، أحاديثه، شرح مبسّط، مثال، وشلون تتركه. فهمت '+ar(BK.kab.filter(function(x){return (S.bk.kbQ||{})[x.t]}).length)+' من '+ar(BK.kab.length)+' 🧠<br>هذا كتاب مختصر من إعداد زاد، مو نص كتاب السيد دستغيب.</div><div id="kbDl"></div></div><div class="seg kbO" role="tablist" style="display:flex;margin:0 0 10px"><button data-kbo="p1" class="'+(p1?'on':'')+'" aria-selected="'+p1+'">📘 ترتيب الجزء الأول</button><button data-kbo="t" class="'+(p1?'':'on')+'" aria-selected="'+!p1+'">🗂️ كل الأبواب</button></div><div class="card">';
+  function row(i,num){var x=BK.kab[i];return '<div class="li" data-href="bk/kb/'+i+'"><div class="num">'+num+'</div><div class="t">'+esc(x.t)+(p1&&KBPG[x.t]?' <span class="mu" style="font-size:12px">ص'+ar(KBPG[x.t])+'</span>':'')+'</div>'+((S.bk.kbQ||{})[x.t]?'<span title="فهمته">✅</span>':'')+'<span class="mu">‹</span></div>'}
+  if(p1){h+='<div class="mu" style="line-height:1.8;margin-bottom:6px">نفس مواضيع الجزء الأول من «الذنوب الكبيرة» للسيد دستغيب وبنفس ترتيبها: المقدمة وبعدها ٢٥ كبيرة. الشرح والأمثلة من إعداد زاد، والأحاديث من الكافي. وعند كل موضوع زر يفتح صفحته من الكتاب الأصلي (نسخة مصوّرة بمكتبة جامعة برنستون/نيويورك).</div><a class="btn o kbPgA" href="'+kbPgUrl(1)+'" rel="noopener">📖 افتح الجزء الأول كامل (صفحات الكتاب)</a>';
+    KBP1.forEach(function(g){var is=g[1].map(kbIx).filter(function(i){return i>=0});if(!is.length)return;if(g[0]==='المقدمة'){h+='<div class="bkSec">المقدمة</div>'+is.map(function(i,k){return row(i,'•')}).join('')+'<div class="bkSec">الكبائر</div>'}else h+=row(is[0],g[0].indexOf(' ')>0?'<small style="font-size:10px">'+g[0].replace(' و','–')+'</small>':g[0])});
+    var n=0;KBP1.forEach(function(g){g[1].forEach(function(t){if((S.bk.kbQ||{})[t])n++})});h+='<div class="mu" style="margin-top:8px">فهمت '+ar(n)+' من '+ar(KBP1.reduce(function(a,g){return a+g[1].length},0))+' 🧠</div>'}
+  else BK.kab.forEach(function(x,i){if(x.g!==last){h+='<div class="bkSec">'+esc(x.g)+'</div>';last=x.g}h+=row(i,ar(i+1))});
   el.innerHTML=h+'</div><div class="mu" style="text-align:center;padding:0 8px 14px">'+KBNOTE+'</div>';BK.cur=null;kbPaint();kbDlPaint();if(!KB.on)kbSync()}
 function kbView(){var h=(location.hash||'').slice(1).split('/');return h[0]==='bk'&&h[1]==='kb'?(h[2]!=null&&h[2]!==''?+h[2]:-1):null}
 /* other players call this when they take over */
-function kbOff(){if(!KB.on)return;KB.on=false;KB.paused=false;kbPaint()}
+function kbOff(){if(!KB.on)return;KB.on=false;KB.paused=false;KB.all=null;KB.full=0;KB.dirty=0;kbPaint()}
 function kbPlay(k){var A=kbAll();if(!A[k])return;if(typeof stopRec==='function')stopRec();
   if(!NAUD)stopPlay();PL.on=false;PL.paused=false;DA.on=false;DA.paused=false;try{paintBar()}catch(e){}
   KB.on=true;KB.paused=false;KB.k=k;KB.t0=Date.now();
@@ -2665,7 +2684,7 @@ function kbToggle(){if(!KB.on)return;KB.paused=!KB.paused;if(NAUD){try{NATIVE.qC
 function kbStop(){if(NAUD){if(KB.on)try{NATIVE.qCtl('stop')}catch(e){}}else $('#aud').pause();kbOff()}
 function kbSkip(d){if(!KB.on)return;if(NAUD){KB.paused=false;try{NATIVE.qCtl(d>0?'next':'prev')}catch(e){}return}var k=KB.k+d;if(k<0)k=0;if(k>=kbAll().length){kbStop();return}KB.k=k;KB.paused=false;kbJs();kbShow()}
 function kbPaint(){kvSync();var el=$('#kbBar');if(!KB.on)$$('.kbS.on').forEach(function(e){e.classList.remove('on')});if(!el||!window.BK||!BK.kab)return;var v=kbView(),x=kbAll()[KB.k],sp=S.bk.kbSpd||1;
-  if(!KB.on){var c=S.bk.kb||0;el.innerHTML='<div class="row" style="gap:6px"><button class="btn" data-kb="go" style="flex:1">▶︎ '+(v>=0?'اسمع الباب':'اسمع الكتاب'+(c?' من «'+esc(BK.kab[c]?BK.kab[c].t:'')+'»':''))+'</button><button class="btn o" data-href="kbv/'+(v>=0?v:c)+'" style="flex:none">🎬 فيديو</button>'+(v<0&&c?'<button class="small" data-kb="first">من الأول</button>':'')+'</div>';return}
+  if(!KB.on){var c=S.bk.kb||0;el.innerHTML='<div class="row" style="gap:6px"><button class="btn" data-kb="go" style="flex:1">▶︎ '+(v>=0?'اسمع الباب':(S.bk.kbO!=='t'&&!KB.full?'اسمع الجزء الأول':'اسمع الكتاب')+(c?' من «'+esc(BK.kab[c]?BK.kab[c].t:'')+'»':''))+'</button><button class="btn o" data-href="kbv/'+(v>=0?v:c)+'" style="flex:none">🎬 فيديو</button>'+(v<0&&c?'<button class="small" data-kb="first">من الأول</button>':'')+'</div>';return}
   el.innerHTML='<div class="row" style="gap:6px;align-items:center"><button class="small" data-kb="prev" aria-label="المقطع السابق">⏮</button><button class="btn" data-kb="tog" style="flex:none;padding:8px 16px" aria-label="تشغيل أو إيقاف">'+(KB.paused?'▶︎':'⏸')+'</button><button class="small" data-kb="next" aria-label="المقطع التالي">⏭</button><button class="small" data-kb="stop" aria-label="إنهاء">⏹</button><button class="small" data-href="kbv/'+(v>=0?v:x?x.i:0)+'" aria-label="فيديو">🎬</button><span class="sp"></span><button class="small" data-kb="spd">'+ar(String(sp)).replace('.','٫')+'×</button><button class="small" data-kb="sl">⏲'+(KB.sl?' '+ar(KB.sl):'')+'</button></div>'+(x?'<div class="mu" style="margin-top:6px"'+(v!==x.i?' data-href="bk/kb/'+x.i+'"':'')+'>🔊 '+esc(x.t)+'، '+esc(x.q.l.replace(/^\S+ /,''))+(v!==x.i?' ‹':'')+'</div>':'')}
 /* offline copy of the narration (uses DDl like the duas; verses stay streamed unless the surah is downloaded) */
 function kbFiles(){var o=[];BK.kab.forEach(function(x){for(var k in x.a)o.push({f:dFile('kab/'+x.a[k]),u:KBU+x.a[k]+'.mp3',n:'الذنوب الكبيرة: '+x.t,z:Math.round((BK.kabMB||20)*1e6/270)})});return o}
@@ -2677,6 +2696,7 @@ window.onQState=(function(prev){return function(st){if(!KB.on&&st!=='stop')kbSyn
 function kbSync(){if(!NAUD)return;var j={};try{j=JSON.parse(NATIVE.qState())}catch(e){return}if(j.on&&j.list){DA.on=false;PL.on=false;KB.on=true;KB.paused=!!j.paused;var ch=KB.k!==j.li;KB.k=j.li;if(ch)kbShow();else kbPaint()}else if(KB.on&&Date.now()-KB.t0>3000)kbOff()}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)kbSync()});
 $('#aud').addEventListener('ended',function(){if(!KB.on||NAUD)return;if(KB.k+1>=kbAll().length){kbOff();return}KB.k++;kbJs();kbShow()});
+document.addEventListener('click',function(e){var o=e.target.closest('[data-kbo]');if(o){S.bk.kbO=o.dataset.kbo;save();if(KB.on)KB.dirty=1;else{KB.all=null;KB.full=0}kbHome($('#v-bk'));return}});
 document.addEventListener('click',function(e){var z=e.target.closest('[data-kbq]');if(z){var n=kbView(),c=+z.dataset.kbq;if(n>=0){if(c===BK.kab[n].q[2]){S.bk.kbQ=S.bk.kbQ||{};S.bk.kbQ[BK.kab[n].t]=1;save()}$('#kbQz').outerHTML=kbQuiz(n,c)}return}
   var p=e.target.closest('[data-kbp]');if(p){var v=kbView();if(v>=0)kbPlay(kbFind(v,+p.dataset.kbp));return}
   var b=e.target.closest('[data-kb]');if(!b)return;var k=b.dataset.kb,w=kbView();
@@ -3251,7 +3271,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=102,APP_VN='2.91',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=103,APP_VN='2.92',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

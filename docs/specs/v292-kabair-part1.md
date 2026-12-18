@@ -1,0 +1,7 @@
+# v2.92 — «الذنوب الكبيرة»: ترتيب الجزء الأول + صفحات الكتاب
+User: «ابي كتاب ذنوب كبيرة كامل جزء الاول» → chose «نفس مواضيع الجزء الأول» (Dastgheib's text/audio can't be bundled: Arabic translation + recordings belong to others); then «مع صفحات الكتاب».
+- Vol. 1 (Dar al-Kitab, Qum 1404; scan: NYU/Princeton Arabic Collections Online `princeton_aco002911`, viewer page = book page + 20) = introduction (taqwa, greater/smaller sins) + 25 sins: shirk, ya's, qunut, amn min makr Allah, murder, 'uquq, qat' al-rahim, orphan's property, riba, zina, liwat, qadhf, khamr, qimar, malahi, ghina, kadhib, false oath, false testimony, concealing testimony, breaking covenants, khiyana, theft, tatfif, akl al-haram.
+- Missing in Zad's kb → 4 new chapters (tools_kabair.py + fahm): التقوى (G1, first), القنوط من رحمة الله (G2 after اليأس), الملاهي وآلات اللهو (G4), أكل الحرام (السحت) (G5). Hadith verbatim from al-Kafi (k2 164/171/177/178/1892, k5 376/380/384, k6 1819/1829); dialogue hadith are text-only. Fresh content review applied.
+- UI: `KBP1` (book order), `KBPG` (title → book page), toggle `S.bk.kbO` 'p1' (default) | 't'; playlist follows the chosen order (`kbOrd`, falls back to all chapters when a chapter outside part 1 is played, `KB.full`); `kbPgBtn` link per chapter + whole-book link.
+- Migration: chapter indexes shifted → `kbMig()` moves S.bk.kb / last / marks by title (`KBNEW` = the inserted titles), `S.bk.kbV=2`.
+- Tests: tests/kab292.py, kab277/kbv279 indexes updated.
