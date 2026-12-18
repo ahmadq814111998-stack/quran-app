@@ -942,6 +942,7 @@ function mzHtml(t,s,a){var ay=tNorm(QURAN[s-1][2][a-1]).split(' '),key=ay.slice(
       out+='<div class="mzA'+(nn===a?' me':'')+'">'+esc(v.replace(/\s*\([٠-٩0-9]{1,3}\)\s*$/,''))+(nn?' <span class="tn'+(nn===a?' me':'')+'">﴿'+arD(nn)+'﴾</span>':'')+'</div>';continue}
     parts[i].split(/\n\n+/).forEach(function(pa){pa=pa.trim();if(!pa||/^[*\s]+$/.test(pa))return;
       var me='';if(!hit&&/^\*\*قوله تعالى/.test(pa)){var q=tNorm(pa.replace(/^\*\*قوله تعالى\s*:?\*\*/,'')).slice(0,key.length+40);if(key&&q.indexOf(key)>=0){hit=1;me=' id="mzMe"'}}
+      var im=pa.match(/^!\[([^\]]*)\]\((data:image\/(?:png|jpeg);base64,[A-Za-z0-9+\/=]+)\)$/);if(im){out+='<figure style="margin:8px 0;text-align:center"><img src="'+im[2]+'" alt="'+esc(im[1])+'" style="max-width:100%;background:#fff;border-radius:8px"><figcaption class="mu">'+esc(im[1])+'</figcaption></figure>';return}
       var x=esc(pa).replace(/-{3}\s*```\s*footnote([\s\S]*?)```/g,function(m,y){return '\u0001'+y.replace(/\*/g,'').trim()+'\u0002'});
       if(/^#+\s*/.test(x)){out+='<h3>'+x.replace(/^#+\s*/,'').replace(/\*/g,'')+'</h3>';return}
       x=x.replace(/\*\*\*?([^*]+?)\*\*\*?/g,'<b class="tq">$1</b>').replace(/\*/g,'').replace(/\n/g,'<br>').replace(/\(([٠-٩0-9]{1,2})\)/g,'<sup class="mu">($1)</sup>')
@@ -3106,7 +3107,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=93,APP_VN='2.82',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=94,APP_VN='2.83',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
