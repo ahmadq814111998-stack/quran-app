@@ -12,7 +12,8 @@ async def main():
         await pg.goto('file:///home/claude/quran-app/app/assets/index.html#s/112/2'); await pg.wait_for_timeout(1500)
         await pg.click('#mus .a[data-k="112:2"]'); await pg.wait_for_timeout(200)
         await pg.click('[data-as=taf]'); await pg.wait_for_timeout(1000)
-        assert await pg.locator('[data-tk=s].on').count()==1
+        assert await pg.locator('[data-tk=mn].on').count()==1
+        print('mn 112:2:', (await pg.inner_text('#tafT'))[:200].replace('\n',' '), '| me', await pg.locator('#tafT .tqMe').count())
         await pg.click('[data-tk=z]'); await pg.wait_for_timeout(1200)
         t=await pg.inner_text('#sheet'); print('mizan:', t[:160].replace('\n',' '))
         assert 'الطباطبائي' in t and await pg.locator('[data-tk=z].on').count()==1
@@ -39,6 +40,13 @@ async def main():
         await pg.screenshot(path='/home/claude/zad-work/shots/sadra.png')
         await pg.click('[data-tk=mj]'); await pg.wait_for_timeout(700)
         await pg.screenshot(path='/home/claude/zad-work/shots/majma.png')
+        await pg.click('[data-tk=mn]'); await pg.wait_for_timeout(800)
+        print('mn kursi sections', await pg.locator('#tafT .tsH').all_inner_texts(), 'me', await pg.locator('#tafT .tqMe').count())
+        await pg.wait_for_timeout(200); await pg.screenshot(path='/home/claude/zad-work/shots/mn.png')
+        await pg.click('[data-tk=mj]'); await pg.wait_for_timeout(800)
+        print('mj folded', await pg.locator('#tafT details summary').all_inner_texts())
+        r=await pg.evaluate("""(function(){var n=0,miss=[];for(var s=1;s<=114;s++){var T=TAFX.mj[s];for(var a=0;a<T.m.length;a++){var b=T.b[T.m[a]]||'';if(!/(^|[\\s.:])المعنى\\s*:/.test(b)){n++;if(miss.length<5)miss.push(s+':'+(a+1))}}}return [n,miss]})()""")
+        print('mj ayat without المعنى', r)
         print('errors', errs); assert not errs
         await b.close()
 asyncio.run(main())
