@@ -1,1 +1,9 @@
-{"versionCode": 111, "versionName": "3.0", "notes": "⚡ التحديث يوصلك أسرع: يتأكد كل ما تفتح زاد أو ترجع له، وبالخلفية كل ٣ ساعات بدل ١٢.", "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"}
+{
+ "versionCode": 112,
+ "versionName": "3.1",
+ "notes": "⚡ التحديث ما يعلق إذا GitHub تأخر: رابط ثابت، ويعيد المحاولة بروحه.",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/6be3c3fe44663e645580492563a937b3988f4d85/updates/Zad.apk",
+ "mirrors": [
+  "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
+ ]
+}
