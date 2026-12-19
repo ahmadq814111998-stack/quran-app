@@ -153,7 +153,7 @@ public class Updater {
         try { ((android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(9002); } catch (Throwable ignored) {}
         long last = p(c).getLong("updCheck", 0);
         if (!force && "available".equals(state)) return;
-        if (!force && System.currentTimeMillis() - last < 30 * 60 * 1000L && !"".equals(state) && !"error".equals(state)) return;
+        if (!force && System.currentTimeMillis() - last < 2 * 60 * 1000L && !"".equals(state) && !"error".equals(state)) return;
         new Thread(new Runnable() { public void run() { check(c); } }).start();
     }
 
@@ -172,14 +172,16 @@ public class Updater {
         } catch (Exception e) { return "{}"; }
     }
 
-    /** Background check every ~12 h → notification when a new version exists. */
+    /** Background check every ~3 h → notification when a new version exists. */
     public static void schedule(Context c) {
         try {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             Intent i = new Intent(c, UpdReceiver.class).setAction("com.zad.app.UPDCHECK");
-            if (PendingIntent.getBroadcast(c, 77, i, PendingIntent.FLAG_NO_CREATE | 0x04000000) != null) return;   // already armed — don't push the next check back
-            PendingIntent pi = PendingIntent.getBroadcast(c, 77, i, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000 /* FLAG_IMMUTABLE */);
-            am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR, AlarmManager.INTERVAL_HALF_DAY, pi);
+            PendingIntent old = PendingIntent.getBroadcast(c, 77, i, PendingIntent.FLAG_NO_CREATE | 0x04000000);
+            if (old != null) { am.cancel(old); old.cancel(); }   // the old 12-h alarm
+            if (PendingIntent.getBroadcast(c, 78, i, PendingIntent.FLAG_NO_CREATE | 0x04000000) != null) return;   // already armed — don't push the next check back
+            PendingIntent pi = PendingIntent.getBroadcast(c, 78, i, PendingIntent.FLAG_UPDATE_CURRENT | 0x04000000 /* FLAG_IMMUTABLE */);
+            am.setInexactRepeating(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_HOUR, 3 * AlarmManager.INTERVAL_HOUR, pi);
         } catch (Exception ignored) {}
     }
 }

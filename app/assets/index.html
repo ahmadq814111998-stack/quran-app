@@ -3287,7 +3287,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=110,APP_VN='2.99',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=111,APP_VN='3.0',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
@@ -3318,6 +3318,7 @@ if(!location.hash)history.replaceState(null,'','#home');
 route();
 schedule();
 setTimeout(autoUpd,2500);setTimeout(hcCheck,3500);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(autoUpd,800)});
 /* a backup result that arrived while the page was not loaded (app killed behind the file picker) */
 setTimeout(function(){try{if(NATIVE&&NATIVE.openSet)NATIVE.openSet('bkpend')}catch(e){}},600);
 /* boot finished → the restored backup is good */
