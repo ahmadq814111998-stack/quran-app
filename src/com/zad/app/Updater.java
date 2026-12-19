@@ -61,17 +61,47 @@ public class Updater {
         } finally { con.disconnect(); }
     }
 
+
+    /** version.json through the API with ETag: an unchanged answer (304) doesn't use up GitHub's 60-per-hour limit. */
+    static String apiVersion(Context c, String path) throws IOException {
+        android.content.SharedPreferences sp = p(c);
+        HttpURLConnection con = open(API + path, true);
+        String et = sp.getString("etag", ""), cached = sp.getString("etagBody", "");
+        if (et.length() > 0 && cached.length() > 0) con.setRequestProperty("If-None-Match", et);
+        try {
+            int code = con.getResponseCode();
+            if (code == 304 && cached.length() > 0) return cached;
+            if (code != 200) throw new IOException("HTTP " + code);
+            InputStream in = con.getInputStream();
+            ByteArrayOutputStream b = new ByteArrayOutputStream(); byte[] buf = new byte[4096]; int n;
+            while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+            in.close();
+            String body = b.toString("UTF-8"), e = con.getHeaderField("ETag");
+            if (e != null) sp.edit().putString("etag", e).putString("etagBody", body).apply();
+            return body;
+        } finally { con.disconnect(); }
+    }
+
+    static volatile String[] mirrors = new String[0];
+    static void readMirrors(JSONObject o) {
+        org.json.JSONArray a = o.optJSONArray("mirrors");
+        String[] m = new String[a == null ? 0 : a.length()];
+        for (int i = 0; i < m.length; i++) m[i] = a.optString(i, "");
+        mirrors = m;
+    }
+
     /** Blocking; call from a background thread. */
     public static void check(Context c) {
         state = "checking";
         try {
             JSONObject o = null;
-            try { o = new JSONObject(get(API + "updates/version.json", true)); } catch (Exception ignored) {}
+            try { o = new JSONObject(apiVersion(c, "updates/version.json")); } catch (Exception ignored) {}
             try { JSONObject r = new JSONObject(get(VERSION_URL)); if (o == null || r.optInt("versionCode") > o.optInt("versionCode")) o = r; } catch (Exception e) { if (o == null) throw e; }
             latestCode = o.getInt("versionCode");
             latestName = o.optString("versionName", "");
             notes = o.optString("notes", "");
             apkUrl = o.getString("apk");
+            readMirrors(o);
             state = latestCode > myCode(c) ? "available" : "latest";
             p(c).edit().putLong("updCheck", System.currentTimeMillis()).apply();
         } catch (Exception e) { state = "error"; err = String.valueOf(e.getMessage()); }
@@ -94,9 +124,15 @@ public class Updater {
         try {
             state = "downloading"; progress = 0;
             byte[] buf = new byte[65536]; int n;
-            // API first (always fresh), then the raw URL; keep the file only if it really is the new version
-            String[][] srcs = { { API + "updates/Zad.apk", "1" }, { apkUrl, "0" } };
+            // 1) the commit-pinned link in version.json (never stale), 2) other mirrors, 3) the API; keep the file only if it really is the new version.
+            // GitHub can lag a minute after a release, so try again up to 3 rounds before giving up.
+            java.util.ArrayList<String[]> srcs = new java.util.ArrayList<String[]>();
+            srcs.add(new String[] { apkUrl, "0" });
+            for (String m : mirrors) if (m.length() > 0) srcs.add(new String[] { m, "0" });
+            srcs.add(new String[] { API + "updates/Zad.apk", "1" });
             boolean ok = false;
+            for (int round = 0; round < 3 && !ok; round++) {
+            if (round > 0) { err = "GitHub متأخر شوي — أعيد المحاولة…"; progress = 0; try { Thread.sleep(20000); } catch (InterruptedException ignored) {} }
             for (String[] src : srcs) {
                 try {
                     HttpURLConnection con = open(src[0], "1".equals(src[1]));
@@ -108,6 +144,7 @@ public class Updater {
                     android.content.pm.PackageInfo pk = c.getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
                     if (pk != null && pk.versionCode > myCode(c)) { ok = true; break; }
                 } catch (Exception ignored) {}
+            }
             }
             if (!ok) throw new IOException("ما وصل الملف الجديد للحين — جرّب بعد دقائق");
             state = "installing";
