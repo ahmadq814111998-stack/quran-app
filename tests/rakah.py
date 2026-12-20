@@ -58,5 +58,9 @@ async def taps():
         for i in range(3):
             await pg.mouse.down(); await pg.wait_for_timeout(60); await pg.mouse.up(); await pg.wait_for_timeout(800)
         s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==7,'taps 0.9 s apart count: s=%d'%s)
+        await pg.evaluate("onRakDbg('P 0.0 ✋ | L 3.2/40')"); vis=await pg.locator('#rkDbg').is_visible(); ok(not vis,'3.2 sensor readout hidden by default')
+        await pg.click('#rkProx'); await pg.wait_for_timeout(100)
+        t=await pg.locator('#rkDbg').inner_text(); ok('L 3.2/40' in t,'3.2 tap indicator shows sensor readout: '+t)
+        s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==7,'3.2 tapping indicator does not count: s=%d'%s)
         await b.close()
 asyncio.run(taps())

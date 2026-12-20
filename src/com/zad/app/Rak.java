@@ -9,29 +9,50 @@ import android.hardware.SensorManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.WindowManager;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * Prayer (rak'a/sajda) counter support: keeps the screen on and reports "face over the phone" → onProx(1 near | 0 far | -1 no sensor).
- * Uses the proximity sensor, and the light sensor as a second signal (a face 2-3 cm above the phone makes it dark) because
- * many phones' proximity sensors only work during calls.
+ * Uses every proximity sensor and every light sensor the phone has (foldables like the Galaxy Fold have one set per screen —
+ * the cover screen's faces the floor when the phone is open). A sensor that is "near" from the start and never went far
+ * (covered / facing the floor) is ignored, so it can't block the others. Light = a face over the phone makes it darker.
+ * 3.2: light thresholds relaxed (Samsung under-display sensors rarely go below 15% with a face a few cm above).
  */
 public class Rak {
     static final Handler H = new Handler(Looper.getMainLooper());
     static SensorEventListener sl;
     static int last = -2;
     static boolean want;
-    static boolean pNear, lNear;
-    static float base;
+    static final HashMap<Sensor, float[]> st = new HashMap<Sensor, float[]>(); // [near 0/1, everFar 0/1, base lux, last value]
+    static long dbgT;
 
     public static void pause(Activity a) { if (want) apply(a, false); }
     public static void resume(Activity a) { if (want) apply(a, true); }
     public static void rakah(final Context c, final boolean on) { want = on; apply(c, on); }
 
     static void report(String src) {
-        int near = (pNear || lNear) ? 1 : 0;
-        if (near == last) return;
-        last = near;
-        AudioService.js("window.onProx&&onProx(" + near + ",'" + src + "')");
+        int near = 0;
+        for (float[] s : st.values()) if (s[0] > 0 && s[1] > 0) { near = 1; break; }
+        if (near != last) {
+            last = near;
+            AudioService.js("window.onProx&&onProx(" + near + ",'" + src + "')");
+        }
+        long now = System.currentTimeMillis();
+        if (now - dbgT > 700) {
+            dbgT = now;
+            StringBuilder b = new StringBuilder();
+            for (java.util.Map.Entry<Sensor, float[]> e : st.entrySet()) {
+                float[] s = e.getValue();
+                boolean px = e.getKey().getType() == Sensor.TYPE_PROXIMITY;
+                if (b.length() > 0) b.append(" | ");
+                b.append(px ? "P " : "L ").append(Math.round(s[3] * 10) / 10f);
+                if (!px) b.append("/").append(Math.round(s[2]));
+                b.append(s[0] > 0 ? (s[1] > 0 ? " ✋" : " ⛔") : "");
+            }
+            AudioService.js("window.onRakDbg&&onRakDbg('" + b.toString().replace("'", "") + "')");
+        }
     }
 
     static void apply(final Context c, final boolean on) {
@@ -45,28 +66,45 @@ public class Rak {
             SensorManager sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
             if (sm == null) { if (on) AudioService.js("window.onProx&&onProx(-1)"); return; }
             if (sl != null) { sm.unregisterListener(sl); sl = null; }
-            last = -2; pNear = false; lNear = false; base = 0;
+            last = -2; st.clear();
             if (!on) return;
-            final Sensor p = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY);
-            final Sensor l = sm.getDefaultSensor(Sensor.TYPE_LIGHT);
-            if (p == null && l == null) { AudioService.js("window.onProx&&onProx(-1)"); return; }
-            final float mx = p != null ? p.getMaximumRange() : 5f, lim = mx > 0 ? Math.min(mx, 5f) : 5f;
+            List<Sensor> all = new ArrayList<Sensor>();
+            boolean hp = false, hl = false;
+            try {
+                for (Sensor s : sm.getSensorList(Sensor.TYPE_PROXIMITY)) if (s != null && !all.contains(s)) { all.add(s); hp = true; }
+                for (Sensor s : sm.getSensorList(Sensor.TYPE_LIGHT)) if (s != null && !all.contains(s)) { all.add(s); hl = true; }
+            } catch (Throwable ignored) {}
+            Sensor dp = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY), dl = sm.getDefaultSensor(Sensor.TYPE_LIGHT);
+            if (dp != null && !all.contains(dp)) { all.add(dp); hp = true; }
+            if (dl != null && !all.contains(dl)) { all.add(dl); hl = true; }
+            if (all.isEmpty()) { AudioService.js("window.onProx&&onProx(-1)"); return; }
+            for (Sensor s : all) st.put(s, new float[]{0, s.getType() == Sensor.TYPE_LIGHT ? 1 : 0, 0, 0});
             sl = new SensorEventListener() {
                 public void onSensorChanged(SensorEvent e) {
-                    if (e.sensor.getType() == Sensor.TYPE_PROXIMITY) { pNear = e.values[0] < lim; report("p"); return; }
-                    float lux = e.values[0];
-                    if (!lNear) base = Math.max(lux, base * 0.98f);       // brightness of the room (slowly forgets)
-                    if (base >= 8f) {
-                        if (!lNear && lux < base * 0.15f) lNear = true;      // face over the phone → dark
-                        else if (lNear && lux > base * 0.35f) lNear = false;
-                    } else lNear = false;
+                    float[] s = st.get(e.sensor);
+                    if (s == null || e.values == null || e.values.length == 0) return;
+                    float v = e.values[0];
+                    s[3] = v;
+                    if (e.sensor.getType() == Sensor.TYPE_PROXIMITY) {
+                        float mx = e.sensor.getMaximumRange(), lim = mx > 0 ? Math.min(mx, 5f) : 5f;
+                        boolean n = v < lim;
+                        s[0] = n ? 1 : 0;
+                        if (!n) s[1] = 1;                                    // seen far once → trusted
+                        report("p");
+                        return;
+                    }
+                    boolean n = s[0] > 0;
+                    if (!n) s[2] = Math.max(v, s[2] * 0.98f);               // brightness of the room (slowly forgets)
+                    if (s[2] >= 5f) {
+                        if (!n && v < s[2] * 0.30f) s[0] = 1;                // face over the phone → darker
+                        else if (n && v > s[2] * 0.50f) s[0] = 0;
+                    } else s[0] = 0;
                     report("l");
                 }
                 public void onAccuracyChanged(Sensor s, int a) {}
             };
-            if (p != null) sm.registerListener(sl, p, SensorManager.SENSOR_DELAY_UI);
-            if (l != null) sm.registerListener(sl, l, SensorManager.SENSOR_DELAY_UI);
-            AudioService.js("window.onProx&&onProx(0,'" + (p != null ? "p" : "") + (l != null ? "l" : "") + "')");
+            for (Sensor s : all) { try { sm.registerListener(sl, s, SensorManager.SENSOR_DELAY_GAME); } catch (Throwable ignored) {} }
+            AudioService.js("window.onProx&&onProx(0,'" + (hp ? "p" : "") + (hl ? "l" : "") + "')");
         } });
     }
 }

@@ -101,7 +101,7 @@ body.dark .cal .d.e2{background:rgba(0,0,0,.45)}
 .rkRun{position:fixed;inset:0;z-index:50;background:#1b1410;color:#f3e6d3;display:flex;flex-direction:column;align-items:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom));gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 .rkTop{width:100%;display:flex;justify-content:space-between;font-size:15px;opacity:.85}
 #rkInfo{text-align:center}.rkBig{font-size:64px;font-weight:700;line-height:1.1}.rkBig span{font-size:28px;opacity:.6}.rkSub{font-size:15px;opacity:.8}.rkSub b{color:#f0c27b}
-.rkHint{min-height:24px;font-size:18px;color:#f0c27b;font-family:Amiri}
+.rkDbg{font:11px monospace;opacity:.75;text-align:center;margin:2px 0;word-break:break-all}.rkHint{min-height:24px;font-size:18px;color:#f0c27b;font-family:Amiri}
 .rkT{flex:1;width:min(88vw,360px);max-height:62vh;border-radius:28px;background:radial-gradient(ellipse at 40% 30%,#a97b55,#7a5233 55%,#5b3a22);box-shadow:inset 0 0 0 6px #6a4429,inset 0 0 0 9px #9c7150,0 14px 40px rgba(0,0,0,.6);display:grid;place-items:center;transition:transform .15s,filter .15s}
 .rkT.in{transform:scale(.97);filter:brightness(1.18)}.rkT.done{filter:grayscale(.4) brightness(.8)}
 .rkIn{width:62%;height:62%;border-radius:50%;border:3px dashed rgba(60,35,18,.55);display:grid;place-items:center;box-shadow:inset 0 0 18px rgba(40,22,10,.45)}
@@ -3047,6 +3047,7 @@ function rkPaint(){
   box.innerHTML=done?'<div class="rkBig">✓</div><div class="rkSub">تمّت '+ar(r.n)+' ركعات</div>':'<div class="rkBig">'+ar(rk)+(r.n?'<span> / '+ar(r.n)+'</span>':'')+'</div><div class="rkSub">الركعة، سجدات هالركعة: <b>'+ar(sj)+'</b> من ٢، المجموع: '+ar(r.s)+'</div>';
   $('#rkHint').textContent=hint;
   $('#rkT').classList.toggle('in',RK.inS);$('#rkT').classList.toggle('done',done);
+  var dg=$('#rkDbg');if(dg){dg.style.display=RK.dbgOn?'':'none';dg.textContent=RK.dbg||'…'}
   $('#rkProx').textContent=RK.prox===-1?'⚠️ ما فيه حساس — المس التربة بيدك':RK.prox===1?'📡 قريب ✋':RK.prox===0?'📡 '+(RK.seen?'بعيد':'جرّب: مرّر يدك فوق أعلى التلفون'):'';
 }
 function rkStart(src){ // a sajda begins: src 't' = a new touch on the turba, 'p' = face over the phone (sensor)
@@ -3064,13 +3065,14 @@ function rkMaybeEnd(){
   if(Object.keys(RK.ptr).length||RK.prox===1)return;
   RK.endT=setTimeout(function(){if(!Object.keys(RK.ptr).length&&RK.prox!==1){RK.inS=false;rkPaint()}},400);
 }
+window.onRakDbg=function(t){RK.dbg=String(t||'');var dg=$('#rkDbg');if(dg&&RK.dbgOn)dg.textContent=RK.dbg};
 window.onProx=function(n,src){RK.prox=n;if(n===1)RK.seen=1;if(!rkSt().run)return;if(n===1){clearTimeout(RK.endT);rkStart('p')}else rkMaybeEnd();rkPaint()};
 R.rak=function(){
   var st=rkSt(),r=st.run,html;
   if(!r){
     if(!RK.pick)st.p=rkDefault();
     rkOff();
-    html='<div class="card"><h2>🟫 عدّاد الركعات والسجدات</h2><div class="mu">حط التلفون <b>تحت التربة على طول (جهتك أنت، مكان الخشم)</b> والشاشة لفوق، و<b>رأس التلفون (جهة الكاميرا) لازق بالتربة</b>. لما تسجد يكون وجهك فوق التلفون فيحسبها. سجدتين = ركعة.</div>'+
+    html='<div class="card"><h2>🟫 عدّاد الركعات والسجدات</h2><div class="mu">حط التلفون <b>تحت التربة على طول (جهتك أنت، مكان الخشم)</b> والشاشة لفوق، و<b>رأس التلفون (جهة الكاميرا) لازق بالتربة</b>. لما تسجد يكون وجهك فوق التلفون فيحسبها. سجدتين = ركعة.</div><div class="mu" style="margin-top:6px">📱 <b>فولد:</b> الأحسن تستخدمه <b>مسكّر</b> (الشاشة الخارجية فوق) لأن حساس القرب فيها. <b>كل التلفونات:</b> خل الغرفة منوّرة شوي، والحساس فوق الشاشة (عند الكاميرا) لازم يكون جهة وجهك.</div>'+
       '<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0;font-size:15px"><span>🧎 أنت</span><span style="border:2px solid var(--line,#ccc);border-radius:8px;padding:2px 8px">📱 التلفون</span><span style="background:#7a5233;color:#f3e6d3;border-radius:8px;padding:2px 8px">التربة</span><span>🕋</span></div><div class="chips" style="margin-top:10px">'+RKP.map(function(p){return '<button class="chip'+(st.p===p[0]?' on':'')+'" data-rkp="'+p[0]+'">'+p[1]+(p[2]?' '+ar(p[2]):'')+'</button>'}).join('')+'</div>'+
       '<label style="display:flex;align-items:center;margin-top:10px;gap:8px"><input type="checkbox" id="rkVib"'+(st.vib?' checked':'')+'> 📳 اهتزاز مع كل سجدة</label>'+
       '<button class="btn" id="rkGo" style="width:100%;margin-top:12px">ابدأ الصلاة</button></div>'+
@@ -3078,7 +3080,7 @@ R.rak=function(){
     $('#v-rak').innerHTML=html;return;
   }
   var pn=(RKP.filter(function(p){return p[0]===st.p})[0]||RKP[RKP.length-1])[1];
-  html='<div class="rkRun"><div class="rkTop"><b>صلاة '+esc(pn)+'</b><span id="rkProx"></span></div><div id="rkInfo"></div><div id="rkHint" class="rkHint"></div>'+
+  html='<div class="rkRun"><div class="rkTop"><b>صلاة '+esc(pn)+'</b><span id="rkProx" title="اضغط لعرض قراءة الحساسات"></span></div><div id="rkDbg" class="rkDbg" dir="ltr" style="display:none"></div><div id="rkInfo"></div><div id="rkHint" class="rkHint"></div>'+
     '<div class="rkT" id="rkT"><div class="rkIn"><div class="rkOrn">يا حسين</div></div></div>'+
     '<div class="rkBtns"><button class="btn o" data-rk="-">− سجدة</button><button class="btn o" data-rk="+">+ سجدة</button><button class="btn o" data-rk="0">إعادة</button><button class="btn" data-rk="end">إنهاء</button></div></div>';
   $('#v-rak').innerHTML=html;rkNative(true);rkPaint();
@@ -3086,6 +3088,7 @@ R.rak=function(){
 $('#v-rak').addEventListener('click',function(e){
   var st=rkSt(),p=e.target.closest('[data-rkp]');
   if(p){st.p=p.dataset.rkp;RK.pick=1;save();R.rak();return}
+  if(e.target.id==='rkProx'){RK.dbgOn=!RK.dbgOn;rkPaint();return}
   if(e.target.id==='rkVib'){st.vib=e.target.checked?1:0;save();return}
   if(e.target.id==='rkGo'){var n=(RKP.filter(function(x){return x[0]===st.p})[0]||RKP[RKP.length-1])[2];st.run={n:n,s:0,t0:Date.now(),ta:Date.now()};RK.last=0;RK.inS=false;save();R.rak();return}
   var b=e.target.closest('[data-rk]');if(!b)return;if(!st.run){R.rak();return}var k=b.dataset.rk;
@@ -3287,7 +3290,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=112,APP_VN='3.1',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=113,APP_VN='3.2',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
