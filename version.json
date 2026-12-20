@@ -1,8 +1,8 @@
 {
- "versionCode": 112,
- "versionName": "3.1",
- "notes": "⚡ التحديث ما يعلق إذا GitHub تأخر: رابط ثابت، ويعيد المحاولة بروحه.",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/6be3c3fe44663e645580492563a937b3988f4d85/updates/Zad.apk",
+ "versionCode": 113,
+ "versionName": "3.2",
+ "notes": "عدّاد السجدات: صار يستخدم كل حساسات التلفون (يفيد الفولد) وأحسن مع سامسونج",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/f56a290af318d759e6b2779ddc2a21cf1231608f/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
