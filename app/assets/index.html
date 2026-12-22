@@ -170,7 +170,7 @@ header{padding-top:calc(10px + env(safe-area-inset-top))}.rd-bar{top:calc(54px +
 .mushaf.hide .tr{visibility:hidden}
 .istC{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.istCard{border:1px solid var(--ln);background:var(--card);border-radius:12px;min-height:64px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .istCard.up{font-size:16px;font-weight:700}.istCard.up.do{background:rgba(46,158,91,.14);color:#2e9e5b}.istCard.up.no{background:rgba(192,57,43,.12);color:#c0392b}.istCard small{font-size:11px;opacity:.7}
-.istR{text-align:center;font-size:24px;font-weight:700;margin:12px 0 6px;padding:10px;border-radius:12px}.istR.do{background:rgba(46,158,91,.14);color:#2e9e5b}.istR.no{background:rgba(192,57,43,.12);color:#c0392b}
+.istR{text-align:center;font-size:24px;font-weight:700;margin:12px 0 6px;padding:10px;border-radius:12px}.istR.do{background:rgba(46,158,91,.14);color:#2e9e5b}.istR.mid{background:rgba(200,150,20,.14);color:#9a6b00}body.dark .istR.mid,.dark .istR.mid{color:#e2b64a}.istR.no{background:rgba(192,57,43,.12);color:#c0392b}
 .istToday{background:rgba(196,154,60,.14);border-radius:10px;padding-inline:6px}
 .khF{margin:10px 0}.khF label{display:block;font-size:15px;margin-bottom:4px}.khF small{display:block;color:var(--mu);font-size:12px;margin-top:2px}.khBig{font-size:30px;font-weight:700;color:var(--g2)}
 .dmBar{height:6px;background:var(--ln);border-radius:4px;margin-top:6px;overflow:hidden}.dmBar i{display:block;height:100%;background:var(--g)}
@@ -2233,9 +2233,13 @@ R.ist=function(){
   el.innerHTML=html;
   if(t==='q'&&IST.pg)istShow();
 };
-function istShow(){var box=$('#istRes');if(!box||!IST.pg)return;needQ().then(function(){var p=IST.pg,f=pageAyat(p)[0],s=f[0],a=f[1];
+/* 3.5: meaning + reading of the page's first ayah (ist.js ← tools_istikhara.py). Zad's own approximation, always labelled as such */
+var IST_V={g:['do','✅ زينة','توكل على الله وأقدم.'],p:['mid','🟡 زينة بشرط','فيها خير، بس تبي صبر أو انتباه. شوف المعنى فوق، فيه الشرط.'],m:['mid','⚪ مو واضحة','الآية ما تبيّن لا إقدام ولا ترك. فكّر واستشر، أو اسأل شيخ.'],n:['no','⛔ مو زينة','الأحسن تتركه أو تأجله.']};
+function needIst(){return need('ist.js',function(){return window.ISTQ})}
+function istShow(){var box=$('#istRes');if(!box||!IST.pg)return;Promise.all([needQ(),needIst().catch(function(){})]).then(function(){var p=IST.pg,iq=window.ISTQ&&ISTQ[p],iv=iq&&IST_V[iq[0]],f=pageAyat(p)[0],s=f[0],a=f[1];
   box.innerHTML='<div class="card"><h2>الصفحة '+ar(p)+' — سورة '+esc(QURAN[s-1][0])+'</h2><div class="mu">'+(a===1?'الصفحة تبدأ بسورة '+esc(QURAN[s-1][0])+' — أول آية فيها:':'أول سطر بالصفحة (آية '+ar(a)+'):')+'</div><div class="fadlT" style="color:var(--g2);font-size:calc(22px*var(--fs))">'+esc(QURAN[s-1][2][a-1])+' ﴿'+arD(a)+'﴾</div>'+
-    '<div class="mu" style="line-height:1.9;margin:6px 0">تأمّل معنى الآية، واقرأ تفسيرها. المتعارف (مو من نص المفاتيح): آيات الرحمة والبشارة تُفهم إقدام، وآيات العذاب والنهي تُفهم ترك — وإذا ما اتضح لك اسأل أهل العلم.</div>'+
+    (iv?'<div id="istMn" style="line-height:1.9;margin:8px 0"><b>💡 المعنى:</b> '+esc(iq[1])+'</div><div class="istR '+iv[0]+'" id="istV">'+iv[1]+'</div><div style="text-align:center;margin-bottom:6px">'+iv[2]+'</div>':'')+
+    '<div class="mu" style="line-height:1.9;margin:6px 0">هذي قراءة تقريبية من زاد حسب ظاهر الآية (الرحمة والبشارة إقدام، والعذاب والنهي ترك)، مو حكم شرعي ولا كلام مرجع. للأمور الكبيرة مثل الزواج والبيت اسأل شيخ يعرف بالاستخارة، ولا تعيدها لنفس الأمر.</div>'+
     '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-href="p/'+p+'/'+s+':'+a+'">📖 افتح الصفحة</button><button class="btn o" id="istTaf">📚 التفسير</button><button class="btn o" id="istTr">🌐 الترجمة</button></div></div>'})}
 $('#v-ist').addEventListener('click',function(e){var b=e.target.closest('[data-ist]');if(b){IST.tab=b.dataset.ist;R.ist();return}
   var id=e.target.id;
@@ -3307,7 +3311,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=115,APP_VN='3.4',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=116,APP_VN='3.5',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
