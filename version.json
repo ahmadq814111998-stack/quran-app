@@ -1,8 +1,8 @@
 {
- "versionCode": 114,
- "versionName": "3.3",
- "notes": "📖 صفحات كتاب «الذنوب الكبيرة» رجعت تفتح: صارت من أرشيف الإنترنت، وتقدر تبدّل لمكتبة نيويورك إذا واحد منهم طاح",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/657c95e725235455c0b1e9e950b824ca1877db7b/updates/Zad.apk",
+ "versionCode": 115,
+ "versionName": "3.4",
+ "notes": "🕌 المواقيت صارت على تقويم شيعة الكويت (مثل ShiaPrayersQ8)، ومن الإعدادات تقدر تختار: الكويت، قم، أو طهران",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/6a70e08dfaba0e3facd274e6bf0a7fd862efa108/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
