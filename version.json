@@ -1,8 +1,8 @@
 {
- "versionCode": 115,
- "versionName": "3.4",
- "notes": "🕌 المواقيت صارت على تقويم شيعة الكويت (مثل ShiaPrayersQ8)، ومن الإعدادات تقدر تختار: الكويت، قم، أو طهران",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/6a70e08dfaba0e3facd274e6bf0a7fd862efa108/updates/Zad.apk",
+ "versionCode": 116,
+ "versionName": "3.5",
+ "notes": "🎲 الاستخارة بالقرآن: يطلع لك معنى الآية بكلام بسيط، وهل هي زينة ولا لا",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/0fb5be9a5a4e0a34956cb0d027a5d0fb3018ed26/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
