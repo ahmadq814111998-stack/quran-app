@@ -16,7 +16,7 @@ async def main():
         await pg.fill('#kbQ','الامانه'); await pg.wait_for_timeout(700)
         ok('خيانة الأمانة' in await pg.inner_text('#kbRes'),'hamza/ta normalised')
         await pg.fill('#kbQ','الموعظة لا تؤثر'); await pg.wait_for_timeout(700)
-        ok('ص١٨' in (await pg.inner_text('#kbRes')).replace(' ',''),'body heading (not in the printed index) found')
+        ok('الموعظة لا تؤثر' in await pg.inner_text('#kbRes') and '/athnobalkbera/' in await pg.get_attribute('#kbRes a.kbTi','href'),'body heading (not in the printed index) found')
         await pg.fill('#kbQ','زززز'); await pg.wait_for_timeout(700)
         ok('ما لقيت' in await pg.inner_text('#kbRes'),'no result')
         await pg.fill('#kbQ','الغيبة'); await pg.wait_for_timeout(700)

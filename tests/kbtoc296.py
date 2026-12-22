@@ -14,7 +14,7 @@ async def main():
         th=await pg.eval_on_selector_all('#v-bk .kbTh','e=>e.map(x=>x.textContent)'); ok(len(th)==26 and 'الشرك بالله' in th[2],'chapter heads %d'%len(th))
         await pg.click('#v-bk details.kbToc summary'); await pg.click('#v-bk .kbTh:has-text("السرقة")'); await pg.wait_for_timeout(900)
         t=await pg.inner_text('#v-bk'); ok('السرقة' in t[:300],'head opens chapter')
-        hs=await pg.eval_on_selector_all('#v-bk details.kbToc a.kbTi','e=>e.map(x=>x.href)'); ok(len(hs)==5 and hs[0].endswith('/398'),'chapter rows/link %s'%hs[:1])
+        hs=await pg.eval_on_selector_all('#v-bk details.kbToc a.kbTi','e=>e.map(x=>x.href)'); ok(len(hs)==5 and hs[0].endswith('/n363/mode/1up'),'chapter rows/link %s'%hs[:1])
         await pg.goto(U+'#bk/kb/0'); await pg.wait_for_timeout(1200)
         ok('عناوين الباب في الكتاب (١٧)' in await pg.inner_text('#v-bk'),'taqwa toc count')
         ok(not errs,'no errors %s'%errs); await b.close()
