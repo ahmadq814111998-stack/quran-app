@@ -1,8 +1,8 @@
 {
- "versionCode": 113,
- "versionName": "3.2",
- "notes": "عدّاد السجدات: صار يستخدم كل حساسات التلفون (يفيد الفولد) وأحسن مع سامسونج",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/f56a290af318d759e6b2779ddc2a21cf1231608f/updates/Zad.apk",
+ "versionCode": 114,
+ "versionName": "3.3",
+ "notes": "📖 صفحات كتاب «الذنوب الكبيرة» رجعت تفتح: صارت من أرشيف الإنترنت، وتقدر تبدّل لمكتبة نيويورك إذا واحد منهم طاح",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/657c95e725235455c0b1e9e950b824ca1877db7b/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
