@@ -200,6 +200,8 @@ class Fixer:
         o = t
         for a, b in self.MANUAL + getattr(self, 'extra', []):
             rx = loose(a)
+            if a in ('الصَّبْ', 'يَذْرُ', 'نْتَفِعُوا'):   # cut-off words: whole word only (else الصَّبْرِ → الصَّبْرَرِ, fixed in 3.6)
+                rx = re.compile('(?<![' + AR + H + '])' + rx.pattern + '(?![' + AR + H + '])')
             if rx.search(t):
                 t = rx.sub(b, t); self.note('manual_fix', a, b)
         t = t.replace('‏', '').replace('‎', '')
