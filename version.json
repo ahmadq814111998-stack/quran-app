@@ -1,8 +1,8 @@
 {
- "versionCode": 116,
- "versionName": "3.5",
- "notes": "🎲 الاستخارة بالقرآن: يطلع لك معنى الآية بكلام بسيط، وهل هي زينة ولا لا",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/0fb5be9a5a4e0a34956cb0d027a5d0fb3018ed26/updates/Zad.apk",
+ "versionCode": 117,
+ "versionName": "3.6",
+ "notes": "✅ علّم «قرأت» على أي باب أو دعاء أو حكمة أو آية: يطلع صح، ويطلع لك الشرح ويقراه لك بالصوت. وبالقرآن: اقرأ الآية ويصحّح لك",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/0e7c0681f4fb2a769895e9a189bb6f5a6078c69b/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
