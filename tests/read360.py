@@ -17,7 +17,7 @@ async def main():
         ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
         E=pg.evaluate; W=pg.wait_for_timeout
         await pg.goto('file:///home/claude/quran-app/app/assets/index.html#bk/sj/19'); await W(1500)
-        ok(await E("[BK.sh.sj.length,BK.sh.hq.length,BK.sh.nh.length].join()")=='58,51,470','explanations count')
+        ok(await E("['sj','hq','nh','nk','nt'].map(function(k){return BK.sh[k].length}).join()")=='58,51,470,241,79','explanations count')
         await pg.click('#rdB'); await W(700)
         ok('✅' in await pg.inner_text('#rdB') and await E("!!zadTest.S.bk.rd['sj:19']"),'marked ✓ and saved')
         ok('مكارم الأخلاق' in await pg.inner_text('.rdT') and 'مكارم' in (await E("__say[__say.length-1].t.join(' ')")),'explanation shown + spoken')
@@ -30,7 +30,7 @@ async def main():
         await E("location.hash='bk/sj/19'"); await W(500); await pg.click('#rdB'); ok(not await E("!!zadTest.S.bk.rd['sj:19']"),'undo')
         await E("location.hash='bk/nh/80'"); await W(700); await pg.click('#rdSh'); await W(100); ok('قيمة كل إنسان' in await pg.inner_text('.rdT') and not await E("!!zadTest.S.bk.rd['nh:80']"),'hikma 81: explanation before marking'); await pg.click('#rdB'); await W(200)
         await E("location.hash='bk/nh'"); await W(700); ok(await pg.locator('.rdG').count()==1 and await pg.locator('.bkH').count()==470,'hikam list mark')
-        await E("location.hash='bk/nk/2'"); await W(500); await pg.click('#rdB'); await W(100); ok('ما انكتب' in await pg.inner_text('#rdC'),'khutba: ✓, says no explanation yet'); await pg.click('[data-rds=tx]'); await W(80); ok(await E("__say[__say.length-1].t.length")>5 and await E("Math.max.apply(0,__say[__say.length-1].t.map(function(x){return x.length}))")<=300,'text read in chunks')
+        await E("location.hash='bk/nk/2'"); await W(500); await pg.click('#rdB'); await W(100); ok('الشقشقية' in await pg.inner_text('.rdT') and 'الشقشقية' in (await E("__say[__say.length-1].t.join(' ')")),'khutba 3: explanation shown + spoken'); await pg.click('[data-rds=tx]'); await W(80); ok(await E("__say[__say.length-1].t.length")>5 and await E("Math.max.apply(0,__say[__say.length-1].t.map(function(x){return x.length}))")<=300,'text read in chunks')
         # kabair
         await E("location.hash='bk/kb/5'"); await W(900); await pg.click('#rdB'); await W(300)
         ok(await E("(function(){var x=zadTest.kbAll()[__pl[__pl.length-1].i];return x.i===5&&x.q.k==='e'})()"),'kabair: recorded explanation starts at فهّمني'); ok(await pg.locator('#sayBar').count()==0,'phone voice off'); await pg.screenshot(path=SH+'r_kb.png')

@@ -2649,7 +2649,7 @@ function rdCard(id,i,open){var k=rdKey(id,i),on=rdHas(k),sh=shOf(id,i),kb=id==='
   return '<div class="card" id="rdC"><button class="btn'+(on?' rdOn':'')+'" id="rdB" style="width:100%" aria-pressed="'+on+'">'+(on?'✅ قرأت '+RDW[id]:'✓ خلصت قراءة '+RDW[id])+'</button>'+
     (kb?'<div class="mu" style="text-align:center;margin-top:8px">'+(on?'دوس مرة ثانية إذا تبي تشيل العلامة':'يطلع لك ✓ ويشتغل الشرح بالصوت')+'</div>'+(on?'<button class="btn o" id="rdKb" style="width:100%;margin-top:8px">🔊 اسمع الشرح</button>':''):
      sh?(open?'<div class="rdS"><div class="kbL"><span>💡 الشرح المبسّط</span><button class="small" data-rds="sh">🔊 اسمع</button></div><p class="rdT">'+esc(sh)+'</p><div class="mu">الشرح من إعداد زاد للتقريب، مو من نص الكتاب.'+(id==='sj'?' والإمام معصوم، واعترافه بالذنب بالدعاء تواضع لله وتعليم لنا.':'')+' الصوت آلي (صوت الجوال).</div></div>':'<div class="row" style="gap:8px;margin-top:8px"><button class="btn o" id="rdSh" style="flex:1">💡 شوف الشرح</button></div>'):
-     '<div class="mu" style="text-align:center;margin-top:8px">شرح '+(id==='nk'?'الخطب':'الرسائل')+' ما انكتب للحين.</div>')+
+     '')+
     (kb?'':'<button class="btn o" data-rds="tx" style="width:100%;margin-top:8px">🔊 اسمع النص بصوت الجوال</button>')+'</div>'}
 function rdSay(what){var c=BK.cur;if(!c)return;if(what==='tx')sayStart(c.it.p.join('\n'),c.it.t);else sayStart(shOf(c.id,c.i),'شرح: '+c.it.t)}
 function rdKbPlay(i){var S2=kbSecs(i),j=0;S2.forEach(function(q,n){if(q.k==='e')j=n});kbPlay(kbFind(i,j));KB.only=i}
@@ -3398,7 +3398,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=117,APP_VN='3.6',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=118,APP_VN='3.7',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}
