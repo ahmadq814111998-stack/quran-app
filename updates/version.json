@@ -1,8 +1,8 @@
 {
- "versionCode": 117,
- "versionName": "3.6",
- "notes": "✅ علّم «قرأت» على أي باب أو دعاء أو حكمة أو آية: يطلع صح، ويطلع لك الشرح ويقراه لك بالصوت. وبالقرآن: اقرأ الآية ويصحّح لك",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/0e7c0681f4fb2a769895e9a189bb6f5a6078c69b/updates/Zad.apk",
+ "versionCode": 118,
+ "versionName": "3.7",
+ "notes": "📖 شرح مبسّط بالصوت لكل خطب ورسائل نهج البلاغة (٣٢٠ شرح جديد)",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/6e69549b4c560f345e857f4d9113242016580f3c/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
