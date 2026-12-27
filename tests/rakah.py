@@ -50,7 +50,7 @@ async def taps():
         await pg.goto('file:///home/claude/quran-app/app/assets/index.html#rak'); await pg.wait_for_timeout(400)
         ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
         await pg.click('#rkSun'); await pg.click('[data-rkp="x"]'); ok(await pg.is_checked('#rkSun'),'3.9 sun-only tick kept'); await pg.click('#rkGo')
-        o=await pg.evaluate('__o'); ok(o[-2:]==['rakl:2','raktrue'],'3.9 light mode sent before sensors start: %s'%o[-2:])
+        o=await pg.evaluate('__o'); ok('rakl:2' in o and o.index('rakl:2')<o.index('raktrue'),'3.9 light mode sent before sensors start: %s'%o[-2:])
         bx=await pg.locator('#rkT').bounding_box(); x,y=bx['x']+bx['width']/2,bx['y']+bx['height']/2
         await pg.evaluate("onProx(1)"); await pg.wait_for_timeout(50)   # sensor stuck near (dark room)
         for i in range(4):
@@ -65,3 +65,27 @@ async def taps():
         s=await pg.evaluate("zadTest.S.rak.run.s"); ok(s==7,'3.2 tapping indicator does not count: s=%d'%s)
         await b.close()
 asyncio.run(taps())
+
+async def calib():  # 4.0: «عاير» + lock after each rak'a
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(viewport={'width':390,'height':800}); await pg.clock.install()
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.add_init_script("window.__o=[];window.__cal='100,20,60;300,299,300';window.ZadApp={setReminders:function(){},openSet:function(x){__o.push(x);if(x==='rakcal:0')setTimeout(function(){onRakCal(__cal)},10)},rakah:function(o){__o.push('rak'+o)}}")
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#rak'); await pg.clock.run_for(500)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        await pg.screenshot(path='/tmp/rk1.png',full_page=True)
+        await pg.click('#rkCal'); await pg.clock.run_for(1000); await pg.screenshot(path='/tmp/rk2.png')
+        await pg.clock.run_for(34000)
+        o=await pg.evaluate("__o.filter(x=>/^rak/.test(x))"); ok([x for x in o if 'cal' in x]==['rakcal:1','rakcal:3','rakcal:2','rakcal:0'],'calibration steps %s'%o)
+        ok(await pg.evaluate("zadTest.S.rak.cal.t")==[0.346,0],'threshold per sensor, unusable = 0')
+        ok(await pg.locator('#rkCalX').count()==1,'shows calibrated'); await pg.click('[data-rkp="d"]'); await pg.evaluate('__o=[]'); await pg.click('#rkGo'); await pg.clock.run_for(100)
+        o=await pg.evaluate('__o'); ok('rakc:0.346,0' in o and o.index('rakc:0.346,0')<o.index('raktrue')<o.index('rakk:6000'),'calibration + start lock sent %s'%o)
+        await pg.evaluate("__o=[];onProx(1,'l')"); ok('rakk:10000' not in await pg.evaluate('__o'),'no lock after 1st sajda')
+        await pg.evaluate("onProx(0,'l')"); await pg.clock.run_for(3000); await pg.evaluate("onProx(1,'l')"); ok('rakk:10000' in await pg.evaluate('__o'),'lock after 2nd sajda')
+        await pg.click('[data-rk="end"]'); await pg.evaluate("__cal='100,55,60'"); await pg.evaluate("zadTest.S.rak.cal=null"); await pg.click('#rkCal'); await pg.clock.run_for(35000)
+        ok(not await pg.evaluate("zadTest.S.rak.cal"),'indistinguishable light → not saved')
+        await pg.click('#rkCal'); await pg.clock.run_for(2000); await pg.click('[data-rkcx]'); await pg.clock.run_for(100); ok(await pg.locator('#rkGo').count()==1,'cancel returns to setup')
+        await pg.clock.run_for(40000); ok(await pg.locator('#rkGo').count()==1 and not errs,'no late callbacks %s'%errs)
+        await b.close()
+asyncio.run(calib())

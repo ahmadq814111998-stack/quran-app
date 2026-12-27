@@ -1,44 +1,66 @@
 package com.zad.app;
 // 3.9 soft-light sajda detection. Run: see tests/dim390.sh. Simulated light levels, not recordings from a phone.
 public class DimTest {
-    static int bad = 0;
+    static int bad = 0; static float lean = 1, cal = 0;
     /** One rak'a ×n: levels are fractions of the room light. hz = sensor rate; onlyChange = report changes only. */
-    static int run(float room, float ruku, float sit, float saj, int hz, boolean onlyChange, int mode, int n, boolean cloud) {
-        Dim d = new Dim(mode); long t = 0; int c = 0; boolean was = false; float lv = 1, sent = -1; long lastC = -9999;
+    static int run(float stand, float room, float ruku, float sit, float saj, int hz, boolean onlyChange, int mode, int n, boolean cloud) {
+        Dim d = new Dim(mode, cal); long t = 0; int c = 0; long pend = 0; boolean was = false; float lv = 1, sent = -1; long lastC = -9999;
         java.util.Random r = new java.util.Random(7);
-        float[][] seg = {{.8f, 1500}, {1, 15000}, {ruku, 1200}, {ruku, 6000}, {1, 1500}, {1, 2000},
-                {saj, 1800}, {saj, 7000}, {sit, 1000}, {sit, 3000}, {saj, 1000}, {saj, 7000}, {sit, 1000}, {1, 1500}};
+        float[][] seg = {{.8f, 1500}, {stand, 15000}, {ruku, 1200}, {ruku, 6000}, {stand, 1500}, {stand, 2000},
+                {saj, 1800}, {saj, 7000}, {sit, 1000}, {sit, 3000}, {saj, 1000}, {saj, 7000}, {sit, 1000}, {lean, 1200}, {stand, 1000}};
         for (int k = 0; k < n; k++) for (float[] s : seg) {
             float a = lv; int m = Math.max(1, (int) (s[1] * hz / 1000));
             for (int i = 1; i <= m; i++) {
                 t += 1000 / hz; lv = a + (s[0] - a) * i / m;
                 float v = room * lv * (1 + .04f * (r.nextFloat() - .5f)) * (cloud ? (float) (1 + .25 * Math.sin(t / 15000.0)) : 1);
                 if (room < 100) v = Math.round(v);
-                if (onlyChange && Math.abs(v - sent) < Math.max(1, sent * .05f)) continue;
+                if (onlyChange && Math.abs(v - sent) < Math.max(1, sent * .05f)) v = sent;
                 sent = v;
                 boolean x = d.feed(v, t);
-                if (x && !was && t - lastC > 1500) { c++; lastC = t; }
+                if (x && !was && t - lastC > 1500) { c++; lastC = t; if (c % 2 == 0) pend = c % 4 == 0 ? 25000 : 10000; }
+                if (!x && pend > 0) { d.lock(pend, t); pend = 0; }
                 was = x;
             }
         }
+        return c;
+    }
+    /** After a sajda (.15 of 40 lux, daytime) and its lock: how many more are counted? */
+    static int seq(long lock, float[][] s) {
+        Dim d = new Dim(1, 0); long t = 0; float lv = 1; int c = 0; boolean w = false;
+        for (; t < 5000; t += 100) d.feed(40, t);
+        for (; t < 9000; t += 100) d.feed(6, t);
+        while (d.feed(40, t)) t += 100;
+        d.lock(lock, t);
+        for (float[] g : s) { float a = lv; int m = (int) (g[1] / 100); for (int i = 1; i <= m; i++) { t += 100; lv = a + (g[0] - a) * i / m; boolean x = d.feed(40 * lv, t); if (x && !w) c++; w = x; } }
         return c;
     }
     static void ok(String m, int got, int want) { boolean o = got == want; if (!o) bad++; System.out.println((o ? "PASS " : "FAIL ") + m + ": " + got + "/" + want); }
     public static void main(String[] a) {
         for (int hz : new int[]{5, 50}) for (boolean ch : new boolean[]{false, true}) {
             String q = " (" + hz + "Hz" + (ch ? ",on-change" : "") + ")";
-            ok("lamp 300 lux" + q, run(300, .6f, .85f, .10f, hz, ch, 1, 4, false), 8);
-            ok("lamp, deep ruku shadow 0.4 not counted" + q, run(300, .4f, .85f, .10f, hz, ch, 1, 4, false), 8);
-            ok("window 100 lux, face cuts to .33" + q, run(100, .75f, .8f, .33f, hz, ch, 1, 4, false), 8);
-            ok("window 40 lux, face cuts to .42" + q, run(40, .75f, .8f, .42f, hz, ch, 1, 4, false), 8);
-            ok("window 40 lux + clouds" + q, run(40, .8f, .85f, .35f, hz, ch, 1, 4, true), 8);
-            ok("very dim 6 lux" + q, run(6, .8f, .9f, .3f, hz, ch, 1, 4, false), 8);
-            ok("side light 200 lux .38, sun-only mode" + q, run(200, .75f, .85f, .38f, hz, ch, 2, 4, false), 8);
-            ok("night dim lamp 40 lux, ruku .4 not counted" + q, run(40, .42f, .85f, .12f, hz, ch, 0, 4, false), 8);
-            ok("sun-only 40 lux .52" + q, run(40, .8f, .88f, .50f, hz, ch, 2, 4, false), 8);
-            ok("no sajda: ruku only" + q, run(40, .7f, .8f, .75f, hz, ch, 1, 4, false), 0);
+            ok("lamp 300 lux" + q, run(1f, 300, .6f, .85f, .10f, hz, ch, 1, 4, false), 8);
+            ok("lamp, deep ruku shadow 0.4 not counted" + q, run(1f, 300, .4f, .85f, .10f, hz, ch, 1, 4, false), 8);
+            ok("window 100 lux, face cuts to .33" + q, run(1f, 100, .75f, .8f, .33f, hz, ch, 1, 4, false), 8);
+            ok("window 40 lux, face cuts to .37" + q, run(1f, 40, .75f, .8f, .37f, hz, ch, 1, 4, false), 8);
+            ok("window 40 lux + clouds" + q, run(1f, 40, .8f, .85f, .35f, hz, ch, 1, 4, true), 8);
+            ok("very dim 6 lux" + q, run(1f, 6, .8f, .9f, .3f, hz, ch, 1, 4, false), 8);
+            ok("side light 200 lux .35, sun-only mode" + q, run(1f, 200, .75f, .85f, .35f, hz, ch, 2, 4, false), 8);
+            ok("night dim lamp 40 lux, ruku .4 not counted" + q, run(1f, 40, .42f, .85f, .12f, hz, ch, 0, 4, false), 8);
+            ok("sun-only 40 lux .44" + q, run(1f, 40, .8f, .88f, .44f, hz, ch, 2, 4, false), 8);
+            lean = .3f;
+            ok("4.0 dark lean while rising not counted" + q, run(1f, 40, .75f, .85f, .33f, hz, ch, 1, 4, false), 8);
+            ok("4.0 standing shades to .45 for long, sun-only" + q, run(.45f, 40, .5f, .8f, .15f, hz, ch, 2, 4, false), 8);
+            cal = .74f; lean = .55f;
+            ok("4.0 calibrated: sajda .42, standing/ruku .64" + q, run(.7f, 60, .64f, .75f, .42f, hz, ch, 1, 4, false), 8);
+            cal = -1; ok("4.0 unusable sensor never counts" + q, run(1f, 300, .6f, .8f, .1f, hz, ch, 0, 4, false), 0);
+            cal = 0; lean = 1;
+            ok("no sajda: ruku only" + q, run(1f, 40, .7f, .8f, .75f, hz, ch, 1, 4, false), 0);
         }
-        Dim d = new Dim(0); d.feed(200, 0); d.feed(200, 5000); boolean n1 = d.feed(10, 5100); d.feed(11, 200000); 
+        ok("4.0 stand up after 12 s tashahhud, dark lean", seq(25000, new float[][]{{1,12000},{.3f,300},{.3f,1200},{1,300},{1,20000}}), 0);
+        ok("4.0 long steady shadow after standing", seq(10000, new float[][]{{1,2000},{.4f,800},{.4f,15000}}), 0);
+        ok("4.0 very fast rak'a: sajda 7 s after the last", seq(10000, new float[][]{{1,7000},{.15f,700},{.15f,4000},{1,500}}), 1);
+        ok("4.0 sajda right after the lock", seq(10000, new float[][]{{1,11000},{.3f,700},{.3f,2500},{1,500}}), 1);
+        Dim d = new Dim(0, 0); d.feed(200, 0); d.feed(200, 5000); d.feed(10, 5100); boolean n1 = d.tick(5900); d.feed(11, 200000); 
         ok("lamp switched off: recovers", (n1 && !d.near && d.base < 20) ? 1 : 0, 1);
         System.exit(bad > 0 ? 1 : 0);
     }

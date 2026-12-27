@@ -3181,15 +3181,41 @@ function rkDefault(){var now=Date.now(),T=todayTimes(),p='i';['f','d','a','m','i
 function rkSt(){if(!S.rak)S.rak={p:'',vib:1,run:null};var r=S.rak.run;if(r&&Date.now()-(r.ta||r.t0||0)>45*60000){S.rak.run=null;save()}return S.rak}
 function rkVib(p){if(!rkSt().vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(x){}}
 /* 3.9 light mode for Dim.java: 2 = user ticked «بس نور شمس», 1 = daytime (soft light likely), 0 = night (lamps) */
-function rkLight(){if(rkSt().sun)return 2;var n=Date.now(),T=todayTimes();return T.r&&T.s&&n>=T.r.getTime()&&n<T.s.getTime()?1:0}
-function rkNative(on){
+function rkDay(){var n=Date.now(),T=todayTimes();return T.r&&T.s&&n>=T.r.getTime()&&n<T.s.getTime()?1:0}
+function rkLight(){return rkSt().sun?2:rkDay()}
+function rkSet(x){if(NATIVE&&NATIVE.openSet)try{NATIVE.openSet(x)}catch(e){}}
+function rkCalOk(){var c=rkSt().cal;return !!(c&&c.t&&c.d===rkDay())}
+/* 4.0 «عاير»: step 1 sajda 12 s, step 2 sitting + standing + ruku 20 s (first 3 s skipped) → native light levels → threshold per sensor */
+function rkCalGo(){
+  RK.pick=1;RK.cal={i:0};rkNative(true,1);
+  var show=function(big,txt,sec){var end=Date.now()+sec*1000,c=RK.cal;clearInterval(c.iv);
+    $('#v-rak').innerHTML='<div class="rkRun"><div class="rkTop"><b>🎯 المعايرة</b><span></span></div><div id="rkInfo"><div class="rkBig" id="rkCd">'+ar(sec)+'</div><div class="rkSub">'+txt+'</div></div><div class="rkHint">'+big+'</div><div class="rkBtns"><button class="btn o" data-rkcx="1">إلغاء</button></div></div>';
+    c.iv=setInterval(function(){var e=$('#rkCd');if(e)e.textContent=ar(Math.max(0,Math.ceil((end-Date.now())/1000)))},250)};
+  var vib=function(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(x){}},c=RK.cal;
+  show('١) اسجد الحين، وابقَ ساجد لين يهتز التلفون','لا تحرّك التلفون من مكانه',12);
+  c.t1=setTimeout(function(){rkSet('rakcal:1')},400);
+  c.t2=setTimeout(function(){rkSet('rakcal:3');vib([400,150,400]);show('٢) اقعد شوي، قم واقف، اركع مرة، وارجع وقف — لين يهتز','مثل صلاتك بالضبط',20)},12000);
+  c.t3=setTimeout(function(){rkSet('rakcal:2')},15000);
+  c.t4=setTimeout(function(){vib([200,100,200,100,400]);rkSet('rakcal:0');c.t5=setTimeout(function(){window.onRakCal('')},1500)},32000);
+}
+function rkCalEnd(){var c=RK.cal;if(!c)return;clearInterval(c.iv);[c.t1,c.t2,c.t3,c.t4,c.t5].forEach(clearTimeout);RK.cal=null}
+window.onRakCal=function(s){
+  if(!RK.cal)return;rkCalEnd();
+  var t=String(s||'').split(';').map(function(x){var a=x.split(',').map(Number),r=a[0],sj=Math.max(a[1],0.1),o=a[2];
+    return a.length===3&&a[1]>=0&&r>=2&&o>0&&r-sj>=1&&sj<o*0.7?Math.round(Math.min(0.8,Math.sqrt(sj*o)/r)*1000)/1000:0}),ok=t.some(function(x){return x>0});
+  if(ok){rkSt().cal={t:t,d:rkDay()};save()}
+  rkNative(false);R.rak();
+  toast(ok?'🎯 تمت المعايرة على غرفتك':'ما قدر يفرّق بين السجود والوقوف بهالإضاءة — افتح ليت أو قرّب التلفون من مكان وجهك وجرّب مرة ثانية');
+};
+function rkNative(on,calib){
   if(RK.on===on)return;RK.on=on;
-  if(on&&NATIVE&&NATIVE.openSet){try{NATIVE.openSet('rakl:'+rkLight())}catch(x){}}
+  if(on){rkSet('rakl:'+rkLight());rkSet('rakc:'+(!calib&&rkCalOk()?rkSt().cal.t.join(','):''))}
   if(NATIVE&&NATIVE.rakah){try{NATIVE.rakah(on)}catch(x){}}
-  else if(navigator.wakeLock){if(on)navigator.wakeLock.request('screen').then(function(l){RK.lock=l}).catch(function(){});else if(RK.lock){try{RK.lock.release()}catch(x){}RK.lock=null}}
+  if(on&&!calib){var fr=rkSt().run;if(fr&&!fr.s&&Date.now()-fr.t0<3000)rkSet('rakk:6000')}
+  if(!(NATIVE&&NATIVE.rakah)&&navigator.wakeLock){if(on)navigator.wakeLock.request('screen').then(function(l){RK.lock=l}).catch(function(){});else if(RK.lock){try{RK.lock.release()}catch(x){}RK.lock=null}}
   if(!on){RK.ptr={};RK.prox=-2;RK.inS=false;RK.seen=0}
 }
-function rkOff(){rkNative(false);if(location.hash.indexOf('#rak')!==0)RK.pick=0}
+function rkOff(){rkCalEnd();rkNative(false);if(location.hash.indexOf('#rak')!==0)RK.pick=0}
 function rkDone(r){return r.n>0&&r.s>=r.n*2}
 function rkPaint(){
   var r=rkSt().run,box=$('#rkInfo');if(!box)return;if(!r){R.rak();return}
@@ -3211,6 +3237,7 @@ function rkStart(src){ // a sajda begins: src 't' = a new touch on the turba, 'p
   RK.last=now;RK.src=src;
   if(rkDone(r)){rkPaint();return}
   r.s++;r.ta=now;save();
+  if(r.s%2===0)rkSet('rakk:'+(r.s%4===0?25000:10000)); // he stands up now: his shadow isn't a sajda (4.0)
   if(rkDone(r))rkVib([300,120,300]);else if(r.s%2===0)rkVib([60,80,60]);else rkVib(40);
   rkPaint();
 }
@@ -3230,6 +3257,7 @@ R.rak=function(){
       '<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0;font-size:15px"><span>🧎 أنت</span><span style="border:2px solid var(--line,#ccc);border-radius:8px;padding:2px 8px">📱 التلفون</span><span style="background:#7a5233;color:#f3e6d3;border-radius:8px;padding:2px 8px">التربة</span><span>🕋</span></div><div class="chips" style="margin-top:10px">'+RKP.map(function(p){return '<button class="chip'+(st.p===p[0]?' on':'')+'" data-rkp="'+p[0]+'">'+p[1]+(p[2]?' '+ar(p[2]):'')+'</button>'}).join('')+'</div>'+
       '<label style="display:flex;align-items:center;margin-top:10px;gap:8px"><input type="checkbox" id="rkVib"'+(st.vib?' checked':'')+'> 📳 اهتزاز مع كل سجدة</label>'+
       '<label style="display:flex;align-items:center;margin-top:10px;gap:8px"><input type="checkbox" id="rkSun"'+(st.sun?' checked':'')+'> ☀️ الليت مسكّر، بس نور شمس (حساسية أعلى)</label>'+
+      (NATIVE&&NATIVE.rakah?'<button class="btn o" id="rkCal" style="width:100%;margin-top:12px">🎯 عاير على غرفتي (نص دقيقة)</button><div class="mu" style="margin-top:6px">'+(rkCalOk()?'✓ معاير على إضاءتك. إذا تغيّرت الإضاءة أو مكان التلفون عاير مرة ثانية. <a href="#" id="rkCalX">إلغاء المعايرة</a>':'إذا يحسب وانت قايم أو راكع، أو يفوّت سجدة: عايره من مكان صلاتك.')+'</div>':'')+
       '<button class="btn" id="rkGo" style="width:100%;margin-top:12px">ابدأ الصلاة</button></div>'+
       '<div class="card mu">⚠️ لا تسجد على الشاشة — السجود على الزجاج ما يصح؛ اسجد على التربة. العدّاد يحسب بحساس القرب (أعلى التلفون)، وتقدر تلمس التربة اللي بالشاشة بيدك إذا الحساس ما اشتغل. الشاشة تبقى شغّالة طول الصلاة.</div>';
     $('#v-rak').innerHTML=html;return;
@@ -3245,10 +3273,13 @@ $('#v-rak').addEventListener('click',function(e){
   if(p){st.p=p.dataset.rkp;RK.pick=1;save();R.rak();return}
   if(e.target.id==='rkProx'){RK.dbgOn=!RK.dbgOn;rkPaint();return}
   if(e.target.id==='rkVib'){st.vib=e.target.checked?1:0;save();return}
+  if(e.target.id==='rkCal'){rkCalGo();return}
+  if(e.target.id==='rkCalX'){e.preventDefault();st.cal=null;save();R.rak();return}
+  if(e.target.closest('[data-rkcx]')){R.rak();return}
   if(e.target.id==='rkSun'){st.sun=e.target.checked?1:0;save();return}
   if(e.target.id==='rkGo'){var n=(RKP.filter(function(x){return x[0]===st.p})[0]||RKP[RKP.length-1])[2];st.run={n:n,s:0,t0:Date.now(),ta:Date.now()};RK.last=0;RK.inS=false;save();R.rak();return}
   var b=e.target.closest('[data-rk]');if(!b)return;if(!st.run){R.rak();return}var k=b.dataset.rk;
-  if(k==='-')st.run.s=Math.max(0,st.run.s-1);else if(k==='+'){if(!rkDone(st.run))st.run.s++}else if(k==='0')st.run.s=0;else if(k==='end'){st.run=null;save();R.rak();return}
+  if(k==='-'){st.run.s=Math.max(0,st.run.s-1);rkSet('rakk:0')}else if(k==='+'){if(!rkDone(st.run))st.run.s++}else if(k==='0')st.run.s=0;else if(k==='end'){st.run=null;save();R.rak();return}
   st.run.ta=Date.now();RK.last=0;save();rkPaint();
 });
 function rkDown(e){if(!e.target.closest('#rkT'))return;e.preventDefault();var first=!Object.keys(RK.ptr).length;RK.ptr[e.pointerId]=1;clearTimeout(RK.endT);if(first)rkStart('t');else rkPaint()}
@@ -3256,7 +3287,7 @@ function rkUp(e){if(!RK.ptr[e.pointerId])return;delete RK.ptr[e.pointerId];rkMay
 $('#v-rak').addEventListener('pointerdown',rkDown);
 document.addEventListener('pointerup',rkUp);document.addEventListener('pointercancel',rkUp);
 $('#v-rak').addEventListener('contextmenu',function(e){if(e.target.closest('#rkT'))e.preventDefault()});
-document.addEventListener('visibilitychange',function(){var onRak=$('#v-rak').classList.contains('on')&&rkSt().run;if(document.hidden)rkOff();else if(onRak)rkNative(true)});
+document.addEventListener('visibilitychange',function(){var onRak=$('#v-rak').classList.contains('on')&&rkSt().run;if(document.hidden){var cl=RK.cal;rkOff();if(cl)R.rak()}else if(onRak)rkNative(true)});
 
 /* ========== 🎙️ اختبار المايك (2.34) — shows exactly what the recogniser hears, timings and errors; log can be shared ========== */
 var MT={on:false,log:[],t0:0,tEnd:0,old:null,n:0,last:'',mode:0};
@@ -3448,7 +3479,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=120,APP_VN='3.9',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=121,APP_VN='4.0',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

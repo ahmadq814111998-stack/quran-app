@@ -109,7 +109,7 @@ public class Diag {
 
     public static void open(Context c, String which) {
         if (which.startsWith("say:")) { Say.start(c, which.substring(4)); return; }
-        if (which.startsWith("rakl:")) { try { Rak.mode = Integer.parseInt(which.substring(5)); } catch (Throwable ignored) {} return; }
+        if (which.startsWith("rak") && which.indexOf(':') > 0) { Rak.set(which); return; }
         if ("sayx".equals(which)) { Say.stop(c); return; }
         if ("ttsdata".equals(which)) { Say.data(c); return; }
         if ("awake1".equals(which) || "awake0".equals(which)) { awake(c, "awake1".equals(which)); return; }

@@ -27,16 +27,64 @@ public class Rak {
     static boolean want;
     static final HashMap<Sensor, float[]> st = new HashMap<Sensor, float[]>(); // [near 0/1, everFar 0/1, base lux, last value]
     static final HashMap<Sensor, Dim> dm = new HashMap<Sensor, Dim>();
+    static final List<Dim> lights = new ArrayList<Dim>();      // same dims in sensor order (calibration order)
     static volatile int mode;
+    static volatile float[] cal = {};
+    static long pend;
+    static void lock(long ms) { pend = 0; long now = android.os.SystemClock.elapsedRealtime(); for (Dim d : lights) d.lock(ms, now); }
+    static int step;             // calibration: 0 off, 1 sajda, 2 standing + ruku
+    static final Runnable TICK = new Runnable() { public void run() {
+        if (sl == null) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        for (java.util.Map.Entry<Sensor, Dim> e : dm.entrySet()) {
+            Dim d = e.getValue(); float[] s = st.get(e.getKey());
+            boolean n = d.tick(now);
+            if (s != null) { s[0] = n ? 1 : 0; s[2] = d.base; }
+            if (step > 0) d.sample(step);
+        }
+        report();
+        H.postDelayed(this, 200);
+    } };
+
+    /** Settings from JS (openSet): rakl:<mode> rakc:<thr,…> rakk:<lock ms> rakcal:<step> */
+    static void set(final String w) {
+        final int i = w.indexOf(':'); final String k = w.substring(0, i), v = w.substring(i + 1);
+        H.post(new Runnable() { public void run() { try {
+            if (k.equals("rakl")) mode = Integer.parseInt(v);
+            else if (k.equals("rakc")) {
+                String[] p = v.length() == 0 ? new String[0] : v.split(",");
+                float[] f = new float[p.length];
+                for (int j = 0; j < p.length; j++) f[j] = Float.parseFloat(p[j]);
+                cal = f;
+            } else if (k.equals("rakk")) {
+                long ms = Long.parseLong(v);
+                if (last == 1 && ms > 0) pend = ms;      // starts when the face leaves (any sensor)
+                else lock(ms);
+            } else if (k.equals("rakcal")) {
+                int n = Integer.parseInt(v);
+                if (n == 0 && step > 0) {
+                    StringBuilder b = new StringBuilder();
+                    for (Dim d : lights) { if (b.length() > 0) b.append(';'); b.append(d.room()).append(',').append(d.sLo).append(',').append(d.oLo); }
+                    AudioService.js("window.onRakCal&&onRakCal('" + b + "')");
+                }
+                step = n;
+                for (Dim d : lights) d.gap();
+            }
+        } catch (Throwable ignored) {} } });
+    }
     static long dbgT;
 
     public static void pause(Activity a) { if (want) apply(a, false); }
     public static void resume(Activity a) { if (want) apply(a, true); }
     public static void rakah(final Context c, final boolean on) { want = on; apply(c, on); }
 
-    static void report(String src) {
-        int near = 0;
-        for (float[] s : st.values()) if (s[0] > 0 && s[1] > 0) { near = 1; break; }
+    static void report() {
+        int near = 0; String src = "l";
+        for (java.util.Map.Entry<Sensor, float[]> e : st.entrySet()) if (e.getValue()[0] > 0 && e.getValue()[1] > 0) {
+            near = 1;
+            if (e.getKey().getType() == Sensor.TYPE_PROXIMITY) src = "p";
+        }
+        if (near == 0 && pend > 0) lock(pend);
         if (near != last) {
             last = near;
             AudioService.js("window.onProx&&onProx(" + near + ",'" + src + "')");
@@ -68,7 +116,7 @@ public class Rak {
             SensorManager sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
             if (sm == null) { if (on) AudioService.js("window.onProx&&onProx(-1)"); return; }
             if (sl != null) { sm.unregisterListener(sl); sl = null; }
-            last = -2; st.clear(); dm.clear();
+            last = -2; st.clear(); dm.clear(); lights.clear(); step = 0; pend = 0; H.removeCallbacks(TICK);
             if (!on) return;
             List<Sensor> all = new ArrayList<Sensor>();
             boolean hp = false, hl = false;
@@ -83,7 +131,11 @@ public class Rak {
             for (Sensor s : all) {
                 boolean l = s.getType() == Sensor.TYPE_LIGHT;
                 st.put(s, new float[]{0, l ? 1 : 0, 0, 0});
-                if (l) dm.put(s, new Dim(mode));
+                if (l) {
+                    int j = lights.size(); float c = 0;
+                    if (cal.length > j) c = cal[j] > 0 ? cal[j] : -1;
+                    Dim d = new Dim(mode, c); lights.add(d); dm.put(s, d);
+                }
             }
             sl = new SensorEventListener() {
                 public void onSensorChanged(SensorEvent e) {
@@ -96,18 +148,19 @@ public class Rak {
                         boolean n = v < lim;
                         s[0] = n ? 1 : 0;
                         if (!n) s[1] = 1;                                    // seen far once → trusted
-                        report("p");
+                        report();
                         return;
                     }
                     Dim d = dm.get(e.sensor);
                     if (d == null) return;
                     s[0] = d.feed(v, android.os.SystemClock.elapsedRealtime()) ? 1 : 0;
                     s[2] = d.base;
-                    report("l");
+                    report();
                 }
                 public void onAccuracyChanged(Sensor s, int a) {}
             };
             for (Sensor s : all) { try { sm.registerListener(sl, s, SensorManager.SENSOR_DELAY_GAME); } catch (Throwable ignored) {} }
+            H.postDelayed(TICK, 200);
             AudioService.js("window.onProx&&onProx(0,'" + (hp ? "p" : "") + (hl ? "l" : "") + "')");
         } });
     }
