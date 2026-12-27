@@ -3180,8 +3180,11 @@ var RK={seen:0,ptr:{},prox:-2,inS:false,last:0,endT:0,on:false,lock:null};
 function rkDefault(){var now=Date.now(),T=todayTimes(),p='i';['f','d','a','m','i'].forEach(function(k){if(T[k]&&T[k].getTime()<=now)p=k});if(T.r&&now>=T.r.getTime()&&now<(T.d?T.d.getTime():0))p='d';return p}
 function rkSt(){if(!S.rak)S.rak={p:'',vib:1,run:null};var r=S.rak.run;if(r&&Date.now()-(r.ta||r.t0||0)>45*60000){S.rak.run=null;save()}return S.rak}
 function rkVib(p){if(!rkSt().vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(x){}}
+/* 3.9 light mode for Dim.java: 2 = user ticked «بس نور شمس», 1 = daytime (soft light likely), 0 = night (lamps) */
+function rkLight(){if(rkSt().sun)return 2;var n=Date.now(),T=todayTimes();return T.r&&T.s&&n>=T.r.getTime()&&n<T.s.getTime()?1:0}
 function rkNative(on){
   if(RK.on===on)return;RK.on=on;
+  if(on&&NATIVE&&NATIVE.openSet){try{NATIVE.openSet('rakl:'+rkLight())}catch(x){}}
   if(NATIVE&&NATIVE.rakah){try{NATIVE.rakah(on)}catch(x){}}
   else if(navigator.wakeLock){if(on)navigator.wakeLock.request('screen').then(function(l){RK.lock=l}).catch(function(){});else if(RK.lock){try{RK.lock.release()}catch(x){}RK.lock=null}}
   if(!on){RK.ptr={};RK.prox=-2;RK.inS=false;RK.seen=0}
@@ -3223,9 +3226,10 @@ R.rak=function(){
   if(!r){
     if(!RK.pick)st.p=rkDefault();
     rkOff();
-    html='<div class="card"><h2>🟫 عدّاد الركعات والسجدات</h2><div class="mu">حط التلفون <b>تحت التربة على طول (جهتك أنت، مكان الخشم)</b> والشاشة لفوق، و<b>رأس التلفون (جهة الكاميرا) لازق بالتربة</b>. لما تسجد يكون وجهك فوق التلفون فيحسبها. سجدتين = ركعة.</div><div class="mu" style="margin-top:6px">📱 <b>فولد:</b> الأحسن تستخدمه <b>مسكّر</b> (الشاشة الخارجية فوق) لأن حساس القرب فيها. <b>كل التلفونات:</b> خل الغرفة منوّرة شوي، والحساس فوق الشاشة (عند الكاميرا) لازم يكون جهة وجهك.</div>'+
+    html='<div class="card"><h2>🟫 عدّاد الركعات والسجدات</h2><div class="mu">حط التلفون <b>تحت التربة على طول (جهتك أنت، مكان الخشم)</b> والشاشة لفوق، و<b>رأس التلفون (جهة الكاميرا) لازق بالتربة</b>. لما تسجد يكون وجهك فوق التلفون فيحسبها. سجدتين = ركعة.</div><div class="mu" style="margin-top:6px">📱 <b>فولد:</b> الأحسن تستخدمه <b>مسكّر</b> (الشاشة الخارجية فوق) لأن حساس القرب فيها. <b>كل التلفونات:</b> الحساس فوق الشاشة (عند الكاميرا) لازم يكون جهة وجهك.</div>'+
       '<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0;font-size:15px"><span>🧎 أنت</span><span style="border:2px solid var(--line,#ccc);border-radius:8px;padding:2px 8px">📱 التلفون</span><span style="background:#7a5233;color:#f3e6d3;border-radius:8px;padding:2px 8px">التربة</span><span>🕋</span></div><div class="chips" style="margin-top:10px">'+RKP.map(function(p){return '<button class="chip'+(st.p===p[0]?' on':'')+'" data-rkp="'+p[0]+'">'+p[1]+(p[2]?' '+ar(p[2]):'')+'</button>'}).join('')+'</div>'+
       '<label style="display:flex;align-items:center;margin-top:10px;gap:8px"><input type="checkbox" id="rkVib"'+(st.vib?' checked':'')+'> 📳 اهتزاز مع كل سجدة</label>'+
+      '<label style="display:flex;align-items:center;margin-top:10px;gap:8px"><input type="checkbox" id="rkSun"'+(st.sun?' checked':'')+'> ☀️ الليت مسكّر، بس نور شمس (حساسية أعلى)</label>'+
       '<button class="btn" id="rkGo" style="width:100%;margin-top:12px">ابدأ الصلاة</button></div>'+
       '<div class="card mu">⚠️ لا تسجد على الشاشة — السجود على الزجاج ما يصح؛ اسجد على التربة. العدّاد يحسب بحساس القرب (أعلى التلفون)، وتقدر تلمس التربة اللي بالشاشة بيدك إذا الحساس ما اشتغل. الشاشة تبقى شغّالة طول الصلاة.</div>';
     $('#v-rak').innerHTML=html;return;
@@ -3241,6 +3245,7 @@ $('#v-rak').addEventListener('click',function(e){
   if(p){st.p=p.dataset.rkp;RK.pick=1;save();R.rak();return}
   if(e.target.id==='rkProx'){RK.dbgOn=!RK.dbgOn;rkPaint();return}
   if(e.target.id==='rkVib'){st.vib=e.target.checked?1:0;save();return}
+  if(e.target.id==='rkSun'){st.sun=e.target.checked?1:0;save();return}
   if(e.target.id==='rkGo'){var n=(RKP.filter(function(x){return x[0]===st.p})[0]||RKP[RKP.length-1])[2];st.run={n:n,s:0,t0:Date.now(),ta:Date.now()};RK.last=0;RK.inS=false;save();R.rak();return}
   var b=e.target.closest('[data-rk]');if(!b)return;if(!st.run){R.rak();return}var k=b.dataset.rk;
   if(k==='-')st.run.s=Math.max(0,st.run.s-1);else if(k==='+'){if(!rkDone(st.run))st.run.s++}else if(k==='0')st.run.s=0;else if(k==='end'){st.run=null;save();R.rak();return}
@@ -3443,7 +3448,7 @@ function locate(){
 
 
 /* ========== In-app update (like Mane3: download inside the app → system installer). version.json in quran-app/updates ========== */
-var APP_VC=119,APP_VN='3.8',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
+var APP_VC=120,APP_VN='3.9',UPD_URL='https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/version.json';
 var NUPD=!!(NATIVE&&NATIVE.updState);
 var upd={state:'',name:'',notes:'',progress:0,canInstall:true,my:APP_VN};
 function updRead(){if(NUPD){try{var j=JSON.parse(NATIVE.updState());for(var k in j)upd[k]=j[k]}catch(e){}}return upd}

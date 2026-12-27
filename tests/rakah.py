@@ -46,10 +46,11 @@ async def taps():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
         pg=await b.new_page(viewport={'width':390,'height':800},has_touch=True)
-        await pg.add_init_script("window.ZadApp={setReminders:function(){},rakah:function(){}}")
+        await pg.add_init_script("window.__o=[];window.ZadApp={setReminders:function(){},openSet:function(x){__o.push(x)},rakah:function(o){__o.push('rak'+o)}}")
         await pg.goto('file:///home/claude/quran-app/app/assets/index.html#rak'); await pg.wait_for_timeout(400)
         ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
-        await pg.click('[data-rkp="x"]'); await pg.click('#rkGo'); await pg.wait_for_timeout(200)
+        await pg.click('#rkSun'); await pg.click('[data-rkp="x"]'); ok(await pg.is_checked('#rkSun'),'3.9 sun-only tick kept'); await pg.click('#rkGo')
+        o=await pg.evaluate('__o'); ok(o[-2:]==['rakl:2','raktrue'],'3.9 light mode sent before sensors start: %s'%o[-2:])
         bx=await pg.locator('#rkT').bounding_box(); x,y=bx['x']+bx['width']/2,bx['y']+bx['height']/2
         await pg.evaluate("onProx(1)"); await pg.wait_for_timeout(50)   # sensor stuck near (dark room)
         for i in range(4):

@@ -18,7 +18,7 @@ import java.util.List;
  * Uses every proximity sensor and every light sensor the phone has (foldables like the Galaxy Fold have one set per screen —
  * the cover screen's faces the floor when the phone is open). A sensor that is "near" from the start and never went far
  * (covered / facing the floor) is ignored, so it can't block the others. Light = a face over the phone makes it darker.
- * 3.2: light thresholds relaxed (Samsung under-display sensors rarely go below 15% with a face a few cm above).
+ * 3.9: the light decision lives in Dim.java (thresholds follow the room; mode from JS openSet('rakl:N') before rakah(true)).
  */
 public class Rak {
     static final Handler H = new Handler(Looper.getMainLooper());
@@ -26,6 +26,8 @@ public class Rak {
     static int last = -2;
     static boolean want;
     static final HashMap<Sensor, float[]> st = new HashMap<Sensor, float[]>(); // [near 0/1, everFar 0/1, base lux, last value]
+    static final HashMap<Sensor, Dim> dm = new HashMap<Sensor, Dim>();
+    static volatile int mode;
     static long dbgT;
 
     public static void pause(Activity a) { if (want) apply(a, false); }
@@ -48,7 +50,7 @@ public class Rak {
                 boolean px = e.getKey().getType() == Sensor.TYPE_PROXIMITY;
                 if (b.length() > 0) b.append(" | ");
                 b.append(px ? "P " : "L ").append(Math.round(s[3] * 10) / 10f);
-                if (!px) b.append("/").append(Math.round(s[2]));
+                if (!px) b.append("/").append(Math.round(s[2])).append(" <").append(Math.round(dm.get(e.getKey()).thr() * 100)).append("%");
                 b.append(s[0] > 0 ? (s[1] > 0 ? " ✋" : " ⛔") : "");
             }
             AudioService.js("window.onRakDbg&&onRakDbg('" + b.toString().replace("'", "") + "')");
@@ -66,7 +68,7 @@ public class Rak {
             SensorManager sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
             if (sm == null) { if (on) AudioService.js("window.onProx&&onProx(-1)"); return; }
             if (sl != null) { sm.unregisterListener(sl); sl = null; }
-            last = -2; st.clear();
+            last = -2; st.clear(); dm.clear();
             if (!on) return;
             List<Sensor> all = new ArrayList<Sensor>();
             boolean hp = false, hl = false;
@@ -78,7 +80,11 @@ public class Rak {
             if (dp != null && !all.contains(dp)) { all.add(dp); hp = true; }
             if (dl != null && !all.contains(dl)) { all.add(dl); hl = true; }
             if (all.isEmpty()) { AudioService.js("window.onProx&&onProx(-1)"); return; }
-            for (Sensor s : all) st.put(s, new float[]{0, s.getType() == Sensor.TYPE_LIGHT ? 1 : 0, 0, 0});
+            for (Sensor s : all) {
+                boolean l = s.getType() == Sensor.TYPE_LIGHT;
+                st.put(s, new float[]{0, l ? 1 : 0, 0, 0});
+                if (l) dm.put(s, new Dim(mode));
+            }
             sl = new SensorEventListener() {
                 public void onSensorChanged(SensorEvent e) {
                     float[] s = st.get(e.sensor);
@@ -93,12 +99,10 @@ public class Rak {
                         report("p");
                         return;
                     }
-                    boolean n = s[0] > 0;
-                    if (!n) s[2] = Math.max(v, s[2] * 0.98f);               // brightness of the room (slowly forgets)
-                    if (s[2] >= 5f) {
-                        if (!n && v < s[2] * 0.30f) s[0] = 1;                // face over the phone → darker
-                        else if (n && v > s[2] * 0.50f) s[0] = 0;
-                    } else s[0] = 0;
+                    Dim d = dm.get(e.sensor);
+                    if (d == null) return;
+                    s[0] = d.feed(v, android.os.SystemClock.elapsedRealtime()) ? 1 : 0;
+                    s[2] = d.base;
                     report("l");
                 }
                 public void onAccuracyChanged(Sensor s, int a) {}
