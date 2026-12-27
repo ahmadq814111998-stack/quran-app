@@ -1,8 +1,8 @@
 {
- "versionCode": 119,
- "versionName": "3.8",
- "notes": "✂️ جديد: الأيام الهجرية لقص الشعر والأظافر، مع التواريخ وتذكير اختياري كل خميس",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/b978655023cb4c76297820d361561f44a08fd45b/updates/Zad.apk",
+ "versionCode": 120,
+ "versionName": "3.9",
+ "notes": "☀️ عدّاد السجدات صار أدق بالإضاءة الخفيفة ونور الشمس، مع خيار «الليت مسكّر، بس نور شمس»",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/81aafff385a3bd7e4342ff3f954d2df9ecdca560/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
