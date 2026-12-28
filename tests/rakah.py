@@ -89,3 +89,26 @@ async def calib():  # 4.0: «عاير» + lock after each rak'a
         await pg.clock.run_for(40000); ok(await pg.locator('#rkGo').count()==1 and not errs,'no late callbacks %s'%errs)
         await b.close()
 asyncio.run(calib())
+
+async def dark():  # 4.1: dark room, screen as the lamp
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/opt/google/chrome/chrome')
+        pg=await b.new_page(viewport={'width':390,'height':800}); await pg.clock.install()
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.add_init_script("window.__o=[];window.__cal='g:1,41,5;0,-1,-1';window.ZadApp={setReminders:function(){},openSet:function(x){__o.push(x);if(x==='rakcal:0')setTimeout(function(){onRakCal(__cal)},10)},rakah:function(o){__o.push('rak'+o)}}")
+        await pg.goto('file:///home/claude/quran-app/app/assets/index.html#rak'); await pg.clock.run_for(500)
+        ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+        G="document.querySelector('#v-rak').classList.contains('glow')"
+        await pg.click('#rkCal'); await pg.clock.run_for(2000); await pg.evaluate('onRakGlow(1)'); ok(await pg.evaluate(G),'glow during calibration')
+        await pg.clock.run_for(33000)
+        ok(await pg.evaluate("zadTest.S.rak.calg")==[12.6,0] and not await pg.evaluate("zadTest.S.rak.cal"),'dark calibration saved apart: %s'%await pg.evaluate("zadTest.S.rak.calg"))
+        ok(not await pg.evaluate(G),'glow off after calibration'); await pg.screenshot(path='/tmp/dk0.png',full_page=True)
+        await pg.evaluate('__o=[]'); await pg.click('#rkGo'); await pg.clock.run_for(100); o=await pg.evaluate('__o')
+        ok('rakcg:12.6,0' in o and o.index('rakg:1')<o.index('raktrue'),'glow settings sent first %s'%o)
+        await pg.evaluate('onRakGlow(1)'); await pg.clock.run_for(100); await pg.evaluate("onProx(1,'l')"); await pg.clock.run_for(200)
+        ok(await pg.evaluate("zadTest.S.rak.run.s")==1,'counts in glow'); await pg.screenshot(path='/tmp/dk1.png')
+        ok(await pg.evaluate("getComputedStyle(document.querySelector('.rkRun')).backgroundColor")=='rgb(255, 255, 255)','page is white')
+        await pg.click('[data-rk="end"]'); ok(not await pg.evaluate(G),'glow off at end'); await pg.evaluate('onRakGlow(1)'); ok(not await pg.evaluate(G),'late glow ignored')
+        await pg.click('#rkGlow'); await pg.evaluate('__o=[]'); await pg.click('#rkGo'); ok('rakg:0' in await pg.evaluate('__o'),'can be turned off')
+        ok(not errs,'no errors %s'%errs); await b.close()
+asyncio.run(dark())

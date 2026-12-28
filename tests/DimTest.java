@@ -34,6 +34,25 @@ public class DimTest {
         for (float[] g : s) { float a = lv; int m = (int) (g[1] / 100); for (int i = 1; i <= m; i++) { t += 100; lv = a + (g[0] - a) * i / m; boolean x = d.feed(40 * lv, t); if (x && !w) c++; w = x; } }
         return c;
     }
+    /** 4.1 dark room, screen lit. Levels = lux the face sends back; leak = screen light the sensor sees anyway. */
+    static int dark(float leak, float saj, float ruku, float sit, int hz, boolean ch, float cal, int n) {
+        Glow d = new Glow(0, cal, 0); long t = 0; int c = 0; boolean was = false; float lv = 0, sent = 0; long pend = 0, lastC = -9999;
+        java.util.Random r = new java.util.Random(3);
+        float[][] seg = {{0, 2500}, {0, 12000}, {ruku, 1200}, {ruku, 6000}, {0, 1500}, {0, 2000}, {saj, 1800}, {saj, 7000}, {sit, 1000}, {sit, 3000}, {saj, 1000}, {saj, 7000}, {sit * 1.5f, 1200}, {0, 1000}};
+        for (int k = 0; k < n; k++) for (float[] g : seg) {
+            float a = lv; int m = Math.max(1, (int) (g[1] * hz / 1000));
+            for (int i = 1; i <= m; i++) {
+                t += 1000 / hz; lv = a + (g[0] - a) * i / m;
+                float v = Math.max(0, Math.round((leak + lv) * (1 + .1f * (r.nextFloat() - .5f))));
+                if (ch && Math.abs(v - sent) < 1) v = sent; sent = v;
+                boolean x = d.feed(v, t);
+                if (x && !was && t - lastC > 1500) { c++; lastC = t; if (c % 2 == 0) pend = c % 4 == 0 ? 25000 : 10000; }
+                if (!x && pend > 0) { d.lock(pend, t); pend = 0; }
+                was = x;
+            }
+        }
+        return c;
+    }
     static void ok(String m, int got, int want) { boolean o = got == want; if (!o) bad++; System.out.println((o ? "PASS " : "FAIL ") + m + ": " + got + "/" + want); }
     public static void main(String[] a) {
         for (int hz : new int[]{5, 50}) for (boolean ch : new boolean[]{false, true}) {
@@ -60,6 +79,26 @@ public class DimTest {
         ok("4.0 long steady shadow after standing", seq(10000, new float[][]{{1,2000},{.4f,800},{.4f,15000}}), 0);
         ok("4.0 very fast rak'a: sajda 7 s after the last", seq(10000, new float[][]{{1,7000},{.15f,700},{.15f,4000},{1,500}}), 1);
         ok("4.0 sajda right after the lock", seq(10000, new float[][]{{1,11000},{.3f,700},{.3f,2500},{1,500}}), 1);
+        for (int hz : new int[]{5, 50}) for (boolean ch : new boolean[]{false, true}) {
+            String q = " (" + hz + "Hz" + (ch ? ",on-change" : "") + ")";
+            ok("4.1 dark, strong reflection" + q, dark(0, 70, 1, 2, hz, ch, 0, 4), 8);
+            ok("4.1 dark, weak reflection 9 lux" + q, dark(0, 9, .6f, 1.5f, hz, ch, 0, 4), 8);
+            ok("4.1 dark, screen leaks 30 lux" + q, dark(30, 40, 1, 3, hz, ch, 0, 4), 8);
+            ok("4.1 dark, ruku/sitting only" + q, dark(0, 3, 2, 3, hz, ch, 0, 4), 0);
+            ok("4.1 dark, calibrated 3 lux: sajda 6" + q, dark(0, 6, 1, 1, hz, ch, 3, 4), 8);
+            ok("4.1 dark, unusable sensor" + q, dark(0, 70, 1, 2, hz, ch, -1, 2), 0);
+        }
+        Glow g = new Glow(0, 0, 0); long gt = 0; int gc = 0; boolean gw = false, lamp = false;
+        for (; gt < 5000; gt += 200) g.feed(0, gt);
+        for (; gt < 200000 && !lamp; gt += 200) { boolean x = g.feed(120, gt); if (x && !gw) gc++; gw = x; lamp = g.lamp(gt); }
+        ok("4.1 lamp switched on: one count at most, then glow ends", gc == 1 && lamp ? 1 : 0, 1);
+        Glow h = new Glow(0, 0, 0); int hc = 0; long ht = 0; boolean hl = false;
+        for (; ht < 5000; ht += 200) h.feed(0, ht);
+        for (; ht < 9000; ht += 200) { if (h.feed(300, ht)) hc++; hl |= h.lamp(ht); }
+        ok("4.1 bright lamp on / hand uncovers sensor: no count, glow ends", hc == 0 && hl ? 1 : 0, 1);
+        Glow w = new Glow(0, 0, 0); long wt = 0; int wc = 0; boolean ww = false;
+        for (; wt < 100000; wt += 200) { boolean x = w.feed(wt > 5000 && wt < 90000 ? 40 : 0, wt); if (x && !ww) wc++; ww = x; }
+        ok("4.1 sajda of 85 s counts once", wc, 1);
         Dim d = new Dim(0, 0); d.feed(200, 0); d.feed(200, 5000); d.feed(10, 5100); boolean n1 = d.tick(5900); d.feed(11, 200000); 
         ok("lamp switched off: recovers", (n1 && !d.near && d.base < 20) ? 1 : 0, 1);
         System.exit(bad > 0 ? 1 : 0);
