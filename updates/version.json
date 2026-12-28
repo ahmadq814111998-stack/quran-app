@@ -1,8 +1,8 @@
 {
- "versionCode": 121,
- "versionName": "4.0",
- "notes": "🟫 عدّاد السجدات: ما يحسب ظلك وانت قايم، وزر جديد «🎯 عاير على غرفتي»",
- "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/c95cc5bb964620725366e061064f2bedc257fbb3/updates/Zad.apk",
+ "versionCode": 122,
+ "versionName": "4.1",
+ "notes": "🌙 عدّاد السجدات يشتغل بالظلمة: الشاشة تنوّر بيضا وتحسب السجدة",
+ "apk": "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/383755e9e9425416f6f7cdbc29cdd1c5d5880ea3/updates/Zad.apk",
  "mirrors": [
   "https://raw.githubusercontent.com/ahmadq814111998-stack/quran-app/main/updates/Zad.apk"
  ]
